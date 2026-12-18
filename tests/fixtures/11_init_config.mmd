@@ -1,0 +1,3 @@
+%%{init: {"flowchart": {"nodeSpacing": 60, "rankSpacing": 65, "curve": "basis"}, "themeVariables": {"fontSize": "15px"}}}%%
+%% Semicolon-separated statements and smooth basis curves
+flowchart TB; A([Receive]) --> B{Classify}; B -->|spam| X[Drop]; B -->|ham| C[Deliver]; C --> D([Archive]);

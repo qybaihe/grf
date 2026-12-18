@@ -1,0 +1,6 @@
+flowchart TB
+    S1[Source A] & S2[Source B] & S3[Source C] --> Hub{Router}
+    Hub -->|route 1| W1[Worker 1]
+    Hub -->|route 2| W2[Worker 2]
+    Hub -->|route 3| W3[Worker 3]
+    W1 & W2 & W3 --> Sink[(Result Store)]

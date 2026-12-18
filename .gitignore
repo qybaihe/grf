@@ -1,0 +1,6 @@
+/target/
+/out/
+/output/
+/scratch/
+*.tmp
+.DS_Store

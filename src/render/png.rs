@@ -1,0 +1,342 @@
+use crate::font::{is_wide_char, FontSet};
+use crate::geom::{Point, Rect};
+use crate::scene::{Color, DrawGeometry, MarkerKind, PathCmd, Scene, StrokeStyle};
+use std::fmt;
+use tiny_skia::{
+    FillRule, LineCap, LineJoin, Paint, Path, PathBuilder, Pixmap, Stroke, StrokeDash, Transform,
+};
+
+#[derive(Debug, Clone)]
+pub struct RenderError(pub String);
+
+impl fmt::Display for RenderError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "render error: {}", self.0)
+    }
+}
+
+impl std::error::Error for RenderError {}
+
+pub fn render_png(scene: &Scene, fonts: &FontSet, scale: f64) -> Result<Vec<u8>, RenderError> {
+    if !scale.is_finite() || scale <= 0.0 || scale > 16.0 {
+        return Err(RenderError(format!("invalid scale {scale} (expected 0 < scale <= 16)")));
+    }
+    let pw = (scene.width * scale).ceil().max(1.0);
+    let ph = (scene.height * scale).ceil().max(1.0);
+    if pw > 16384.0 || ph > 16384.0 || pw * ph > 64_000_000.0 {
+        return Err(RenderError(format!(
+            "image dimensions {}x{} exceed raster limit",
+            pw as u32, ph as u32
+        )));
+    }
+    let mut pixmap = Pixmap::new(pw as u32, ph as u32)
+        .ok_or_else(|| RenderError("failed to allocate pixmap".to_string()))?;
+    pixmap.fill(to_sk_color(scene.background));
+
+    let xf = Transform::from_scale(scale as f32, scale as f32);
+
+    for shape in &scene.clusters {
+        draw_shape(&mut pixmap, shape, xf);
+    }
+    for edge in &scene.edges {
+        if edge.invisible {
+            continue;
+        }
+        let cmds = crate::render::edge_path_cmds(&edge.points, edge.curve);
+        if let Some(path) = cmds_to_path(&cmds) {
+            stroke_path(&mut pixmap, &path, &edge.stroke, xf);
+        }
+        if let Some(m) = &edge.start_marker {
+            draw_marker(&mut pixmap, m, xf);
+        }
+        if let Some(m) = &edge.end_marker {
+            draw_marker(&mut pixmap, m, xf);
+        }
+    }
+    for shape in &scene.nodes {
+        draw_shape(&mut pixmap, shape, xf);
+    }
+    for text in &scene.texts {
+        if let Some(bg) = text.background {
+            if bg.a > 0 {
+                if let Some(path) = rounded_rect_path(&text.bounds, 3.0) {
+                    fill_path(&mut pixmap, &path, bg, xf);
+                }
+            }
+        }
+        let paint_color = to_sk_color(text.color);
+        let mut paint = Paint::default();
+        paint.set_color(paint_color);
+        paint.anti_alias = true;
+        let size_px = (text.font_size * scale) as f32;
+        for line in &text.lines {
+            let mut pen_x = (line.x * scale) as f32;
+            let baseline_y = (line.baseline_y * scale) as f32;
+            let mut prev: Option<(usize, ttf_parser::GlyphId)> = None;
+            for ch in line.text.chars() {
+                if let Some((idx, gid, adv)) = fonts.glyph_for(ch) {
+                    if let Some((pidx, pgid)) = prev {
+                        if pidx == idx {
+                            pen_x += (fonts.kerning_em(idx, pgid, gid) * size_px as f64) as f32;
+                        }
+                    }
+                    let outline = fonts.outline_glyph(idx, gid, |face, g, em_scale| {
+                        let mut builder = GlyphPathBuilder {
+                            pb: PathBuilder::new(),
+                            ox: pen_x,
+                            oy: baseline_y,
+                            s: size_px * em_scale as f32,
+                        };
+                        face.outline_glyph(g, &mut builder);
+                        builder.pb.finish()
+                    });
+                    if let Some(Some(path)) = outline {
+                        pixmap.fill_path(&path, &paint, FillRule::Winding, Transform::identity(), None);
+                    }
+                    pen_x += (adv * size_px as f64) as f32;
+                    prev = Some((idx, gid));
+                } else {
+                    let adv = if is_wide_char(ch) { 1.0 } else { 0.6 };
+                    if !ch.is_whitespace() && !ch.is_control() {
+                        draw_missing_glyph(&mut pixmap, pen_x, baseline_y, size_px, text.color);
+                    }
+                    pen_x += adv * size_px;
+                    prev = None;
+                }
+            }
+        }
+    }
+
+    pixmap
+        .encode_png()
+        .map_err(|e| RenderError(format!("PNG encoding failed: {e}")))
+}
+
+struct GlyphPathBuilder {
+    pb: PathBuilder,
+    ox: f32,
+    oy: f32,
+    s: f32,
+}
+
+impl ttf_parser::OutlineBuilder for GlyphPathBuilder {
+    fn move_to(&mut self, x: f32, y: f32) {
+        self.pb.move_to(self.ox + x * self.s, self.oy - y * self.s);
+    }
+    fn line_to(&mut self, x: f32, y: f32) {
+        self.pb.line_to(self.ox + x * self.s, self.oy - y * self.s);
+    }
+    fn quad_to(&mut self, x1: f32, y1: f32, x: f32, y: f32) {
+        self.pb.quad_to(
+            self.ox + x1 * self.s,
+            self.oy - y1 * self.s,
+            self.ox + x * self.s,
+            self.oy - y * self.s,
+        );
+    }
+    fn curve_to(&mut self, x1: f32, y1: f32, x2: f32, y2: f32, x: f32, y: f32) {
+        self.pb.cubic_to(
+            self.ox + x1 * self.s,
+            self.oy - y1 * self.s,
+            self.ox + x2 * self.s,
+            self.oy - y2 * self.s,
+            self.ox + x * self.s,
+            self.oy - y * self.s,
+        );
+    }
+    fn close(&mut self) {
+        self.pb.close();
+    }
+}
+
+fn draw_missing_glyph(pixmap: &mut Pixmap, pen_x: f32, baseline_y: f32, size_px: f32, color: Color) {
+    let w = size_px * 0.68;
+    let h = size_px * 0.78;
+    let top = baseline_y - size_px * 0.82;
+    let rect = tiny_skia::Rect::from_xywh(pen_x + size_px * 0.08, top, w, h);
+    if let Some(r) = rect {
+        let mut pb = PathBuilder::new();
+        pb.push_rect(r);
+        if let Some(path) = pb.finish() {
+            let mut paint = Paint::default();
+            let mut c = to_sk_color(color);
+            c.set_alpha(0.45);
+            paint.set_color(c);
+            let stroke = Stroke {
+                width: (size_px * 0.06).max(1.0),
+                ..Stroke::default()
+            };
+            pixmap.stroke_path(&path, &paint, &stroke, Transform::identity(), None);
+        }
+    }
+}
+
+fn draw_shape(pixmap: &mut Pixmap, shape: &crate::scene::ShapePrimitive, xf: Transform) {
+    let Some(path) = geometry_to_path(&shape.geometry) else {
+        return;
+    };
+    if let Some(fill) = shape.fill {
+        if fill.a > 0 {
+            fill_path(pixmap, &path, fill, xf);
+        }
+    }
+    if let Some(stroke) = &shape.stroke {
+        if stroke.color.a > 0 && stroke.width > 0.0 {
+            stroke_path(pixmap, &path, stroke, xf);
+        }
+    }
+}
+
+fn draw_marker(pixmap: &mut Pixmap, marker: &MarkerKind, xf: Transform) {
+    match marker {
+        MarkerKind::Triangle { points, fill } => {
+            if let Some(path) = geometry_to_path(&DrawGeometry::Polygon(points.clone())) {
+                fill_path(pixmap, &path, *fill, xf);
+            }
+        }
+        MarkerKind::Circle {
+            center,
+            radius,
+            fill,
+            stroke,
+        } => {
+            let geom = DrawGeometry::Ellipse {
+                center: *center,
+                rx: *radius,
+                ry: *radius,
+            };
+            if let Some(path) = geometry_to_path(&geom) {
+                fill_path(pixmap, &path, *fill, xf);
+                stroke_path(pixmap, &path, stroke, xf);
+            }
+        }
+        MarkerKind::Cross { a1, a2, b1, b2, stroke } => {
+            let mut pb = PathBuilder::new();
+            pb.move_to(a1.x as f32, a1.y as f32);
+            pb.line_to(a2.x as f32, a2.y as f32);
+            pb.move_to(b1.x as f32, b1.y as f32);
+            pb.line_to(b2.x as f32, b2.y as f32);
+            if let Some(path) = pb.finish() {
+                stroke_path(pixmap, &path, stroke, xf);
+            }
+        }
+    }
+}
+
+fn geometry_to_path(geom: &DrawGeometry) -> Option<Path> {
+    match geom {
+        DrawGeometry::Rect { rect, rx } => {
+            if *rx > 0.0 {
+                rounded_rect_path(rect, *rx)
+            } else {
+                let r = tiny_skia::Rect::from_xywh(
+                    rect.x as f32,
+                    rect.y as f32,
+                    rect.width as f32,
+                    rect.height as f32,
+                )?;
+                let mut pb = PathBuilder::new();
+                pb.push_rect(r);
+                pb.finish()
+            }
+        }
+        DrawGeometry::Polygon(pts) => {
+            if pts.len() < 3 {
+                return None;
+            }
+            let mut pb = PathBuilder::new();
+            pb.move_to(pts[0].x as f32, pts[0].y as f32);
+            for p in &pts[1..] {
+                pb.line_to(p.x as f32, p.y as f32);
+            }
+            pb.close();
+            pb.finish()
+        }
+        DrawGeometry::Ellipse { center, rx, ry } => {
+            let r = tiny_skia::Rect::from_xywh(
+                (center.x - rx) as f32,
+                (center.y - ry) as f32,
+                (rx * 2.0) as f32,
+                (ry * 2.0) as f32,
+            )?;
+            let mut pb = PathBuilder::new();
+            pb.push_oval(r);
+            pb.finish()
+        }
+        DrawGeometry::Path(cmds) => cmds_to_path(cmds),
+    }
+}
+
+fn rounded_rect_path(rect: &Rect, rx: f64) -> Option<Path> {
+    let r = rx.max(0.0).min(rect.width * 0.5).min(rect.height * 0.5) as f32;
+    let l = rect.x as f32;
+    let t = rect.y as f32;
+    let rt = rect.right() as f32;
+    let b = rect.bottom() as f32;
+    let mut pb = PathBuilder::new();
+    pb.move_to(l + r, t);
+    pb.line_to(rt - r, t);
+    pb.quad_to(rt, t, rt, t + r);
+    pb.line_to(rt, b - r);
+    pb.quad_to(rt, b, rt - r, b);
+    pb.line_to(l + r, b);
+    pb.quad_to(l, b, l, b - r);
+    pb.line_to(l, t + r);
+    pb.quad_to(l, t, l + r, t);
+    pb.close();
+    pb.finish()
+}
+
+fn cmds_to_path(cmds: &[PathCmd]) -> Option<Path> {
+    let mut pb = PathBuilder::new();
+    for cmd in cmds {
+        match *cmd {
+            PathCmd::MoveTo(p) => pb.move_to(p.x as f32, p.y as f32),
+            PathCmd::LineTo(p) => pb.line_to(p.x as f32, p.y as f32),
+            PathCmd::QuadTo(c, p) => pb.quad_to(c.x as f32, c.y as f32, p.x as f32, p.y as f32),
+            PathCmd::CubicTo(c1, c2, p) => pb.cubic_to(
+                c1.x as f32,
+                c1.y as f32,
+                c2.x as f32,
+                c2.y as f32,
+                p.x as f32,
+                p.y as f32,
+            ),
+            PathCmd::Close => pb.close(),
+        }
+    }
+    pb.finish()
+}
+
+fn fill_path(pixmap: &mut Pixmap, path: &Path, color: Color, xf: Transform) {
+    let mut paint = Paint::default();
+    paint.set_color(to_sk_color(color));
+    paint.anti_alias = true;
+    pixmap.fill_path(path, &paint, FillRule::Winding, xf, None);
+}
+
+fn stroke_path(pixmap: &mut Pixmap, path: &Path, style: &StrokeStyle, xf: Transform) {
+    let mut paint = Paint::default();
+    paint.set_color(to_sk_color(style.color));
+    paint.anti_alias = true;
+    let dash = style.dash.as_ref().and_then(|d| {
+        let vals: Vec<f32> = d.iter().map(|&v| v as f32).collect();
+        StrokeDash::new(vals, 0.0)
+    });
+    let stroke = Stroke {
+        width: style.width as f32,
+        line_cap: LineCap::Round,
+        line_join: LineJoin::Round,
+        dash,
+        ..Stroke::default()
+    };
+    pixmap.stroke_path(path, &paint, &stroke, xf, None);
+}
+
+fn to_sk_color(c: Color) -> tiny_skia::Color {
+    tiny_skia::Color::from_rgba8(c.r, c.g, c.b, c.a)
+}
+
+pub fn point_to_sk(p: Point) -> (f32, f32) {
+    (p.x as f32, p.y as f32)
+}

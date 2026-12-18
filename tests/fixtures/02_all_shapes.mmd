@@ -1,0 +1,20 @@
+flowchart TB
+    subgraph Row1 [Standard & Containers]
+        direction LR
+        Bare --> Rect[Rectangle]
+        Rect --> Round(Rounded)
+        Round --> Stadium([Stadium])
+        Stadium --> Sub[[Subroutine]]
+        Sub --> Cyl[(Database)]
+        Cyl --> Circ((Circle))
+    end
+    subgraph Row2 [Decision & Angular Shapes]
+        direction LR
+        Flag>Flag Shape] --> Dia{Diamond}
+        Dia --> Hex{{Hexagon}}
+        Hex --> Para[/Parallelogram/]
+        Para --> ParaAlt[\Parallelogram Alt\]
+        ParaAlt --> Trap[/Trapezoid\]
+        Trap --> TrapAlt[\Trapezoid Alt/]
+    end
+    Row1 --> Row2

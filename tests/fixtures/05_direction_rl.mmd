@@ -1,0 +1,5 @@
+flowchart RL
+    Deploy[Production Deploy] --> Canary[Canary 5%]
+    Canary --> Metrics{Error Rate OK?}
+    Metrics -->|Yes| Full[100% Rollout]
+    Metrics -->|No| Rollback[Instant Rollback]

@@ -1,0 +1,17 @@
+flowchart LR
+    classDef ok fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d
+    classDef warn fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f
+    classDef crit fill:#fee2e2,stroke:#dc2626,stroke-width:2.5px,color:#7f1d1d
+
+    A[Commit] --> B{Tests}
+    B -- 全部通过 --> C[Deploy Staging]
+    B == hotfix ==> D[Manual Review]
+    C -. 异步监控 .-> E([Live])
+    D --> E
+
+    class A,C,E ok
+    class D warn
+    style B fill:#e0f2fe,stroke:#0284c7
+    linkStyle 0,2 stroke:#16a34a,stroke-width:2px
+    linkStyle 1 stroke:#dc2626,stroke-width:3px
+    linkStyle 3 stroke:#d97706,stroke-dasharray: 6 3

@@ -1,0 +1,5 @@
+flowchart TB
+    A["用户注册 &amp; 实名认证<br/>User Onboarding"] --> B{"资料完整?<br/>(Required fields)"}
+    B -->|"缺少字段 &lt;missing&gt;"| C["请补充：姓名、身份证号、手机号码以及常用收货地址信息"]
+    C --> B
+    B -->|通过 &#x2713;| D(["审核通过 &#9829;<br>Welcome 欢迎加入！"])

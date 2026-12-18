@@ -1,0 +1,12 @@
+%% User login flow with validation and retry
+flowchart TD
+    Start([开始登录 / Start]) --> Input[输入账号密码<br/>Enter Credentials]
+    Input --> Validate{格式校验<br/>Valid Format?}
+    Validate -->|No / 否| ErrorMsg[提示输入错误]
+    ErrorMsg --> Input
+    Validate -->|Yes / 是| Auth[[调用认证服务 Auth API]]
+    Auth --> Result{认证通过?}
+    Result -->|Success| Home([进入首页 Dashboard])
+    Result -->|Failure| LockCheck{失败次数 &gt;= 3?}
+    LockCheck -->|Yes| Locked[(锁定账户 Locked)]
+    LockCheck -->|No| ErrorMsg

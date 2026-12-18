@@ -1,0 +1,31 @@
+[package]
+name = "grf"
+version = "0.1.0"
+edition = "2021"
+description = "Deterministic pure-Rust Mermaid flowchart layout, rendering, and geometry lint engine"
+license = "MIT OR Apache-2.0"
+
+[lib]
+name = "grf"
+path = "src/lib.rs"
+
+[[bin]]
+name = "grf"
+path = "src/main.rs"
+
+[features]
+default = ["cjk-font"]
+cjk-font = []
+
+[dependencies]
+ttf-parser = { version = "0.25", default-features = false, features = ["std"] }
+tiny-skia = { version = "0.11", default-features = false, features = ["std", "png-format"] }
+serde = { version = "1", default-features = false, features = ["std", "derive"] }
+serde_json = { version = "1", default-features = false, features = ["std"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+opt-level = "z"
+panic = "abort"

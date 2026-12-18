@@ -1,0 +1,21 @@
+flowchart TB
+    Client[Web Client] --> Gateway
+
+    subgraph EdgeLayer [Edge Layer]
+        Gateway[API Gateway]
+    end
+
+    subgraph Backend [Backend Services]
+        direction LR
+        AuthSvc[Auth Service] --> UserSvc[User Service]
+        subgraph Storage [Persistence]
+            direction TB
+            DB[(PostgreSQL)]
+            Cache[(Redis Cache)]
+        end
+        UserSvc --> DB
+        UserSvc --> Cache
+    end
+
+    Gateway --> AuthSvc
+    Backend --> Notify[Notification Worker]

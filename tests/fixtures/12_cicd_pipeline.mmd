@@ -1,0 +1,19 @@
+flowchart LR
+    Dev[Git Push] --> CI
+
+    subgraph CI [Continuous Integration]
+        direction TB
+        Lint[Lint & Format] --> Build[Compile]
+        Build --> Unit[Unit Tests]
+        Unit --> Sec{{Security Scan}}
+    end
+
+    subgraph CD [Continuous Deployment]
+        direction TB
+        Stage[Staging] --> E2E[E2E Suite]
+        E2E --> Prod([Production])
+    end
+
+    CI --> CD
+    Sec -->|vulnerability| Dev
+    E2E -->|regression| Build

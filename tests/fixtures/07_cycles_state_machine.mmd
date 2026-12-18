@@ -1,0 +1,9 @@
+flowchart LR
+    Idle((Idle)) -->|start| Running[Running]
+    Running -->|pause| Paused[Paused]
+    Paused -->|resume| Running
+    Running -->|tick| Running
+    Running -->|error| Failed{{Failed}}
+    Failed -. retry .-> Idle
+    Running o--o Stopped[Stopped]
+    Paused x--x Cancelled[Cancelled]

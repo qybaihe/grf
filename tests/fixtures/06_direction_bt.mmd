@@ -1,0 +1,5 @@
+graph BT
+    Leaf1[Sensor A] --> Aggregator
+    Leaf2[Sensor B] --> Aggregator
+    Aggregator[Stream Aggregator] --> Lake[(Data Lake)]
+    Lake --> Report{{Daily Report}}
