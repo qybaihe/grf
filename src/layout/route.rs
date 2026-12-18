@@ -29,10 +29,12 @@ struct GapRun {
     leg: usize,
     lo: f64,
     hi: f64,
-    preferred: isize,
+    c1: f64,
+    c2: f64,
     port_mag: f64,
 }
 
+#[inline(never)]
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn route_local_edges(
     engine: &LayoutEngine<'_>,
@@ -91,6 +93,21 @@ pub(crate) fn route_local_edges(
         });
     }
 
+    let forward_pairs: std::collections::BTreeSet<(usize, usize)> = plans
+        .iter()
+        .filter(|p| !reversed[p.k])
+        .map(|p| (p.a, p.b))
+        .collect();
+    let is_ring: Vec<bool> = plans
+        .iter()
+        .map(|p| {
+            reversed[p.k]
+                && (!p.dummies.is_empty() || !forward_pairs.contains(&(p.a, p.b)))
+                && participants[p.a] != Participant::SelfBorder
+                && participants[p.b] != Participant::SelfBorder
+        })
+        .collect();
+
     // Spread ports across each participant's upstream/downstream face in planar order.
     for v in 0..participants.len() {
         if participants[v] == Participant::SelfBorder {
@@ -98,6 +115,20 @@ pub(crate) fn route_local_edges(
         }
         let c_cross = cross_of(boxes[&v].center());
         let half_cross = if horiz { boxes[&v].height } else { boxes[&v].width } * 0.5;
+
+        if let Participant::Cluster(si) = participants[v] {
+            spread_cluster_ports(
+                engine,
+                participants,
+                &mut plans,
+                v,
+                si,
+                boxes,
+                d,
+            );
+            continue;
+        }
+
         let max_spread = (half_cross - 8.0).clamp(0.0, 36.0);
 
         for outgoing in [true, false] {
@@ -105,6 +136,9 @@ pub(crate) fn route_local_edges(
             let mut right = Vec::new();
             let mut center = Vec::new();
             for (pi, plan) in plans.iter().enumerate() {
+                if is_ring[pi] {
+                    continue;
+                }
                 let is_endpoint = if outgoing { plan.a == v } else { plan.b == v };
                 if !is_endpoint {
                     continue;
@@ -122,9 +156,16 @@ pub(crate) fn route_local_edges(
                     center.push((pi, neighbor_cross));
                 }
             }
-            // Natural planar order: closest-to-center neighbor gets innermost port.
-            left.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
-            right.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal));
+            // Monotonic port order in (neighbor_cross, edge_id) so multi-edges between
+            // the same participant pair never braid.
+            left.sort_by(|a, b| {
+                a.1.total_cmp(&b.1)
+                    .then_with(|| plans[a.0].edge_id.cmp(&plans[b.0].edge_id))
+            });
+            right.sort_by(|a, b| {
+                a.1.total_cmp(&b.1)
+                    .then_with(|| plans[a.0].edge_id.cmp(&plans[b.0].edge_id))
+            });
             center.sort_by(|a, b| {
                 let key_for = |pi: usize| {
                     let plan = &plans[pi];
@@ -137,18 +178,28 @@ pub(crate) fn route_local_edges(
                 };
                 let ia = key_for(a.0);
                 let ib = key_for(b.0);
-                ia.total_cmp(&ib)
+                ia.0.total_cmp(&ib.0)
+                    .then_with(|| ia.1.total_cmp(&ib.1))
                     .then_with(|| a.1.total_cmp(&b.1))
-                    .then_with(|| a.0.cmp(&b.0))
+                    .then_with(|| plans[a.0].edge_id.cmp(&plans[b.0].edge_id))
             });
-            for (group, sign) in [(&left, -1.0), (&right, 1.0)] {
-                let count = group.len();
-                if count == 0 || max_spread < 2.0 {
-                    continue;
+            let left_count = left.len();
+            if left_count > 0 && max_spread >= 2.0 {
+                let step = (max_spread / left_count as f64).min(9.0);
+                for (rank_i, &(pi, _)) in left.iter().enumerate() {
+                    let off = -step * ((left_count - 1 - rank_i) as f64 + 0.6);
+                    if outgoing {
+                        plans[pi].out_offset = off;
+                    } else {
+                        plans[pi].in_offset = off;
+                    }
                 }
-                let step = (max_spread / count as f64).min(9.0);
-                for (rank_i, &(pi, _)) in group.iter().enumerate() {
-                    let off = sign * step * (rank_i as f64 + 0.6);
+            }
+            let right_count = right.len();
+            if right_count > 0 && max_spread >= 2.0 {
+                let step = (max_spread / right_count as f64).min(9.0);
+                for (rank_i, &(pi, _)) in right.iter().enumerate() {
+                    let off = step * (rank_i as f64 + 0.6);
                     if outgoing {
                         plans[pi].out_offset = off;
                     } else {
@@ -178,8 +229,11 @@ pub(crate) fn route_local_edges(
 
     // Assign non-overlapping horizontal tracks in each inter-rank gap.
     let mut gap_runs: Vec<Vec<GapRun>> = (0..gaps.len()).map(|_| Vec::new()).collect();
-    for plan in &plans {
-        if participants[plan.a] == Participant::SelfBorder || participants[plan.b] == Participant::SelfBorder {
+    for (pi, plan) in plans.iter().enumerate() {
+        if is_ring[pi]
+            || participants[plan.a] == Participant::SelfBorder
+            || participants[plan.b] == Participant::SelfBorder
+        {
             continue;
         }
         let mut crosses = Vec::new();
@@ -211,7 +265,8 @@ pub(crate) fn route_local_edges(
                 leg,
                 lo,
                 hi,
-                preferred: if is_first { -1 } else { 1 },
+                c1,
+                c2,
                 port_mag,
             });
         }
@@ -222,21 +277,19 @@ pub(crate) fn route_local_edges(
         if runs.is_empty() {
             continue;
         }
-        // Sort runs by planar port order:
-        // - Outgoing (-1): outermost port first -> highest track (closest to source rank).
-        // - Incoming (+1): innermost port first -> highest track (closest to source rank).
+        // Planar nesting order: innermost bends get the track closest to the target
+        // rank (canonical +main), outermost bends get tracks closer to the source rank.
+        let dominant: f64 = runs.iter().map(|r| r.c2 - r.c1).sum();
+        let bend_key = |r: &GapRun| if dominant >= 0.0 { r.c2 } else { -r.c2 };
         runs.sort_by(|a, b| {
-            let ord = if a.preferred == -1 {
-                b.port_mag.partial_cmp(&a.port_mag)
-            } else {
-                a.port_mag.partial_cmp(&b.port_mag)
-            };
-            ord.unwrap_or(std::cmp::Ordering::Equal)
+            bend_key(a)
+                .total_cmp(&bend_key(b))
                 .then_with(|| a.lo.total_cmp(&b.lo))
+                .then_with(|| a.port_mag.total_cmp(&b.port_mag))
                 .then_with(|| a.edge_k.cmp(&b.edge_k))
         });
         let mut tracks: Vec<Vec<(f64, f64)>> = Vec::new();
-        let mut assigned: Vec<(usize, usize, usize, isize)> = Vec::new();
+        let mut assigned: Vec<(usize, usize, usize)> = Vec::new();
         for run in runs.iter() {
             let mut chosen = None;
             for (ti, occupied) in tracks.iter().enumerate() {
@@ -251,26 +304,42 @@ pub(crate) fn route_local_edges(
                 tracks.len() - 1
             });
             tracks[ti].push((run.lo, run.hi));
-            assigned.push((run.edge_k, run.leg, ti, run.preferred));
+            assigned.push((run.edge_k, run.leg, ti));
         }
-        for (ek, leg, ti, _) in assigned {
-            let offset = (ti as f64 - 1.0) * 5.0;
-            track_y.insert((g, ek, leg), gaps[g] + offset.clamp(-16.0, 16.0));
+        let n_tracks = tracks.len();
+        let step = if n_tracks > 1 {
+            (32.0 / (n_tracks - 1) as f64).min(5.0)
+        } else {
+            0.0
+        };
+        for (ek, leg, ti) in assigned {
+            let canonical_offset = ((n_tracks - 1 - ti) as f64 - (n_tracks as f64 - 1.0) * 0.5) * step;
+            track_y.insert((g, ek, leg), gaps[g] + canonical_offset * d.sign());
         }
     }
 
     let mut out = Vec::new();
-    for plan in &plans {
-        let box_a = boxes[&plan.a];
-        let box_b = boxes[&plan.b];
+    for (pi, plan) in plans.iter().enumerate() {
+        if is_ring[pi] {
+            continue;
+        }
         let mut pts = if participants[plan.a] == Participant::SelfBorder
             || participants[plan.b] == Participant::SelfBorder
         {
+            let border_is_a = participants[plan.a] == Participant::SelfBorder;
+            let child_v = if border_is_a { plan.b } else { plan.a };
+            let child_rect = boxes[&child_v];
+            let child_rank = layered.rank_of[child_v];
+            let last_rank = layered.layers.len().saturating_sub(1);
             route_self_border_edge(
+                engine,
                 d,
-                &box_a,
-                &box_b,
-                participants[plan.a] == Participant::SelfBorder,
+                participants[child_v],
+                &child_rect,
+                border_is_a,
+                child_rank,
+                last_rank,
+                gaps,
                 scope_size,
             )
         } else {
@@ -318,6 +387,8 @@ pub(crate) fn route_local_edges(
         });
     }
 
+    route_outer_ring_backedges(engine, d, participants, boxes, &plans, &is_ring, scope_size, &mut out);
+
     for &(edge_id, pf, pt) in self_loops {
         let v = participants.iter().position(|&p| p == pf).unwrap_or(0);
         let rect = boxes.get(&v).copied().unwrap_or(Rect::new(8.0, 8.0, 40.0, 30.0));
@@ -334,6 +405,428 @@ pub(crate) fn route_local_edges(
     out
 }
 
+#[allow(clippy::too_many_arguments)]
+fn route_outer_ring_backedges(
+    engine: &LayoutEngine<'_>,
+    dir: Direction,
+    participants: &[Participant],
+    boxes: &BTreeMap<usize, Rect>,
+    plans: &[EdgePlan],
+    is_ring: &[bool],
+    scope_size: Size,
+    out: &mut Vec<LocalEdgeGeom>,
+) {
+    if !is_ring.iter().any(|&b| b) {
+        return;
+    }
+    let horiz = dir.is_horizontal();
+    let mut min_x = f64::INFINITY;
+    let mut min_y = f64::INFINITY;
+    let mut max_x = f64::NEG_INFINITY;
+    let mut max_y = f64::NEG_INFINITY;
+    for (v, r) in boxes {
+        if participants[*v] == Participant::SelfBorder {
+            continue;
+        }
+        min_x = min_x.min(r.x);
+        min_y = min_y.min(r.y);
+        max_x = max_x.max(r.right());
+        max_y = max_y.max(r.bottom());
+    }
+    if !min_x.is_finite() {
+        return;
+    }
+
+    let mut side_counts: BTreeMap<(usize, u8), usize> = BTreeMap::new();
+    for (pi, plan) in plans.iter().enumerate() {
+        if !is_ring[pi] {
+            continue;
+        }
+        let src_rect = boxes[&plan.b];
+        let dst_rect = boxes[&plan.a];
+        let (low_side, high_side) = if horiz { (0u8, 2u8) } else { (3u8, 1u8) };
+
+        let mut best: Option<(f64, Vec<Point>)> = None;
+        for side in [low_side, high_side] {
+            let count = side_counts.entry((plan.b, side)).or_insert(0);
+            let port_idx = *count;
+            *count += 1;
+            let port_off = (port_idx as f64 - 1.0) * 6.0;
+            let src_port = side_port(engine, participants[plan.b], &src_rect, side, port_off);
+            let dst_port = side_port(engine, participants[plan.a], &dst_rect, side, port_off);
+
+            for lane in 0..6usize {
+                let reach = 14.0 + lane as f64 * 8.0;
+                let ring_cross = match side {
+                    0 => (min_y - reach).max(4.0),
+                    2 => (max_y + reach).min(scope_size.height - 4.0),
+                    3 => (min_x - reach).max(4.0),
+                    _ => (max_x + reach).min(scope_size.width - 4.0),
+                };
+                let mut pts = if horiz {
+                    vec![
+                        src_port,
+                        Point::new(src_port.x, ring_cross),
+                        Point::new(dst_port.x, ring_cross),
+                        dst_port,
+                    ]
+                } else {
+                    vec![
+                        src_port,
+                        Point::new(ring_cross, src_port.y),
+                        Point::new(ring_cross, dst_port.y),
+                        dst_port,
+                    ]
+                };
+                simplify_polyline(&mut pts);
+                let mut cost = lane as f64 * 2.0 + polyline_len(&pts) * 0.005;
+                for (&v, r) in boxes {
+                    if v == plan.a || v == plan.b || participants[v] == Participant::SelfBorder {
+                        continue;
+                    }
+                    let expanded = r.expand(2.0);
+                    if pts.windows(2).any(|w| segment_intersects_rect(w[0], w[1], &expanded)) {
+                        cost += 1000.0;
+                    }
+                }
+                for e in out.iter() {
+                    let shared = e.from_part == plan.pf
+                        || e.from_part == plan.pt
+                        || e.to_part == plan.pf
+                        || e.to_part == plan.pt;
+                    for w1 in pts.windows(2) {
+                        for w2 in e.points.windows(2) {
+                            let cross = (w1[1].x - w1[0].x) * (w2[1].y - w2[0].y)
+                                - (w1[1].y - w1[0].y) * (w2[1].x - w2[0].x);
+                            if cross.abs() < 1e-6 {
+                                if !shared && segments_collinear_overlap(w1[0], w1[1], w2[0], w2[1]) {
+                                    cost += 40.0;
+                                }
+                                continue;
+                            }
+                            if let Some((p, _, _)) = crate::geom::segment_intersection(w1[0], w1[1], w2[0], w2[1]) {
+                                if shared {
+                                    let near_port = [pts[0], *pts.last().unwrap(), e.points[0], *e.points.last().unwrap()]
+                                        .iter()
+                                        .any(|&ep| p.dist(ep) < 12.0);
+                                    if near_port {
+                                        continue;
+                                    }
+                                }
+                                cost += 12.0;
+                            }
+                        }
+                    }
+                }
+                if best.as_ref().map(|(bc, _)| cost < *bc - 1e-6).unwrap_or(true) {
+                    best = Some((cost, pts));
+                }
+            }
+        }
+        if let Some((_, pts)) = best {
+            out.push(LocalEdgeGeom {
+                edge_id: plan.edge_id,
+                from_part: plan.pf,
+                to_part: plan.pt,
+                points: pts,
+                reversed: true,
+            });
+        }
+    }
+}
+
+fn polyline_len(pts: &[Point]) -> f64 {
+    pts.windows(2).map(|w| w[0].dist(w[1])).sum()
+}
+
+fn segments_collinear_overlap(a: Point, b: Point, c: Point, d: Point) -> bool {
+    let eps = 0.5;
+    if (a.x - b.x).abs() < eps && (c.x - d.x).abs() < eps && (a.x - c.x).abs() < eps {
+        let (lo1, hi1) = (a.y.min(b.y), a.y.max(b.y));
+        let (lo2, hi2) = (c.y.min(d.y), c.y.max(d.y));
+        return lo1.min(hi2) < hi1.max(lo2) - 1.0 && lo1 < hi2 - 1.0 && lo2 < hi1 - 1.0;
+    }
+    if (a.y - b.y).abs() < eps && (c.y - d.y).abs() < eps && (a.y - c.y).abs() < eps {
+        let (lo1, hi1) = (a.x.min(b.x), a.x.max(b.x));
+        let (lo2, hi2) = (c.x.min(d.x), c.x.max(d.x));
+        return lo1 < hi2 - 1.0 && lo2 < hi1 - 1.0;
+    }
+    false
+}
+
+fn side_port(
+    engine: &LayoutEngine<'_>,
+    part: Participant,
+    rect: &Rect,
+    side: u8,
+    offset: f64,
+) -> Point {
+    let c = rect.center();
+    let off = match side {
+        0 | 2 => offset.clamp(-(rect.width * 0.5 - 6.0).max(0.0), (rect.width * 0.5 - 6.0).max(0.0)),
+        _ => offset.clamp(-(rect.height * 0.5 - 6.0).max(0.0), (rect.height * 0.5 - 6.0).max(0.0)),
+    };
+    let shifted = match side {
+        0 => Point::new(c.x + off, rect.y),
+        2 => Point::new(c.x + off, rect.bottom()),
+        3 => Point::new(rect.x, c.y + off),
+        _ => Point::new(rect.right(), c.y + off),
+    };
+    match part {
+        Participant::Node(ni) => {
+            let shape = engine.diagram.nodes[ni].shape;
+            let poly = crate::shape::shape_polygon(shape, rect);
+            let target = match side {
+                0 => Point::new(shifted.x, shifted.y - 200.0),
+                2 => Point::new(shifted.x, shifted.y + 200.0),
+                3 => Point::new(shifted.x - 200.0, shifted.y),
+                _ => Point::new(shifted.x + 200.0, shifted.y),
+            };
+            ray_polygon_intersection(shifted, target, &poly).unwrap_or(shifted)
+        }
+        _ => shifted,
+    }
+}
+
+fn upstream_side(dir: Direction) -> u8 {
+    match dir.normalized() {
+        Direction::TB | Direction::TD => 0,
+        Direction::BT => 2,
+        Direction::LR => 3,
+        Direction::RL => 1,
+    }
+}
+
+fn downstream_side(dir: Direction) -> u8 {
+    match dir.normalized() {
+        Direction::TB | Direction::TD => 2,
+        Direction::BT => 0,
+        Direction::LR => 1,
+        Direction::RL => 3,
+    }
+}
+
+#[derive(Debug, Clone, Copy)]
+struct ClusterTargetInfo {
+    main_key: f64,
+    cross_key: f64,
+    desired_cross: f64,
+}
+
+/// Computes the deterministic ordering key and ideal cluster-local border
+/// attachment coordinate along the parent scope's cross axis for an edge
+/// entering/leaving cluster `si` through border side `attach_side`.
+fn cluster_border_target(
+    engine: &LayoutEngine<'_>,
+    si: usize,
+    endpoint: &str,
+    entering: bool,
+    attach_side: u8,
+) -> Option<ClusterTargetInfo> {
+    let sg_id = &engine.diagram.subgraphs[si].id;
+    if endpoint == sg_id {
+        return None;
+    }
+    let child = engine.scopes.get(&Some(si))?;
+    let part = engine.participant_in(Some(si), endpoint)?;
+    let (pt, sz, child_rank) = match part {
+        Participant::Node(ni) => {
+            let (pt, r) = *child.node_centers.get(&ni)?;
+            (pt, engine.node_sizes[ni], r)
+        }
+        Participant::Cluster(csi) => {
+            let (tl, r) = *child.cluster_origins.get(&csi)?;
+            let csz = engine.scopes.get(&Some(csi))?.size;
+            (
+                Point::new(tl.x + csz.width * 0.5, tl.y + csz.height * 0.5),
+                csz,
+                r.unwrap_or(0),
+            )
+        }
+        Participant::SelfBorder => return None,
+    };
+    let child_rect = Rect::from_center(pt, sz);
+    let child_dir = child.dir.normalized();
+    let child_horiz = child_dir.is_horizontal();
+    let (up_port, down_port) = upstream_downstream_faces(child_dir, &child_rect);
+    let port = if entering { up_port } else { down_port };
+    let last_rank = child.rank_spans.len().saturating_sub(1);
+    let faces_0 = attach_side == upstream_side(child_dir);
+    let faces_last = attach_side == downstream_side(child_dir);
+    let direct = if entering {
+        child_rank == 0 && faces_0
+    } else {
+        child_rank == last_rank && faces_last
+    };
+
+    let port_cross = if child_horiz { port.y } else { port.x };
+    let title_h = engine.cluster_titles[si].height;
+    let upstream_band = match child_dir {
+        Direction::TB | Direction::TD => (10.0 + title_h + child.children_rect.y) * 0.5,
+        Direction::BT => (child.size.height - 10.0 + child.children_rect.bottom()) * 0.5,
+        Direction::LR => (10.0 + child.children_rect.x) * 0.5,
+        Direction::RL => (child.size.width - 10.0 + child.children_rect.right()) * 0.5,
+    };
+    let downstream_band = match child_dir {
+        Direction::TB | Direction::TD => (child.size.height - 10.0 + child.children_rect.bottom()) * 0.5,
+        Direction::BT => (10.0 + title_h + child.children_rect.y) * 0.5,
+        Direction::LR => (child.size.width - 10.0 + child.children_rect.right()) * 0.5,
+        Direction::RL => (10.0 + child.children_rect.x) * 0.5,
+    };
+    let corridor_main = if entering {
+        if child_rank > 0 {
+            child.gaps.get(child_rank - 1).copied().unwrap_or(upstream_band)
+        } else {
+            upstream_band
+        }
+    } else if child_rank < last_rank {
+        child.gaps.get(child_rank).copied().unwrap_or(downstream_band)
+    } else {
+        downstream_band
+    };
+
+    let attach_is_main = if child_horiz {
+        attach_side == 1 || attach_side == 3
+    } else {
+        attach_side == 0 || attach_side == 2
+    };
+    if attach_is_main {
+        let desired = if direct {
+            port_cross
+        } else {
+            let size_cross = if child_horiz { child.size.height } else { child.size.width };
+            let prefer_high = port_cross > size_cross * 0.5;
+            if prefer_high { size_cross - 10.0 } else { 10.0 }
+        };
+        Some(ClusterTargetInfo {
+            main_key: desired,
+            cross_key: port_cross,
+            desired_cross: desired,
+        })
+    } else {
+        let travel_forward = if child_horiz {
+            attach_side == 0
+        } else {
+            attach_side == 3
+        };
+        Some(ClusterTargetInfo {
+            main_key: corridor_main,
+            cross_key: if travel_forward { -port_cross } else { port_cross },
+            desired_cross: corridor_main,
+        })
+    }
+}
+
+fn spread_cluster_ports(
+    engine: &LayoutEngine<'_>,
+    participants: &[Participant],
+    plans: &mut [EdgePlan],
+    v: usize,
+    si: usize,
+    boxes: &BTreeMap<usize, Rect>,
+    parent_dir: Direction,
+) {
+    let d = parent_dir.normalized();
+    let horiz = d.is_horizontal();
+    let cross_of = |p: Point| if horiz { p.y } else { p.x };
+    let rect = &boxes[&v];
+    let c_cross = cross_of(rect.center());
+    let rect_origin_cross = if horiz { rect.y } else { rect.x };
+    let half_cross = if horiz { rect.height } else { rect.width } * 0.5;
+    let usable = (half_cross - 6.0).max(0.0);
+
+    for outgoing in [true, false] {
+        let entering = !outgoing;
+        let attach_side = if entering { upstream_side(d) } else { downstream_side(d) };
+        let mut items: Vec<(usize, f64, ClusterTargetInfo, Option<f64>)> = Vec::new();
+        for (pi, plan) in plans.iter().enumerate() {
+            let is_endpoint = if outgoing { plan.a == v } else { plan.b == v };
+            if !is_endpoint {
+                continue;
+            }
+            let nv = if outgoing { plan.b } else { plan.a };
+            let neighbor_cross = if participants[nv] == Participant::SelfBorder {
+                c_cross
+            } else if outgoing {
+                plan.dummies
+                    .first()
+                    .map(|&(_, p)| cross_of(p))
+                    .unwrap_or_else(|| cross_of(boxes[&nv].center()))
+            } else {
+                plan.dummies
+                    .last()
+                    .map(|&(_, p)| cross_of(p))
+                    .unwrap_or_else(|| cross_of(boxes[&nv].center()))
+            };
+            let edge = &engine.diagram.edges[plan.edge_id];
+            let endpoint = if entering { &edge.to } else { &edge.from };
+            let info = cluster_border_target(engine, si, endpoint, entering, attach_side)
+                .unwrap_or(ClusterTargetInfo {
+                    main_key: 0.0,
+                    cross_key: 0.0,
+                    desired_cross: c_cross,
+                });
+            let has_target = endpoint != &engine.diagram.subgraphs[si].id;
+            let desired = has_target
+                .then(|| (rect_origin_cross + info.desired_cross - c_cross).clamp(-usable, usable));
+            items.push((pi, neighbor_cross, info, desired));
+        }
+        if items.is_empty() {
+            continue;
+        }
+        items.sort_by(|a, b| {
+            a.1.total_cmp(&b.1)
+                .then_with(|| a.2.main_key.total_cmp(&b.2.main_key))
+                .then_with(|| a.2.cross_key.total_cmp(&b.2.cross_key))
+                .then_with(|| plans[a.0].edge_id.cmp(&plans[b.0].edge_id))
+        });
+        let count = items.len();
+        let min_step = if count > 1 {
+            (usable * 2.0 / (count - 1) as f64).min(6.0)
+        } else {
+            0.0
+        };
+        let mut offsets: Vec<f64> = items
+            .iter()
+            .enumerate()
+            .map(|(i, it)| {
+                it.3.unwrap_or_else(|| {
+                    if count == 1 {
+                        0.0
+                    } else {
+                        -usable + 2.0 * usable * (i as f64 / (count - 1) as f64)
+                    }
+                })
+            })
+            .collect();
+        // Enforce monotonic minimum separation in planar order while staying in bounds.
+        for i in 1..count {
+            if offsets[i] < offsets[i - 1] + min_step {
+                offsets[i] = offsets[i - 1] + min_step;
+            }
+        }
+        if count > 1 && offsets[count - 1] > usable {
+            let overflow = offsets[count - 1] - usable;
+            for off in &mut offsets {
+                *off -= overflow;
+            }
+            for i in (0..count - 1).rev() {
+                if offsets[i] > offsets[i + 1] - min_step {
+                    offsets[i] = offsets[i + 1] - min_step;
+                }
+            }
+        }
+        for ((pi, _, _, _), off) in items.iter().zip(offsets) {
+            let clamped = off.clamp(-usable, usable);
+            if outgoing {
+                plans[*pi].out_offset = clamped;
+            } else {
+                plans[*pi].in_offset = clamped;
+            }
+        }
+    }
+}
+
 fn cluster_target_key(
     engine: &LayoutEngine<'_>,
     scope: Option<usize>,
@@ -341,45 +834,21 @@ fn cluster_target_key(
     edge_k: usize,
     edge_ids: &[usize],
     entering_cluster: bool,
-) -> f64 {
+) -> (f64, f64) {
     let Participant::Cluster(si) = part else {
-        return 0.0;
+        return (0.0, 0.0);
     };
     let edge = &engine.diagram.edges[edge_ids[edge_k]];
     let endpoint = if entering_cluster { &edge.to } else { &edge.from };
-    if endpoint == &engine.diagram.subgraphs[si].id {
-        return 0.0;
-    }
-    let Some(child_scope) = engine.scopes.get(&Some(si)) else {
-        return 0.0;
-    };
-    let local_pt = match engine.participant_in(Some(si), endpoint) {
-        Some(Participant::Node(ni)) => child_scope.node_centers.get(&ni).map(|&(p, _)| p),
-        Some(Participant::Cluster(csi)) => child_scope.cluster_origins.get(&csi).map(|&(p, _)| {
-            Point::new(
-                p.x + child_scope.size.width * 0.5,
-                p.y + child_scope.size.height * 0.5,
-            )
-        }),
-        _ => None,
-    };
-    let Some(pt) = local_pt else {
-        return 0.0;
-    };
-    let internal_cross = if child_scope.dir.is_horizontal() { pt.y } else { pt.x };
     let parent_dir = engine.scope_dir(scope).normalized();
-    let approaching_from_high_cross = matches!(
-        (entering_cluster, parent_dir),
-        (true, Direction::LR)
-            | (true, Direction::BT)
-            | (false, Direction::RL)
-            | (false, Direction::TB)
-            | (false, Direction::TD)
-    );
-    if approaching_from_high_cross {
-        -internal_cross
+    let attach_side = if entering_cluster {
+        upstream_side(parent_dir)
     } else {
-        internal_cross
+        downstream_side(parent_dir)
+    };
+    match cluster_border_target(engine, si, endpoint, entering_cluster, attach_side) {
+        Some(info) => (info.main_key, info.cross_key),
+        None => (0.0, 0.0),
     }
 }
 
@@ -417,70 +886,123 @@ fn port_with_offset(
         }
         _ => {
             if horiz {
-                let cy = (c.y + offset_cross).clamp(rect.y + 6.0, rect.bottom() - 6.0);
+                let cy = if rect.height > 12.0 {
+                    (c.y + offset_cross).clamp(rect.y + 6.0, rect.bottom() - 6.0)
+                } else {
+                    c.y
+                };
                 Point::new(anchor.x, cy)
             } else {
-                let cx = (c.x + offset_cross).clamp(rect.x + 6.0, rect.right() - 6.0);
+                let cx = if rect.width > 12.0 {
+                    (c.x + offset_cross).clamp(rect.x + 6.0, rect.right() - 6.0)
+                } else {
+                    c.x
+                };
                 Point::new(cx, anchor.y)
             }
         }
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn route_self_border_edge(
+    engine: &LayoutEngine<'_>,
     dir: Direction,
-    box_a: &Rect,
-    box_b: &Rect,
+    child_part: Participant,
+    child_rect: &Rect,
     a_is_border: bool,
+    child_rank: usize,
+    last_rank: usize,
+    gaps: &[f64],
     scope_size: Size,
 ) -> Vec<Point> {
-    let horiz = dir.is_horizontal();
-    if a_is_border {
-        let target = shape_downstream_port_dummy(dir, box_b, false);
-        let border = if horiz {
-            let x = if matches!(dir, Direction::RL) { scope_size.width - 4.0 } else { 4.0 };
-            Point::new(x, target.y)
-        } else {
-            let y = if matches!(dir, Direction::BT) { scope_size.height - 4.0 } else { 4.0 };
-            Point::new(target.x, y)
-        };
-        let mid = if horiz {
-            Point::new((border.x + target.x) * 0.5, border.y)
-        } else {
-            Point::new(border.x, (border.y + target.y) * 0.5)
-        };
-        let mid2 = if horiz {
-            Point::new(mid.x, target.y)
-        } else {
-            Point::new(target.x, mid.y)
-        };
-        vec![border, mid, mid2, target]
+    let d = dir.normalized();
+    let horiz = d.is_horizontal();
+    let upstream_main = if horiz {
+        if d == Direction::RL { scope_size.width - 4.0 } else { 4.0 }
+    } else if d == Direction::BT {
+        scope_size.height - 4.0
     } else {
-        let start = shape_downstream_port_dummy(dir, box_a, true);
-        let border = if horiz {
-            let x = if matches!(dir, Direction::RL) { 4.0 } else { scope_size.width - 4.0 };
-            Point::new(x, start.y)
-        } else {
-            let y = if matches!(dir, Direction::BT) { 4.0 } else { scope_size.height - 4.0 };
-            Point::new(start.x, y)
-        };
-        let mid = if horiz {
-            Point::new((start.x + border.x) * 0.5, start.y)
-        } else {
-            Point::new(start.x, (start.y + border.y) * 0.5)
-        };
-        let mid2 = if horiz {
-            Point::new(mid.x, border.y)
-        } else {
-            Point::new(border.x, mid.y)
-        };
-        vec![start, mid, mid2, border]
-    }
-}
+        4.0
+    };
+    let downstream_main = if horiz {
+        if d == Direction::RL { 4.0 } else { scope_size.width - 4.0 }
+    } else if d == Direction::BT {
+        4.0
+    } else {
+        scope_size.height - 4.0
+    };
+    let scope_cross = if horiz { scope_size.height } else { scope_size.width };
 
-fn shape_downstream_port_dummy(dir: Direction, rect: &Rect, downstream: bool) -> Point {
-    let (up, down) = upstream_downstream_faces(dir, rect);
-    if downstream { down } else { up }
+    if a_is_border {
+        let target = port_with_offset(engine, child_part, d, child_rect, 0.0, false);
+        let target_cross = if horiz { target.y } else { target.x };
+        if child_rank == 0 {
+            let border = if horiz {
+                Point::new(upstream_main, target_cross)
+            } else {
+                Point::new(target_cross, upstream_main)
+            };
+            let elbow = if horiz {
+                Point::new(upstream_main, target.y)
+            } else {
+                Point::new(target.x, upstream_main)
+            };
+            let mut pts = vec![border, elbow, target];
+            simplify_polyline(&mut pts);
+            return pts;
+        }
+        let corridor = gaps.get(child_rank - 1).copied().unwrap_or(upstream_main + 12.0);
+        let prefer_high = target_cross > scope_cross * 0.5;
+        let chan_cross = if prefer_high { scope_cross - 8.0 } else { 8.0 };
+        let border = if horiz {
+            Point::new(upstream_main, chan_cross)
+        } else {
+            Point::new(chan_cross, upstream_main)
+        };
+        let (p1, p2) = if horiz {
+            (Point::new(corridor, chan_cross), Point::new(corridor, target.y))
+        } else {
+            (Point::new(chan_cross, corridor), Point::new(target.x, corridor))
+        };
+        let mut pts = vec![border, p1, p2, target];
+        simplify_polyline(&mut pts);
+        pts
+    } else {
+        let start = port_with_offset(engine, child_part, d, child_rect, 0.0, true);
+        let start_cross = if horiz { start.y } else { start.x };
+        if child_rank == last_rank {
+            let border = if horiz {
+                Point::new(downstream_main, start_cross)
+            } else {
+                Point::new(start_cross, downstream_main)
+            };
+            let elbow = if horiz {
+                Point::new(downstream_main, start.y)
+            } else {
+                Point::new(start.x, downstream_main)
+            };
+            let mut pts = vec![start, elbow, border];
+            simplify_polyline(&mut pts);
+            return pts;
+        }
+        let corridor = gaps.get(child_rank).copied().unwrap_or(downstream_main - 12.0);
+        let prefer_high = start_cross > scope_cross * 0.5;
+        let chan_cross = if prefer_high { scope_cross - 8.0 } else { 8.0 };
+        let border = if horiz {
+            Point::new(downstream_main, chan_cross)
+        } else {
+            Point::new(chan_cross, downstream_main)
+        };
+        let (p1, p2) = if horiz {
+            (Point::new(corridor, start.y), Point::new(corridor, chan_cross))
+        } else {
+            (Point::new(start.x, corridor), Point::new(chan_cross, corridor))
+        };
+        let mut pts = vec![start, p1, p2, border];
+        simplify_polyline(&mut pts);
+        pts
+    }
 }
 
 fn route_self_loop(dir: Direction, rect: &Rect, _gaps: &[f64], scope_size: Size) -> Vec<Point> {
@@ -653,24 +1175,36 @@ fn border_side(r: &Rect, border_pt: Point) -> u8 {
     }
 }
 
+#[derive(Debug, Clone, Copy, Default)]
+struct ChannelInfo {
+    border_rank: usize,
+    gap_offset: f64,
+    port_offset: f64,
+}
+
 type ChannelGroups = BTreeMap<(usize, u8), Vec<(f64, usize, usize)>>;
+type SortGroup<K> = BTreeMap<K, Vec<((f64, f64), usize, usize)>>;
+type PortGroups = BTreeMap<(Participant, bool), Vec<((f64, f64), f64, usize, usize)>>;
 
 fn precompute_cluster_channels(
     engine: &LayoutEngine<'_>,
     origins: &BTreeMap<Option<usize>, Point>,
     nodes: &BTreeMap<String, NodeLayout>,
     clusters: &BTreeMap<String, ClusterLayout>,
-) -> BTreeMap<(usize, usize), usize> {
-    let mut groups: ChannelGroups = BTreeMap::new();
+) -> BTreeMap<(usize, usize), ChannelInfo> {
+    let mut border_groups: ChannelGroups = BTreeMap::new();
+    let mut gap_groups: SortGroup<(usize, usize, bool)> = BTreeMap::new();
+    let mut port_groups: PortGroups = BTreeMap::new();
+
     for edge in &engine.diagram.edges {
         let owner = engine.edge_owner_scope(&edge.from, &edge.to);
         let origin = origins.get(&owner).copied().unwrap_or(Point::new(0.0, 0.0));
         let Some(local) = engine.scopes.get(&owner).and_then(|s| s.local_edges.iter().find(|le| le.edge_id == edge.id)) else {
             continue;
         };
-        for (part, endpoint, local_pt) in [
-            (local.from_part, &edge.from, local.points.first().copied()),
-            (local.to_part, &edge.to, local.points.last().copied()),
+        for (part, endpoint, local_pt, entering) in [
+            (local.from_part, &edge.from, local.points.first().copied(), false),
+            (local.to_part, &edge.to, local.points.last().copied(), true),
         ] {
             let Participant::Cluster(mut si) = part else { continue };
             let Some(mut bp) = local_pt.map(|p| Point::new(p.x + origin.x, p.y + origin.y)) else { continue };
@@ -681,17 +1215,37 @@ fn precompute_cluster_channels(
                 let cl = &clusters[&engine.diagram.subgraphs[si].id];
                 let side = border_side(&cl.rect, bp);
                 let cross = if side == 1 || side == 3 { bp.y } else { bp.x };
-                groups.entry((si, side)).or_default().push((cross, edge.id, si));
-                // Advance one level deeper toward endpoint for nested clusters.
+                border_groups.entry((si, side)).or_default().push((cross, edge.id, si));
+                let key = cluster_border_target(engine, si, endpoint, entering, side)
+                    .map(|info| (info.main_key, info.cross_key))
+                    .unwrap_or((0.0, 0.0));
+                let horiz = cl.direction.is_horizontal();
+                let leaf_cross = nodes.get(endpoint).map(|nl| {
+                    if horiz { nl.rect.center().y } else { nl.rect.center().x }
+                });
                 match engine.participant_in(Some(si), endpoint) {
+                    Some(Participant::Node(ni)) => {
+                        let nl = &nodes[&engine.diagram.nodes[ni].id];
+                        let gap_idx = if entering { nl.rank.saturating_sub(1) } else { nl.rank };
+                        gap_groups.entry((si, gap_idx, entering)).or_default().push((key, edge.id, si));
+                        port_groups.entry((Participant::Node(ni), entering)).or_default().push((key, 0.0, edge.id, si));
+                        break;
+                    }
                     Some(Participant::Cluster(child_si)) if child_si != si => {
                         let child_cl = &clusters[&engine.diagram.subgraphs[child_si].id];
+                        let child_rank = child_cl.rank.unwrap_or(0);
+                        let gap_idx = if entering { child_rank.saturating_sub(1) } else { child_rank };
+                        gap_groups.entry((si, gap_idx, entering)).or_default().push((key, edge.id, si));
                         let dir = cl.direction.normalized();
                         let (up, down) = upstream_downstream_faces(dir, &child_cl.rect);
-                        bp = match side {
-                            0 | 3 => up,
-                            _ => down,
-                        };
+                        let face_pt = if entering { up } else { down };
+                        let face_cross = if horiz { face_pt.y } else { face_pt.x };
+                        let half_cross = if horiz { child_cl.rect.height } else { child_cl.rect.width } * 0.5;
+                        let raw_off = leaf_cross
+                            .map(|lc| (lc - face_cross).clamp(-(half_cross * 0.7).min(36.0), (half_cross * 0.7).min(36.0)))
+                            .unwrap_or(0.0);
+                        port_groups.entry((Participant::Cluster(child_si), entering)).or_default().push((key, raw_off, edge.id, si));
+                        bp = face_pt;
                         si = child_si;
                     }
                     _ => break,
@@ -699,17 +1253,54 @@ fn precompute_cluster_channels(
             }
         }
     }
-    let _ = nodes;
-    let mut ranks = BTreeMap::new();
-    for ((_si, _side), mut items) in groups {
+
+    let mut ranks: BTreeMap<(usize, usize), ChannelInfo> = BTreeMap::new();
+    for ((_si, _side), mut items) in border_groups {
         items.sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
         for (idx, &(_, edge_id, sg_idx)) in items.iter().enumerate() {
-            ranks.insert((edge_id, sg_idx), idx);
+            ranks.entry((edge_id, sg_idx)).or_default().border_rank = idx;
+        }
+    }
+    for ((si, _gap, _entering), mut items) in gap_groups {
+        items.sort_by(|a, b| {
+            a.0.0.total_cmp(&b.0.0)
+                .then_with(|| a.0.1.total_cmp(&b.0.1))
+                .then_with(|| a.1.cmp(&b.1))
+        });
+        let count = items.len();
+        for (idx, &(_, edge_id, _)) in items.iter().enumerate() {
+            let off = ((idx as f64 - (count as f64 - 1.0) * 0.5) * 4.5).clamp(-14.0, 14.0);
+            ranks.entry((edge_id, si)).or_default().gap_offset = off;
+        }
+    }
+    for ((_part, _entering), mut items) in port_groups {
+        items.sort_by(|a, b| {
+            a.1.total_cmp(&b.1)
+                .then_with(|| a.0.0.total_cmp(&b.0.0))
+                .then_with(|| a.0.1.total_cmp(&b.0.1))
+                .then_with(|| a.2.cmp(&b.2))
+        });
+        let count = items.len();
+        let mut offsets: Vec<f64> = items.iter().map(|it| it.1).collect();
+        for i in 1..count {
+            if offsets[i] < offsets[i - 1] + 6.0 {
+                offsets[i] = offsets[i - 1] + 6.0;
+            }
+        }
+        if count > 1 {
+            let mid = (offsets[0] + offsets[count - 1]) * 0.5;
+            for off in &mut offsets {
+                *off = (*off - mid).clamp(-36.0, 36.0);
+            }
+        }
+        for (&(_, _, edge_id, sg_idx), off) in items.iter().zip(offsets) {
+            ranks.entry((edge_id, sg_idx)).or_default().port_offset = off;
         }
     }
     ranks
 }
 
+#[inline(never)]
 #[allow(clippy::too_many_arguments)]
 fn connect_inside(
     engine: &LayoutEngine<'_>,
@@ -720,7 +1311,7 @@ fn connect_inside(
     entering: bool,
     nodes: &BTreeMap<String, NodeLayout>,
     clusters: &BTreeMap<String, ClusterLayout>,
-    channel_ranks: &BTreeMap<(usize, usize), usize>,
+    channel_ranks: &BTreeMap<(usize, usize), ChannelInfo>,
 ) -> Vec<Point> {
     let cluster_id = &engine.diagram.subgraphs[sg_idx].id;
     let cluster = &clusters[cluster_id];
@@ -741,141 +1332,96 @@ fn connect_inside(
 
     let dir = cluster.direction.normalized();
     let horiz = dir.is_horizontal();
-    let (up_port, down_port) = upstream_downstream_faces(dir, &child_rect);
-    let target_port = if entering { up_port } else { down_port };
-    let port = match child_part {
-        Participant::Node(ni) => {
-            let shape = engine.diagram.nodes[ni].shape;
-            let c = child_rect.center();
-            let far = Point::new(
-                target_port.x + (target_port.x - c.x) * 2.0,
-                target_port.y + (target_port.y - c.y) * 2.0,
-            );
-            boundary_port(shape, &child_rect, far)
-        }
-        _ => target_port,
-    };
+    let info = channel_ranks.get(&(edge_id, sg_idx)).copied().unwrap_or_default();
+    let port = port_with_offset(engine, child_part, dir, &child_rect, info.port_offset, !entering);
 
-    let last_rank = cluster.rank_spans.len().saturating_sub(1);
-    let gap_coord = if entering {
-        if child_rank > 0 {
-            let fallback = if horiz { child_rect.x - 12.0 } else { child_rect.y - 12.0 };
-            cluster.gaps.get(child_rank - 1).copied().unwrap_or(fallback)
-        } else {
-            // Upstream padding band between cluster border/title and children_rect.
-            match dir {
-                Direction::TB | Direction::TD => (cluster.rect.y + 10.0 + cluster.title_text.height + cluster.children_rect.y) * 0.5,
-                Direction::BT => (cluster.rect.bottom() - 10.0 + cluster.children_rect.bottom()) * 0.5,
-                Direction::LR => (cluster.rect.x + 10.0 + cluster.children_rect.x) * 0.5,
-                Direction::RL => (cluster.rect.right() - 10.0 + cluster.children_rect.right()) * 0.5,
-            }
-        }
-    } else if child_rank < last_rank {
-        cluster.gaps.get(child_rank).copied().unwrap_or_else(|| {
-            if horiz { child_rect.right() + 12.0 } else { child_rect.bottom() + 12.0 }
-        })
-    } else {
-        match dir {
-            Direction::TB | Direction::TD => (cluster.rect.bottom() - 10.0 + cluster.children_rect.bottom()) * 0.5,
-            Direction::BT => (cluster.rect.y + 10.0 + cluster.title_text.height + cluster.children_rect.y) * 0.5,
-            Direction::LR => (cluster.rect.right() - 10.0 + cluster.children_rect.right()) * 0.5,
-            Direction::RL => (cluster.rect.x + 10.0 + cluster.children_rect.x) * 0.5,
-        }
-    };
-
-    // Determine which side of cluster.rect border_pt sits on: 0=top, 1=right, 2=bottom, 3=left.
     let r = &cluster.rect;
     let side = border_side(r, border_pt);
-    let chan_idx = channel_ranks.get(&(edge_id, sg_idx)).copied().unwrap_or(0);
-    let inset = 6.0 + (chan_idx as f64) * 4.0;
-
-    // Stagger band coordinates when gap_coord falls inside a padding band so parallel
-    // border stubs never share the same horizontal/vertical line.
-    let band_stagger = |base: f64, lo: f64, hi: f64| -> f64 {
-        if lo > hi {
-            return base;
-        }
-        let shifted = base + (chan_idx as f64) * 4.0;
-        shifted.clamp(lo, hi)
-    };
-    let gap_coord = if horiz {
-        if child_rank == 0 && entering {
-            band_stagger(gap_coord, r.x + 6.0, cluster.children_rect.x - 6.0)
-        } else if !entering && child_rank == last_rank {
-            band_stagger(gap_coord, cluster.children_rect.right() + 6.0, r.right() - 6.0)
-        } else {
-            gap_coord
-        }
-    } else if child_rank == 0 && entering {
-        band_stagger(gap_coord, r.y + 6.0, cluster.children_rect.y - 6.0)
-    } else if !entering && child_rank == last_rank {
-        band_stagger(gap_coord, cluster.children_rect.bottom() + 6.0, r.bottom() - 6.0)
+    let last_rank = cluster.rank_spans.len().saturating_sub(1);
+    let faces_0 = side == upstream_side(dir);
+    let faces_last = side == downstream_side(dir);
+    let direct = if entering {
+        child_rank == 0 && faces_0
     } else {
-        gap_coord
+        child_rank == last_rank && faces_last
+    };
+    let attach_is_main = if horiz { side == 1 || side == 3 } else { side == 0 || side == 2 };
+
+    let upstream_band = match dir {
+        Direction::TB | Direction::TD => (r.y + 10.0 + cluster.title_text.height + cluster.children_rect.y) * 0.5,
+        Direction::BT => (r.bottom() - 10.0 + cluster.children_rect.bottom()) * 0.5,
+        Direction::LR => (r.x + 10.0 + cluster.children_rect.x) * 0.5,
+        Direction::RL => (r.right() - 10.0 + cluster.children_rect.right()) * 0.5,
+    };
+    let downstream_band = match dir {
+        Direction::TB | Direction::TD => (r.bottom() - 10.0 + cluster.children_rect.bottom()) * 0.5,
+        Direction::BT => (r.y + 10.0 + cluster.title_text.height + cluster.children_rect.y) * 0.5,
+        Direction::LR => (r.right() - 10.0 + cluster.children_rect.right()) * 0.5,
+        Direction::RL => (r.x + 10.0 + cluster.children_rect.x) * 0.5,
+    };
+
+    let corridor_main = if entering {
+        if child_rank > 0 {
+            cluster.gaps.get(child_rank - 1).copied().unwrap_or(upstream_band)
+        } else {
+            upstream_band
+        }
+    } else if child_rank < last_rank {
+        cluster.gaps.get(child_rank).copied().unwrap_or(downstream_band)
+    } else {
+        downstream_band
     };
 
     let mut pts = vec![border_pt];
-    if horiz {
-        // Main axis = x. Gap corridor is vertical at x = gap_coord; port is at (port.x, port.y).
-        let top_band = (r.y + 10.0 + cluster.title_text.height + cluster.children_rect.y) * 0.5;
-        match side {
-            0 => {
-                // Already in top padding band: move horizontally to gap x, then down to port.y.
-                pts.push(Point::new(border_pt.x, top_band));
-                pts.push(Point::new(gap_coord, top_band));
-                pts.push(Point::new(gap_coord, port.y));
-            }
-            2 => {
-                let y = r.bottom() - inset;
-                pts.push(Point::new(border_pt.x, y));
-                pts.push(Point::new(gap_coord, y));
-                pts.push(Point::new(gap_coord, port.y));
-            }
-            3 | 1 => {
-                let x = if side == 3 { r.x + inset } else { r.right() - inset };
-                pts.push(Point::new(x, border_pt.y));
-                pts.push(Point::new(x, top_band));
-                pts.push(Point::new(gap_coord, top_band));
-                pts.push(Point::new(gap_coord, port.y));
-            }
-            _ => unreachable!(),
+    if direct && attach_is_main {
+        if horiz {
+            pts.push(Point::new(border_pt.x, port.y));
+        } else {
+            pts.push(Point::new(port.x, border_pt.y));
+        }
+    } else if !attach_is_main {
+        // Orthogonal parent/child orientation: border_pt's cross coordinate already
+        // sits on the child's main-axis gap or terminal padding band.
+        let lane_main = if direct {
+            if horiz { border_pt.y } else { border_pt.x }
+        } else {
+            corridor_main + info.gap_offset
+        };
+        if horiz {
+            pts.push(Point::new(lane_main, border_pt.y));
+            pts.push(Point::new(lane_main, port.y));
+        } else {
+            pts.push(Point::new(border_pt.x, lane_main));
+            pts.push(Point::new(port.x, lane_main));
         }
     } else {
-        // Main axis = y. Gap corridor is horizontal at y = gap_coord; port is at (port.x, port.y).
-        let top_band = ((r.y + 10.0 + cluster.title_text.height + cluster.children_rect.y) * 0.5)
-            .max(r.y + 6.0);
-        match side {
-            3 | 1 => {
-                let x = if side == 3 { r.x + inset } else { r.right() - inset };
-                pts.push(Point::new(x, border_pt.y));
-                pts.push(Point::new(x, gap_coord));
-                pts.push(Point::new(port.x, gap_coord));
-            }
-            0 => {
-                if entering && child_rank == 0 {
-                    pts.push(Point::new(border_pt.x, top_band));
-                    pts.push(Point::new(port.x, top_band));
-                } else {
-                    let x = r.x + inset;
-                    pts.push(Point::new(border_pt.x, top_band));
-                    pts.push(Point::new(x, top_band));
-                    pts.push(Point::new(x, gap_coord));
-                    pts.push(Point::new(port.x, gap_coord));
-                }
-            }
-            _ => {
-                let y = r.bottom() - inset;
-                if !entering && child_rank == last_rank {
-                    pts.push(Point::new(port.x, gap_coord));
-                    pts.push(Point::new(border_pt.x, y));
-                } else {
-                    let x = r.right() - inset;
-                    pts.push(Point::new(border_pt.x, y));
-                    pts.push(Point::new(x, y));
-                    pts.push(Point::new(x, gap_coord));
-                    pts.push(Point::new(port.x, gap_coord));
-                }
-            }
+        // Same orientation, non-facing rank: travel along a dedicated padding channel
+        // to the staggered empty corridor before/after the target rank, then to the port.
+        let lane_main = if direct {
+            corridor_main
+        } else {
+            corridor_main + info.gap_offset
+        };
+        let inset = 6.0 + (info.border_rank % 8) as f64 * 4.5;
+        if horiz {
+            let top_limit = r.y + 8.0 + cluster.title_text.height + 4.0;
+            let chan_y = if port.y <= r.center().y {
+                (top_limit + inset).min(cluster.children_rect.y - 4.0).max(top_limit)
+            } else {
+                r.bottom() - inset
+            };
+            pts.push(Point::new(border_pt.x, chan_y));
+            pts.push(Point::new(lane_main, chan_y));
+            pts.push(Point::new(lane_main, port.y));
+        } else {
+            let chan_x = if port.x <= r.center().x {
+                r.x + inset
+            } else {
+                r.right() - inset
+            };
+            pts.push(Point::new(chan_x, border_pt.y));
+            pts.push(Point::new(chan_x, lane_main));
+            pts.push(Point::new(port.x, lane_main));
         }
     }
     pts.push(port);

@@ -7,7 +7,7 @@ fonts are never consulted implicitly).
 | File | Source | License | Size | Coverage |
 | --- | --- | --- | --- | --- |
 | `LiberationSans-Regular.ttf` | Liberation Fonts 2.1.5 (`liberationfonts/liberation-fonts`) | SIL Open Font License 1.1 (`LICENSE-LiberationSans.txt`) | ~73 KB | ASCII, Latin-1, Latin Extended-A/B, Greek, Cyrillic, arrows, math, currency; `kern` retained |
-| `NotoSansSC-Common3000.ttf` | Noto Sans SC Regular (`google/fonts/ofl/notosanssc`) | SIL Open Font License 1.1 (`OFL-NotoSansSC.txt`) | ~968 KB | Top 3,000 Simplified Chinese characters by corpus frequency, CJK punctuation (`U+3000–303F`), Hiragana/Katakana (`U+3040–30FF`), Fullwidth Forms (`U+FF00–FFEF`), arrows, box-drawing, geometric & misc symbols (`U+2500–26FF`), checkmarks |
+| `NotoSansSC-Common3000.ttf` | Noto Sans SC Regular (`google/fonts/ofl/notosanssc`) | SIL Open Font License 1.1 (`OFL-NotoSansSC.txt`) | ~971 KB | Top 3,000 Simplified Chinese characters by corpus frequency plus benchmark-uncovered glyphs (`拣`, `書`, `込`), enclosed numerals `①–⑩` (`U+2460–2469`), CJK punctuation (`U+3000–303F`), Hiragana/Katakana (`U+3040–30FF`), Fullwidth Forms (`U+FF00–FFEF`), arrows, box-drawing, geometric & misc symbols (`U+2500–26FF`), checkmarks |
 
 ## Subsetting
 

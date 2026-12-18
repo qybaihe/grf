@@ -1,0 +1,35 @@
+graph RL
+    subgraph Cameras
+        cameraBG[BG]
+        cameraGO[GO]
+        cameraUI[UI]
+    end
+    subgraph Layers
+        subgraph BG
+            layerBGBottom[BG-bottom]
+            layerBG[BG]
+            layerBGTop[BG-top]
+        end
+        subgraph GO
+            layerGO[GO]
+        end
+        subgraph UI
+            layerUI[UI]
+        end
+    end
+    layerBGBottom --> cameraBG
+    layerBG --> cameraBG
+    layerBGTop --> cameraBG
+    layerGO --> cameraGO
+    layerUI --> cameraUI
+    subgraph GameObjects
+        goBG0["Background"] --> layerBG
+        goBG1["Background"] --> layerBG
+        go0[GameObject] --> layerGO
+        goUI0[Panel] --> layerUI
+    end
+    RAM --> reg
+    reg --> RAM
+    ROM -->|rs1| reg
+    ROM -->|rs2| reg
+    ROM -->|rd| reg

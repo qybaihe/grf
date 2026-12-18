@@ -324,9 +324,6 @@ pub fn edge_path_cmds(pts: &[Point], curve: CurveMode) -> Vec<PathCmd> {
     if pts.len() == 1 {
         return vec![PathCmd::MoveTo(pts[0])];
     }
-    if pts.len() == 1 {
-        return vec![PathCmd::MoveTo(pts[0])];
-    }
     let mut cmds = vec![PathCmd::MoveTo(pts[0])];
     match curve {
         CurveMode::Linear => {

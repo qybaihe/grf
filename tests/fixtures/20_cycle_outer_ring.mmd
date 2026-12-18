@@ -1,0 +1,12 @@
+flowchart TB
+    START([用户提交订单]) --> CHECK{"订单是否有效？"}
+    CHECK -->|否| EDIT[返回购物车]
+    EDIT --> START
+    CHECK -->|是| CREATE[创建订单]
+    CREATE --> PAY[生成支付单]
+    PAY --> RESULT{支付结果}
+    RESULT -->|失败| RETRY{是否超过重试上限？}
+    RETRY -->|否| PAY
+    RETRY -->|是| CLOSED([订单关闭])
+    RESULT -->|超时| CLOSED
+    RESULT -->|成功| DONE([交易完成])

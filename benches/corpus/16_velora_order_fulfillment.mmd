@@ -1,0 +1,41 @@
+flowchart TD
+    START([用户提交订单]) --> CHECK{"地址、商品和优惠券<br/>是否仍然有效？"}
+    CHECK -->|否| EDIT[返回购物车并保留已填写内容]
+    EDIT --> START
+    CHECK -->|是| CREATE
+
+    subgraph SERVICE[订单服务]
+        CREATE[创建待支付订单] --> LOCK[锁定库存与优惠额度]
+        LOCK --> STOCK{库存是否充足？}
+        STOCK -->|不足| RELEASE[释放已锁定资源]
+        RELEASE --> CLOSED([订单关闭])
+        STOCK -->|充足| PAY[生成支付单]
+        PAY --> RESULT{支付结果}
+        RESULT -->|失败，可重试| RETRY{是否超过重试上限？}
+        RETRY -->|否| PAY
+        RETRY -->|是| RELEASE
+        RESULT -->|超时未支付| RELEASE
+        RESULT -->|成功| PAID[确认支付并记录交易流水]
+    end
+
+    subgraph FULFILLMENT[履约中心]
+        direction TB
+        PAID --> PICK[生成拣货任务]
+        PICK --> PACKAGE[复核商品并打包]
+        PACKAGE --> SHIP[创建运单并通知用户]
+        SHIP --> RECEIVED{用户是否确认收货？}
+        RECEIVED -->|是| DONE([交易完成])
+        RECEIVED -->|申请售后| AFTERSALE[审核退货与退款申请]
+        AFTERSALE --> APPROVE{审核结果}
+        APPROVE -->|通过| REFUND[原路退款并回补库存]
+        APPROVE -->|拒绝| SHIP
+        REFUND --> REFUNDED([售后完成])
+    end
+
+    PAID -.-> AUDIT[(审计日志)]
+    REFUND -.-> AUDIT
+    SHIP -.-> MESSAGE[邮件与站内消息]
+    classDef terminal fill:#e8f5e9,stroke:#388e3c
+    classDef decision fill:#fff8e1,stroke:#f9a825
+    class START,DONE,CLOSED,REFUNDED terminal
+    class CHECK,STOCK,RESULT,RETRY,RECEIVED,APPROVE decision

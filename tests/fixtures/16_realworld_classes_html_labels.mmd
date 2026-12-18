@@ -1,0 +1,10 @@
+%%{init: {"theme": "neutral", "themeVariables": {"fontSize": "16px"}}}%%
+flowchart TD
+    dedup("去重后读段</br>43,480 /细胞</br>(fastq)"):::sc
+    subgraph Align["转录组比对"]
+        Align_cDNA("转录组比对</br>(bam)"):::sc --Salmon quant--> Quant("基因表达定量</br>(tsv)"):::sc
+    end
+    dedup --minimap2 -ax splice</br>Genome mapping--> Align_cDNA
+    Workflow[<a href='#workflow'>workflow</a>] --> Node[<a href='#node'>node</a>]
+    JPS["JPS<br/><i>active only without C#DK</i>"] --> Escaped["First line\nSecond line"]
+    classDef sc fill:#8dd3c7,stroke:#000000

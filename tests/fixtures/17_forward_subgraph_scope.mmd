@@ -1,0 +1,26 @@
+flowchart LR
+    subgraph BigQuery[Big Query]
+        m[monthly data]
+        w[weekly data]
+    end
+    m --most_recent_only--> stations_snapshot --> fs
+    m --> mp
+    w --> p
+    subgraph dbt
+        snapshot
+        staging
+        mart
+    end
+    subgraph staging
+        fs[fct_stations]
+        p[prices]
+        mp[monthly_prices]
+    end
+    p & mp --> up
+    subgraph snapshot
+        stations_snapshot
+    end
+    subgraph mart
+        up[table_wide_prices]
+    end
+    fs --> up

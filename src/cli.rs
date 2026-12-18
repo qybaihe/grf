@@ -47,6 +47,7 @@ struct Args {
     fonts: Vec<String>,
 }
 
+#[inline(never)]
 pub fn run<I, S>(args: I) -> ExitCode
 where
     I: IntoIterator<Item = S>,

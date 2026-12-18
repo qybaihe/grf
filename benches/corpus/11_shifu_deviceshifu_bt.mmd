@@ -1,0 +1,17 @@
+graph BT
+  subgraph DSA[DeviceShifu A]
+    direction LR
+    DSANBC[Northbound Connector]
+    DSADD[Device Driver]
+    DSANBC <--> DSADD
+  end
+  subgraph DSB[DeviceShifu B]
+    direction LR
+    DSBNBC[Northbound Connector]
+    DSBDD[Device Driver]
+    DSBNBC <--> DSBDD
+  end  
+A[Device A] <--"device protocol"--> DSADD
+B[Device B] <--"device protocol"--> DSBDD
+DSANBC <--"HTTP/MQTT/OPCUA"--> APP[Application, DB, etc]
+DSBNBC <--"HTTP/MQTT/OPCUA"--> APP

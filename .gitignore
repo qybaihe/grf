@@ -2,5 +2,9 @@
 /out/
 /output/
 /scratch/
+/benches/mmdc/
+/benches/out/
+/benches/rendered/
+node_modules/
 *.tmp
 .DS_Store

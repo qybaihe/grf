@@ -1,0 +1,23 @@
+flowchart TD
+    A[Task code throws] --> B{SDK fail-fast error?}
+    B -- yes --> F0[TaskState failed]
+    B -- no --> C{Policy?}
+    C -- none --> STD
+    C -- SDK policy --> N[Evaluate in the runtime on the thrown error]
+    C -- Python reference --> P[EvaluateRetryPolicy to the supervisor, which asks the sidecar]
+    N -- throws --> STD
+    P -- error or timeout --> STD
+    N --> D{action}
+    P --> D
+    D -- fail --> F1[TaskState failed, retry_reason]
+    D -- retry --> R{should_retry?}
+    R -- yes --> RT[RetryTask, retry_delay_seconds, retry_reason]
+    R -- no --> F1
+    D -- reschedule --> RS{Within max_reschedules and reschedule_timeout?}
+    RS -- yes --> RST[RescheduleTask at now + delay]
+    RS -- no --> STD2[Standard logic, retry_reason names the bound]
+    RS -- start date lookup fails --> STD
+    D -- default --> STD
+    STD[Standard logic] --> R2{should_retry?}
+    R2 -- yes --> RT2[RetryTask]
+    R2 -- no --> F2[TaskState failed]

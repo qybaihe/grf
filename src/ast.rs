@@ -1,7 +1,6 @@
-use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Direction {
     #[default]
     TB,
@@ -67,7 +66,7 @@ impl Direction {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum NodeShape {
     #[default]
     Rect,
@@ -107,7 +106,7 @@ impl NodeShape {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ArrowHead {
     None,
     Arrow,
@@ -115,7 +114,7 @@ pub enum ArrowHead {
     Cross,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EdgeLine {
     Solid,
     Thick,
@@ -123,7 +122,7 @@ pub enum EdgeLine {
     Invisible,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Node {
     pub id: String,
     pub label: String,
@@ -131,7 +130,7 @@ pub struct Node {
     pub parent: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Subgraph {
     pub id: String,
     pub title: String,
@@ -139,7 +138,7 @@ pub struct Subgraph {
     pub direction: Option<Direction>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Edge {
     pub id: usize,
     pub from: String,
@@ -150,7 +149,7 @@ pub struct Edge {
     pub label: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct StyleProps {
     pub fill: Option<String>,
     pub stroke: Option<String>,
@@ -234,7 +233,7 @@ fn split_top_level(input: &str, sep: char) -> Vec<&str> {
     out
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct DiagramConfig {
     pub node_spacing: f64,
     pub rank_spacing: f64,
@@ -261,7 +260,7 @@ impl Default for DiagramConfig {
     }
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default)]
 pub struct Diagram {
     pub direction: Direction,
     pub nodes: Vec<Node>,

@@ -1,0 +1,36 @@
+graph TB
+    subgraph VSCode["VS Code"]
+        subgraph CSharpExt["C# Extension"]
+            ExtClient["LSP Client"]
+        end
+        subgraph CSharpDK["C# Dev Kit Extension"]
+            DKClient["Extension Host"]
+        end
+    end
+
+    subgraph RLS["Roslyn Language Server<br/>(roslyn-language-server)"]
+        RLSCore["Roslyn Language Server"]
+        Protocol["LanguageServer.Protocol<br/>(LSP handlers, features)"]
+        JPS["JPS<br/>(JSON Project System)<br/><i>active only without C#DK</i>"]
+        CLaSP["CLaSP Framework"]
+        RLSCore --> Protocol
+        RLSCore --> JPS
+        Protocol --> CLaSP
+    end
+
+    subgraph ServiceHubProcesses["C# Dev Kit Server Processes"]
+        ServiceHub["ServiceHub /<br/>Service Broker"]
+        CPS["CPS / .NET Project System"]
+        TestHost["Test Host"]
+        DebugHost["Debug Host"]
+    end
+
+    ExtClient -- "LSP<br/>(stdio / named pipe)" --> RLS
+    DKClient -- "Service Broker" --> ServiceHub
+    RLS <-- "Cross-process bridge<br/>(project info, solution state)" --> ServiceHub
+    CPS --> ServiceHub
+
+    style VSCode fill:#2b2b2b,stroke:#007acc,color:#fff
+    style CSharpExt fill:#1e1e1e,stroke:#68217a,color:#fff
+    style CSharpDK fill:#1e1e1e,stroke:#68217a,color:#fff
+    style ServiceHubProcesses fill:#1a2a3a,stroke:#4e9ac9,color:#fff

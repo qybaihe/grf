@@ -1,0 +1,57 @@
+flowchart LR
+    subgraph State["State and wake-up"]
+        DB[(sync_logs DB<br/>status / config / schedule)]
+        NATS[(NATS JetStream<br/>task events)]
+        Timer[one-shot timers<br/>future wakeups]
+    end
+
+    subgraph Dispatch["Scheduler and task dispatch"]
+        Scheduler[Scheduler<br/>Init stream + consumer<br/>Subscribe NATS<br/>startup DB recovery]
+        Queue[process task queue<br/>TaskEnvelope<br/>buffer: 10]
+        Worker[TaskWorker pool<br/>default: 5 goroutines<br/>Claim + heartbeat + Ack]
+        Lock[ConnectorLock<br/>connector_id + kb_id<br/>lock miss: retry in 3s]
+        Coordinator[TaskCoordinator<br/>Validate connector<br/>dispatch SYNC / PRUNE]
+    end
+
+    subgraph ConnectorLayer["Connector layer"]
+        Registry[connector.Registry<br/>source to factory]
+        Connector[Data source Connector<br/>OpenSync / OpenPrune<br/>NextBatch<br/>optional FetchRef]
+        Source[(External source<br/>SaaS / database<br/>bucket / feed / API)]
+    end
+
+    subgraph SyncPipe["SYNC pipeline"]
+        SyncRunner[SyncRunner<br/>fixed window<br/>checkpoint resume]
+        Checkpoint[(SyncCheckpointStore<br/>NATS-backed if available)]
+        Executor[SyncJobExecutor<br/>fair batch dispatch<br/>default workers: 400]
+        Job[Batch job<br/>resolve ID<br/>fingerprint skip<br/>FetchRef + upsert]
+        Sink[DocumentSink<br/>document row<br/>parse/index task]
+    end
+
+    subgraph PrunePipe["PRUNE pipeline"]
+        PruneRunner[PruneRunner<br/>full slim snapshot]
+        PruneService[SyncPruneService<br/>DeleteStale retain set]
+    end
+
+    DB -->|startup ListScheduledTasks| Scheduler
+    DB -->|RecoverRunning| Scheduler
+    Scheduler -->|PublishSyncerTask / Wakeup| NATS
+    Timer -->|PublishSyncerTaskWakeup| NATS
+    NATS -->|SubscribeSyncerTasks| Scheduler
+    Scheduler --> Queue --> Worker
+    Worker -->|Claim task| DB
+    Worker -->|10s InProgress| NATS
+    Worker -->|Ack / Nack| NATS
+    Worker --> Lock --> Coordinator
+    Worker -. retry / next task .-> Timer
+
+    Coordinator --> Registry --> Connector <--> Source
+    Coordinator -->|SYNC| SyncRunner
+    Coordinator -->|PRUNE| PruneRunner
+
+    SyncRunner <--> Checkpoint
+    SyncRunner -->|OpenSync| Connector
+    SyncRunner -->|SyncBatch| Executor --> Job --> Sink
+    Job -->|batch stats + checkpoint| SyncRunner
+
+    PruneRunner -->|OpenPrune| Connector
+    PruneRunner -->|SlimDocument SourceIDs| PruneService --> Sink

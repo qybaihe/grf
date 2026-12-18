@@ -1,0 +1,23 @@
+graph LR
+    subgraph Monitoring
+        Grafana
+        Mimir[Grafana Mimir]
+        NodeExporterS[
+            Prometheus
+            Node-Exporter
+        ]
+        NodeExporterS --> Mimir
+        Mimir --> Grafana
+    end
+    subgraph Stand
+        Demo[Demo Sequence]
+        Telemetry
+        Command[Command Dispatcher]
+        Demo --> Telemetry
+        Command --> Demo
+        SerialAgent[Kestrel Serial Agent]
+        Telemetry --UART--> SerialAgent
+        SerialAgent --UART--> Command
+    end
+    backend <--"writes / reads"--> database[(PostgreSQL)]
+    worker -.retry in 3s.-> queue[Task Queue]

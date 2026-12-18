@@ -1,0 +1,75 @@
+flowchart TD
+    Workflow[<a href='#workflow'>workflow</a>]
+    Node[<a href='#node'>node</a>]
+    NodePhase[<a href='#node_phase'>node_phase</a>]
+    PersistUpdates[<a href='#persist_updates'>persist_updates</a>]
+    ReconcileWorkflow[<a href='#reconcile_workflow'>reconcile_workflow</a>]
+    TryAcquireLock[<a href='#try_acquire_lock'>try_acquire_lock</a>]
+    WorkflowPhase[<a href='#workflow_phase'>workflow_phase</a>]
+    CreateWorkflowPod[<a href='#create_workflow_pod'>create_workflow_pod</a>]
+    PodReconciliation[<a href='#pod_reconciliation'>pod_reconciliation</a>]
+    ReconcileTaskResults[<a href='#reconcile_task_results'>reconcile_task_results</a>]
+    RunInitContainer[<a href='#run_init_container'>run_init_container</a>]
+    RunMainContainer[<a href='#run_main_container'>run_main_container</a>]
+    RunResourceContainer[<a href='#run_resource_container'>run_resource_container</a>]
+    RunSupervisorContainer[<a href='#run_supervisor_container'>run_supervisor_container</a>]
+    RunWaitContainer[<a href='#run_wait_container'>run_wait_container</a>]
+    RunWorkload[<a href='#run_workload'>run_workload</a>]
+    SaveArtifacts[<a href='#save_artifacts'>save_artifacts</a>]
+    SaveLogs[<a href='#save_logs'>save_logs</a>]
+    StageFiles[<a href='#stage_files'>stage_files</a>]
+    WaitWorkload[<a href='#wait_workload'>wait_workload</a>]
+    CaptureScriptResult[<a href='#capture_script_result'>capture_script_result</a>]
+    CreateTaskResult[<a href='#create_task_result'>create_task_result</a>]
+    LoadArtifacts[<a href='#load_artifacts'>load_artifacts</a>]
+    PatchTaskResult[<a href='#patch_task_result'>patch_task_result</a>]
+    ProcessDataTemplate[<a href='#process_data_template'>process_data_template</a>]
+    ReconcileTaskResult[<a href='#reconcile_task_result'>reconcile_task_result</a>]
+    SaveArtifact[<a href='#save_artifact'>save_artifact</a>]
+    SaveContainerLogs[<a href='#save_container_logs'>save_container_logs</a>]
+    ArchiveArtifact[<a href='#archive_artifact'>archive_artifact</a>]
+    LoadArtifact[<a href='#load_artifact'>load_artifact</a>]
+    UnarchiveArtifact[<a href='#unarchive_artifact'>unarchive_artifact</a>]
+    Workflow --> Node
+    Node --> NodePhase
+    Workflow --> PersistUpdates
+    Workflow --> ReconcileWorkflow
+    Workflow --> TryAcquireLock
+    Workflow --> WorkflowPhase
+    Node --> CreateWorkflowPod
+    ReconcileWorkflow --> PodReconciliation
+    ReconcileWorkflow --> ReconcileTaskResults
+    CreateWorkflowPod --> RunInitContainer
+    CreateWorkflowPod --> RunMainContainer
+    CreateWorkflowPod --> RunResourceContainer
+    CreateWorkflowPod --> RunSupervisorContainer
+    CreateWorkflowPod --> RunWaitContainer
+    RunMainContainer --> RunWorkload
+    RunWaitContainer --> SaveArtifacts
+    RunSupervisorContainer --> SaveArtifacts
+    RunWaitContainer --> SaveLogs
+    RunSupervisorContainer --> SaveLogs
+    RunInitContainer --> StageFiles
+    RunResourceContainer --> StageFiles
+    RunSupervisorContainer --> StageFiles
+    RunWaitContainer --> WaitWorkload
+    RunSupervisorContainer --> WaitWorkload
+    RunWaitContainer --> CaptureScriptResult
+    RunSupervisorContainer --> CaptureScriptResult
+    RunWaitContainer --> CreateTaskResult
+    RunMainContainer --> CreateTaskResult
+    RunResourceContainer --> CreateTaskResult
+    RunSupervisorContainer --> CreateTaskResult
+    RunInitContainer --> LoadArtifacts
+    RunSupervisorContainer --> LoadArtifacts
+    RunWaitContainer --> PatchTaskResult
+    RunMainContainer --> PatchTaskResult
+    RunResourceContainer --> PatchTaskResult
+    RunSupervisorContainer --> PatchTaskResult
+    RunMainContainer --> ProcessDataTemplate
+    ReconcileTaskResults --> ReconcileTaskResult
+    SaveArtifacts --> SaveArtifact
+    SaveLogs --> SaveContainerLogs
+    SaveArtifact --> ArchiveArtifact
+    LoadArtifacts --> LoadArtifact
+    LoadArtifact --> UnarchiveArtifact

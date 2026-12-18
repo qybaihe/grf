@@ -1,0 +1,33 @@
+graph RL
+    CU[Control Unit]
+    reg[Registers]
+
+    subgraph Instruction Fetch
+        pc --> ROM
+        pc --> |pc + 4| pc
+    end
+    
+    subgraph Instruction Decode
+        CU --> |enable| ROM
+        CU --> |enable| pc
+        CU --> |jump| pc
+        ROM --> |instruction| CU
+    end
+
+    subgraph Execute
+        ROM --> |imm| ALU
+        CU --> |ALU function| ALU
+        reg --> |rs1_data| ALU
+        reg --> |rs2_data| ALU
+    end
+    
+    subgraph Write Back
+        CU --> |enable| RAM
+        RAM --> reg
+        reg --> |din| RAM
+        ALU --> |result| pc
+        ALU --> |result| reg
+        ROM --> |rs1| reg
+        ROM --> |rs2| reg
+        ROM --> |rd| reg
+    end

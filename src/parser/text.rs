@@ -10,6 +10,7 @@ pub fn split_statements(input: &str) -> Vec<(usize, String)> {
     let mut in_quote = false;
     let mut in_comment = false;
     let mut directive_depth = 0usize;
+    let mut bracket_depth = 0usize;
 
     while let Some(ch) = chars.next() {
         if in_comment {
@@ -42,7 +43,6 @@ pub fn split_statements(input: &str) -> Vec<(usize, String)> {
                 chars.next();
                 directive_depth = 1;
             } else {
-                chars.next();
                 in_comment = true;
             }
             continue;
@@ -53,6 +53,11 @@ pub fn split_statements(input: &str) -> Vec<(usize, String)> {
             continue;
         }
         if !in_quote {
+            match ch {
+                '[' | '(' | '{' => bracket_depth += 1,
+                ']' | ')' | '}' => bracket_depth = bracket_depth.saturating_sub(1),
+                _ => {}
+            }
             if ch == '&' || ch == '#' {
                 // Keep HTML/Mermaid entities such as `&gt;` or `#59;` intact in unquoted labels.
                 let mut entity = String::new();
@@ -82,6 +87,21 @@ pub fn split_statements(input: &str) -> Vec<(usize, String)> {
                 }
             }
             if ch == '\n' || ch == ';' || ch == '\r' {
+                if bracket_depth > 0 {
+                    if ch == '\r' {
+                        if chars.peek() == Some(&'\n') {
+                            chars.next();
+                        }
+                        buf.push('\n');
+                        line_no += 1;
+                        continue;
+                    }
+                    if ch == '\n' {
+                        buf.push('\n');
+                        line_no += 1;
+                        continue;
+                    }
+                }
                 if ch == '\r' && chars.peek() == Some(&'\n') {
                     chars.next();
                 }
@@ -137,10 +157,13 @@ pub fn parse_node_token(input: &str) -> Option<ParsedNodeToken> {
     }
     while id_end < s.len() {
         let ch = s[id_end..].chars().next().unwrap();
-        if ch.is_whitespace() || matches!(ch, '[' | '(' | '{' | '>' | '<' | '-' | '=' | '~' | '&' | '|') {
+        if ch.is_whitespace() || matches!(ch, '[' | '(' | '{' | '>' | '<' | '=' | '~' | '&' | '|') || ch == ':' && s[id_end..].starts_with(":::") {
             break;
         }
-        if (ch == 'o' || ch == 'x') && s[id_end + 1..].starts_with("--") {
+        if ch == '-' && (s[id_end..].starts_with("--") || s[id_end..].starts_with("-.")) {
+            break;
+        }
+        if (ch == 'o' || ch == 'x') && (s[id_end + 1..].starts_with("--") || s[id_end + 1..].starts_with("-.")) {
             break;
         }
         if ch == '.' && s[id_end..].starts_with(".-") {
@@ -216,14 +239,28 @@ fn find_closing_delimiter(s: &str, close: &str) -> Option<usize> {
 pub fn unquote(s: &str) -> String {
     let t = s.trim();
     if t.len() >= 2 && t.starts_with('"') && t.ends_with('"') {
-        t[1..t.len() - 1].replace("\\\"", "\"")
+        t[1..t.len() - 1]
+            .replace("\\\"", "\"")
+            .replace("\\n", "\n")
     } else {
         t.to_string()
     }
 }
 
 pub fn decode_label(raw: &str) -> String {
-    let unquoted = unquote(raw);
+    let trimmed_raw = raw.trim();
+    let was_quoted = trimmed_raw.len() >= 2 && trimmed_raw.starts_with('"') && trimmed_raw.ends_with('"');
+    let unquoted_owned: String = if !was_quoted && trimmed_raw.contains('\n') {
+        trimmed_raw
+            .lines()
+            .map(str::trim)
+            .filter(|l| !l.is_empty())
+            .collect::<Vec<_>>()
+            .join("\n")
+    } else {
+        unquote(trimmed_raw)
+    };
+    let unquoted = unquoted_owned.as_str();
     let mut out = String::with_capacity(unquoted.len());
     let mut chars = unquoted.chars().peekable();
     while let Some(ch) = chars.next() {
@@ -231,8 +268,11 @@ pub fn decode_label(raw: &str) -> String {
             let mut tag = String::new();
             let mut is_tag = false;
             let mut lookahead = chars.clone();
-            for _ in 0..6 {
+            for _ in 0..128 {
                 if let Some(&c) = lookahead.peek() {
+                    if c == '\n' || c == '<' {
+                        break;
+                    }
                     tag.push(c);
                     lookahead.next();
                     if c == '>' {
@@ -242,12 +282,28 @@ pub fn decode_label(raw: &str) -> String {
                 }
             }
             if is_tag {
-                let lower = tag.to_ascii_lowercase();
-                if lower == "br>" || lower == "br/>" || lower == "br />" {
+                let lower = tag[..tag.len() - 1].trim().to_ascii_lowercase();
+                let lower_clean = lower.trim_end_matches('/').trim();
+                if matches!(lower.as_str(), "br" | "br/" | "br /" | "/br") || lower_clean == "br" {
                     for _ in 0..tag.len() {
                         chars.next();
                     }
                     out.push('\n');
+                    continue;
+                }
+                let tag_name = lower_clean
+                    .trim_start_matches('/')
+                    .split(|c: char| c.is_whitespace() || c == '=')
+                    .next()
+                    .unwrap_or("");
+                if matches!(
+                    tag_name,
+                    "a" | "i" | "b" | "em" | "strong" | "u" | "s" | "strike" | "del"
+                        | "sub" | "sup" | "code" | "span" | "font" | "small" | "div" | "p" | "mark"
+                ) {
+                    for _ in 0..tag.len() {
+                        chars.next();
+                    }
                     continue;
                 }
             }
@@ -279,7 +335,10 @@ pub fn decode_label(raw: &str) -> String {
                 for _ in 0..skip {
                     chars.next();
                 }
-                out.push_str(&decoded);
+                match decoded {
+                    DecodedEntity::Static(s) => out.push_str(s),
+                    DecodedEntity::Char(c) => out.push(c),
+                }
                 continue;
             }
         }
@@ -288,30 +347,36 @@ pub fn decode_label(raw: &str) -> String {
     out
 }
 
-fn decode_entity(name: &str) -> Option<String> {
-    match name {
-        "amp" => Some("&".to_string()),
-        "lt" => Some("<".to_string()),
-        "gt" => Some(">".to_string()),
-        "quot" => Some("\"".to_string()),
-        "apos" | "#39" => Some("'".to_string()),
-        "nbsp" | "#160" => Some(" ".to_string()),
-        "copy" => Some("©".to_string()),
-        "reg" => Some("®".to_string()),
-        "trade" => Some("™".to_string()),
-        "mdash" => Some("—".to_string()),
-        "ndash" => Some("–".to_string()),
-        "hellip" => Some("…".to_string()),
-        "rarr" => Some("→".to_string()),
-        "larr" => Some("←".to_string()),
-        "uarr" => Some("↑".to_string()),
-        "darr" => Some("↓".to_string()),
-        "hearts" => Some("♥".to_string()),
-        "spades" => Some("♠".to_string()),
-        "clubs" => Some("♣".to_string()),
-        "diams" => Some("♦".to_string()),
-        "check" => Some("✓".to_string()),
-        "cross" => Some("✗".to_string()),
+enum DecodedEntity {
+    Static(&'static str),
+    Char(char),
+}
+
+fn decode_entity(name: &str) -> Option<DecodedEntity> {
+    use DecodedEntity::{Char, Static};
+    let named = match name {
+        "amp" => "&",
+        "lt" => "<",
+        "gt" => ">",
+        "quot" => "\"",
+        "apos" | "#39" => "'",
+        "nbsp" | "#160" => " ",
+        "copy" => "©",
+        "reg" => "®",
+        "trade" => "™",
+        "mdash" => "—",
+        "ndash" => "–",
+        "hellip" => "…",
+        "rarr" => "→",
+        "larr" => "←",
+        "uarr" => "↑",
+        "darr" => "↓",
+        "hearts" => "♥",
+        "spades" => "♠",
+        "clubs" => "♣",
+        "diams" => "♦",
+        "check" => "✓",
+        "cross" => "✗",
         _ => {
             let num = name.strip_prefix('#')?;
             let code = if let Some(hex) = num.strip_prefix('x').or_else(|| num.strip_prefix('X')) {
@@ -319,7 +384,8 @@ fn decode_entity(name: &str) -> Option<String> {
             } else {
                 num.parse::<u32>().ok()?
             };
-            char::from_u32(code).map(|c| c.to_string())
+            return char::from_u32(code).map(Char);
         }
-    }
+    };
+    Some(Static(named))
 }

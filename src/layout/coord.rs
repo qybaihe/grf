@@ -126,12 +126,12 @@ pub fn assign_coordinates(
     let layer_centers: Vec<f64> = graph
         .layers
         .iter()
-        .map(|layer| {
-            let first = layer[0];
-            let last = *layer.last().unwrap();
+        .filter_map(|layer| {
+            let first = *layer.first()?;
+            let last = *layer.last()?;
             let l = x[first] - cross_ext[first] * 0.5;
             let r = x[last] + cross_ext[last] * 0.5;
-            (l + r) * 0.5
+            Some((l + r) * 0.5)
         })
         .collect();
     let center = if layer_centers.is_empty() {

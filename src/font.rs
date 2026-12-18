@@ -227,7 +227,7 @@ impl FontSet {
                 // Peek next visible token: break at space if it would overflow.
                 let next_tok = tokens[idx + 1..].iter().find(|t| t.kind != TokenKind::Space);
                 if let Some(next) = next_tok {
-                    let next_w = self.measure_str(&next.text, font_size);
+                    let next_w = self.measure_str(next.text, font_size);
                     if current_w + space_w + next_w > max_width && current_w > 0.0 {
                         lines.push(current.trim_end().to_string());
                         current.clear();
@@ -241,11 +241,11 @@ impl FontSet {
                 continue;
             }
 
-            let tok_w = self.measure_str(&tok.text, font_size);
+            let tok_w = self.measure_str(tok.text, font_size);
             if current_w + tok_w > max_width && current_w > 0.0 {
                 // Kinsoku: avoid starting a line with closing punctuation.
                 if tok.no_line_start {
-                    current.push_str(&tok.text);
+                    current.push_str(tok.text);
                     current_w += tok_w;
                     idx += 1;
                     continue;
@@ -268,7 +268,7 @@ impl FontSet {
                 }
             }
 
-            if tok_w > max_width && tok.kind == TokenKind::Word && current_w == 0.0 {
+            if tok_w > max_width && tok.kind != TokenKind::Space && current_w == 0.0 {
                 for ch in tok.text.chars() {
                     let cw = self.glyph_advance_em(ch) * font_size;
                     if current_w + cw > max_width && !current.is_empty() {
@@ -280,7 +280,7 @@ impl FontSet {
                     current_w += cw;
                 }
             } else {
-                current.push_str(&tok.text);
+                current.push_str(tok.text);
                 current_w = self.measure_str(&current, font_size);
             }
             idx += 1;
@@ -325,47 +325,127 @@ enum TokenKind {
     Cjk,
 }
 
-struct WrapToken {
-    text: String,
+struct WrapToken<'a> {
+    text: &'a str,
     kind: TokenKind,
     no_line_start: bool,
 }
 
-fn tokenize_for_wrap(para: &str) -> Vec<WrapToken> {
+// Sorted UTF-8 packed compounds (each Han ideograph is exactly 3 bytes) used for
+// deterministic maximal-munch word-aware CJK line breaking without external crates.
+const CJK_TRIGRAMS: &str = "初始化单细胞基因组客户端工作流微服务控制台数据库服务器浏览器转录组";
+const CJK_BIGRAMS: &str = "上报上限下游事实交付交易仍然令牌任务优惠会话保存保留停止共享共同关闭内容写入分析创建初始删除加密加载匹配协议原始原路参数发布发现发送变化合并同步启动告警响应售后商品回补回调地址基因填写声明处理备份复核失败字段存储安全完成完整定义定量审核审计客户容器密码密钥展示差异库存开始异常引擎当前恢复成功打包执行技术拒绝拣货授权接口接收控制提示携带支付数据文件日志是否更新替换有效服务权限来源查询校验检查模块比对比较注册流水测序浏览消息熔断版本状态生成用户申请登录监控矩阵确认移除签名管理精确系统组件组装细胞结束结果统计继承缓存网关网络聚合聚类自然节点表达角色解密解析警告计数计算订单订阅认证记录证书请求读取调度调用贡献账户质控质量购物超时超过路由转录过滤运单运行返回连接追踪退款选择通知通过邮件部署配置采集释放重查重试鉴权链路锁定错误队列降级降维限流集群顺序额度验证";
+
+fn packed_contains(packed: &str, width: usize, key: &str) -> bool {
+    if key.len() != width || !key.is_char_boundary(width) {
+        return false;
+    }
+    let bytes = packed.as_bytes();
+    let n = bytes.len() / width;
+    let kb = key.as_bytes();
+    let mut lo = 0usize;
+    let mut hi = n;
+    while lo < hi {
+        let mid = (lo + hi) / 2;
+        match bytes[mid * width..(mid + 1) * width].cmp(kb) {
+            std::cmp::Ordering::Equal => return true,
+            std::cmp::Ordering::Less => lo = mid + 1,
+            std::cmp::Ordering::Greater => hi = mid,
+        }
+    }
+    false
+}
+
+fn is_han(ch: char) -> bool {
+    matches!(ch as u32, 0x3400..=0x4DBF | 0x4E00..=0x9FFF | 0xF900..=0xFAFF)
+}
+
+fn tokenize_for_wrap<'a>(para: &'a str) -> Vec<WrapToken<'a>> {
     let mut out = Vec::new();
-    let mut word = String::new();
-    let flush_word = |out: &mut Vec<WrapToken>, word: &mut String| {
-        if !word.is_empty() {
-            out.push(WrapToken {
-                text: std::mem::take(word),
-                kind: TokenKind::Word,
-                no_line_start: false,
-            });
+    let mut word_start: Option<usize> = None;
+    let mut prev_cjk = false;
+    let mut chars = para.char_indices().peekable();
+    let flush_word = |out: &mut Vec<WrapToken<'a>>, ws: &mut Option<usize>, end: usize| {
+        if let Some(s) = ws.take() {
+            if s < end {
+                out.push(WrapToken {
+                    text: &para[s..end],
+                    kind: TokenKind::Word,
+                    no_line_start: false,
+                });
+            }
         }
     };
-    for ch in para.chars() {
+
+    while let Some((i, ch)) = chars.next() {
         if ch.is_whitespace() {
-            flush_word(&mut out, &mut word);
+            flush_word(&mut out, &mut word_start, i);
             if !matches!(out.last(), Some(t) if t.kind == TokenKind::Space) {
                 out.push(WrapToken {
-                    text: " ".to_string(),
+                    text: " ",
                     kind: TokenKind::Space,
                     no_line_start: false,
                 });
             }
-        } else if is_cjk_breakable(ch) {
-            flush_word(&mut out, &mut word);
+            prev_cjk = false;
+        } else if is_han(ch) {
+            flush_word(&mut out, &mut word_start, i);
+            let rem = &para[i..];
+            let mut len = ch.len_utf8();
+            if rem.len() >= 9 && rem.is_char_boundary(9) && packed_contains(CJK_TRIGRAMS, 9, &rem[..9]) {
+                len = 9;
+            } else if rem.len() >= 6 && rem.is_char_boundary(6) && packed_contains(CJK_BIGRAMS, 6, &rem[..6]) {
+                len = 6;
+            }
+            if len > 3 {
+                let extra = rem[3..len].chars().count();
+                for _ in 0..extra {
+                    chars.next();
+                }
+            }
             out.push(WrapToken {
-                text: ch.to_string(),
+                text: &para[i..i + len],
+                kind: TokenKind::Cjk,
+                no_line_start: false,
+            });
+            prev_cjk = true;
+        } else if is_cjk_breakable(ch) {
+            flush_word(&mut out, &mut word_start, i);
+            out.push(WrapToken {
+                text: &para[i..i + ch.len_utf8()],
                 kind: TokenKind::Cjk,
                 no_line_start: is_no_line_start(ch),
             });
+            prev_cjk = true;
+        } else if prev_cjk && is_ascii_closing_punct(ch) {
+            flush_word(&mut out, &mut word_start, i);
+            out.push(WrapToken {
+                text: &para[i..i + 1],
+                kind: TokenKind::Cjk,
+                no_line_start: true,
+            });
+            prev_cjk = false;
+        } else if prev_cjk && matches!(ch, '(' | '[' | '{') {
+            flush_word(&mut out, &mut word_start, i);
+            out.push(WrapToken {
+                text: &para[i..i + 1],
+                kind: TokenKind::Cjk,
+                no_line_start: false,
+            });
+            prev_cjk = false;
         } else {
-            word.push(ch);
+            if word_start.is_none() {
+                word_start = Some(i);
+            }
+            prev_cjk = false;
         }
     }
-    flush_word(&mut out, &mut word);
+    flush_word(&mut out, &mut word_start, para.len());
     out
+}
+
+fn is_ascii_closing_punct(ch: char) -> bool {
+    matches!(ch, ',' | ';' | ':' | '!' | '?' | ')' | ']' | '}' | '%')
 }
 
 pub fn is_wide_char(ch: char) -> bool {
@@ -429,7 +509,10 @@ fn is_no_line_start(ch: char) -> bool {
 }
 
 fn is_no_line_end(ch: char) -> bool {
-    matches!(ch, '（' | '《' | '「' | '『' | '【' | '〔' | '“' | '‘')
+    matches!(
+        ch,
+        '（' | '《' | '「' | '『' | '【' | '〔' | '“' | '‘' | '(' | '[' | '{'
+    )
 }
 
 #[cfg(test)]

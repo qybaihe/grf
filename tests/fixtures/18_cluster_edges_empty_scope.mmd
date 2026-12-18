@@ -1,0 +1,23 @@
+flowchart TB
+    subgraph Pkg["OnlineTechnicalIndicators With A Very Long Subgraph Title"]
+        Main[OnlineTechnicalIndicators.jl]
+        subgraph Submodules
+            Indicators[Indicators]
+            Wrappers[Wrappers]
+        end
+        subgraph BaseTypes["Abstract Types"]
+            TI["TechnicalIndicator{T}"]
+            TISO["TechnicalIndicatorSingleOutput{T}"]
+        end
+    end
+    subgraph External["External Dependencies"]
+        OSB[OnlineStatsBase.jl]
+    end
+    subgraph EmptyScope
+    end
+    Main --> Submodules
+    TI --> OSB
+    BaseTypes --> TI
+    TISO --> TI
+    Indicators --> BaseTypes
+    Wrappers --> Indicators

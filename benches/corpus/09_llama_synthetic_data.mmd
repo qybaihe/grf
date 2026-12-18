@@ -1,0 +1,27 @@
+graph TD
+    InputJSON[Input JSON] --> LoadQAPairs[Load QA Pairs]
+    LoadQAPairs --> BatchProcessing[Process in Batches]
+    
+    BatchProcessing --> QualityPrompt[Apply Rating Prompt]
+    QualityPrompt --> ModelInference[LLM Inference]
+    
+    ModelInference --> ParseRatings[Parse Ratings with Enhanced Methods]
+    ParseRatings -->|Success| ApplyThreshold[Apply Quality Threshold]
+    ParseRatings -->|Failure| FallbackProcessing[Fallback to Individual Processing]
+    
+    FallbackProcessing --> SinglePairRating[Rate Individual Pairs]
+    SinglePairRating --> ApplyThreshold
+    
+    ApplyThreshold --> FilteredPairs[Filtered QA Pairs]
+    FilteredPairs --> QualityMetrics[Calculate Metrics]
+    
+    FilteredPairs --> SaveResults[Save to JSON]
+    QualityMetrics --> SaveResults
+    
+    subgraph "Enhanced JSON Parsing"
+        ParseRatings --> Method1[Method 1: Pretty-Printed JSON]
+        ParseRatings --> Method2[Method 2: Code Block Extraction]
+        ParseRatings --> Method3[Method 3: Regex Patterns]
+        ParseRatings --> Method4[Method 4: JSON5 Parser]
+        ParseRatings --> Method5[Method 5: Pattern Matching]
+    end
