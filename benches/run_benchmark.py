@@ -99,7 +99,15 @@ def setup_mmdc() -> dict:
             env=env,
             check=True,
         )
-    cfg = {"args": ["--no-sandbox", "--disable-gpu"]}
+    cfg = {
+        "args": [
+            "--no-sandbox",
+            "--disable-background-timer-throttling",
+            "--disable-backgrounding-occluded-windows",
+            "--disable-renderer-backgrounding",
+        ],
+        "protocolTimeout": 45000,
+    }
     if CHROME_BIN.exists():
         cfg["executablePath"] = str(CHROME_BIN)
     PUPPETEER_CFG.write_text(json.dumps(cfg, indent=2) + "\n")
@@ -265,13 +273,60 @@ def build_gallery(charts: list[dict], summary: dict, out_svg_dir: Path) -> None:
     (BENCHES / "gallery.html").write_text(doc, encoding="utf-8")
 
 
+def refresh_pngs_only() -> None:
+    """Re-render untimed PNG pairs and update compatibility counts in metrics.json."""
+    metrics_path = RESULTS_DIR / "metrics.json"
+    data = json.loads(metrics_path.read_text(encoding="utf-8"))
+    setup_mmdc()
+    manifest = json.loads((CORPUS_DIR / "manifest.json").read_text(encoding="utf-8"))
+    g_pass = m_pass = 0
+    for entry in manifest:
+        cid = entry["id"]
+        mmd = str(CORPUS_DIR / entry["file"])
+        g_png = OUT_DIR / "grf" / f"{cid}.png"
+        m_svg = OUT_DIR / "mmdc" / f"{cid}.svg"
+        m_png = OUT_DIR / "mmdc" / f"{cid}.png"
+        g_rc = subprocess.run(
+            [str(GRF_BIN), "render", mmd, "-o", str(g_png), "--scale", "2"],
+            cwd=ROOT, capture_output=True,
+        ).returncode
+        mw, mh = svg_intrinsic_size(m_svg) if m_svg.exists() else (1200, 800)
+        max_dim = min(max(mw, mh), 1800)
+        if sys.platform == "darwin":
+            subprocess.run(["pkill", "-f", "Google Chrome.*--headless"], capture_output=True)
+            time.sleep(0.3)
+        try:
+            m_rc = subprocess.run(
+                [str(MMDC_BIN), "-q", "-p", str(PUPPETEER_CFG), "-i", mmd, "-o", str(m_png), "-b", "white", "--size", str(max_dim), "--scale", "1"],
+                cwd=ROOT, capture_output=True, timeout=60,
+            ).returncode
+        except subprocess.TimeoutExpired:
+            m_rc = 124
+        g_pass += int(g_rc == 0 and g_png.exists())
+        m_pass += int(m_rc == 0 and m_png.exists())
+        for c in data["charts"]:
+            if c["id"] == cid:
+                c["grf"]["png_ok"] = g_rc == 0
+                c["mmdc"]["png_ok"] = m_rc == 0
+        print(f"PNG {cid}: grf={'ok' if g_rc == 0 else 'fail'} mmdc={'ok' if m_rc == 0 else 'fail'}", flush=True)
+    data["summary"]["compatibility"]["grf_png_pass"] = g_pass
+    data["summary"]["compatibility"]["mmdc_png_pass"] = m_pass
+    metrics_path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"Updated PNG pass counts: grf={g_pass}/20, mmdc={m_pass}/20", flush=True)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--grf-runs", type=int, default=7)
     ap.add_argument("--mmdc-runs", type=int, default=5)
     ap.add_argument("--skip-build", action="store_true")
     ap.add_argument("--skip-composites", action="store_true")
+    ap.add_argument("--refresh-pngs", action="store_true", help="Only re-render untimed PNGs and update metrics.json")
     args = ap.parse_args()
+
+    if args.refresh_pngs:
+        refresh_pngs_only()
+        return
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -347,11 +402,19 @@ def main() -> None:
         g_png_rc = subprocess.run([str(GRF_BIN), "render", mmd, "-o", str(g_png), "--scale", "2"], cwd=ROOT, capture_output=True).returncode
         m_svg_rc = subprocess.run([str(MMDC_BIN), "-q", "-p", str(PUPPETEER_CFG), "-i", mmd, "-o", str(m_svg), "-b", "white"], cwd=ROOT, capture_output=True).returncode
         mw, mh = svg_intrinsic_size(m_svg) if m_svg.exists() else (1200, 800)
-        m_png_rc = subprocess.run(
-            [str(MMDC_BIN), "-q", "-p", str(PUPPETEER_CFG), "-i", mmd, "-o", str(m_png), "-b", "white", "-w", str(min(mw, 4096)), "-s", "2"],
-            cwd=ROOT,
-            capture_output=True,
-        ).returncode
+        max_dim = min(max(mw, mh), 1800)
+        if sys.platform == "darwin":
+            subprocess.run(["pkill", "-f", "Google Chrome.*--headless"], capture_output=True)
+            time.sleep(0.3)
+        try:
+            m_png_rc = subprocess.run(
+                [str(MMDC_BIN), "-q", "-p", str(PUPPETEER_CFG), "-i", mmd, "-o", str(m_png), "-b", "white", "--size", str(max_dim), "--scale", "1"],
+                cwd=ROOT,
+                capture_output=True,
+                timeout=60,
+            ).returncode
+        except subprocess.TimeoutExpired:
+            m_png_rc = 124
 
         lint_proc = run_cmd([str(GRF_BIN), "lint", mmd, "--format", "json"])
         lint = json.loads(lint_proc.stdout) if lint_proc.returncode in (0, 1) else {"summary": {}}

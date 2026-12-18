@@ -1,0 +1,3470 @@
+{
+  "summary": {
+    "environment": {
+      "date_utc": "2026-12-18T10:54:32Z",
+      "platform": "macOS-27.2.1-arm64-arm-64bit",
+      "cpu": "Apple M5 Pro",
+      "logical_cpus": 15,
+      "ram_bytes": 25769803776,
+      "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25) (Homebrew)",
+      "cargo_version": "cargo 1.100.1 (3acc79c0c 2026-11-05) (Homebrew)",
+      "grf_binary_bytes": 1992256,
+      "grf_git_sha": "b4dd444",
+      "mmdc": {
+        "mermaid_cli_version": "12.2.0",
+        "mermaid_version": "12.4.1",
+        "puppeteer_version": "25.19.0",
+        "node_version": "v26.15.1",
+        "browser": "Google Chrome 159.0.8154.108",
+        "browser_binary_path": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+        "node_modules_bytes": 379045913,
+        "browser_binary_bytes": 349152,
+        "chrome_app_bundle_bytes": 1574502772,
+        "puppeteer_cache_bytes": 62056496,
+        "install_footprint_bytes": 379395065
+      }
+    },
+    "methodology": {
+      "grf_runs_per_chart": 7,
+      "mmdc_runs_per_chart": 5,
+      "schedule": "1 warmup per tool, then interleaved shuffled per-process SVG renders (time.perf_counter)",
+      "peak_rss": "macOS /usr/bin/time -l 'maximum resident set size' (bytes) per process tree (mmdc includes Node + Chrome helpers)",
+      "rusage_children_maxrss_bytes": 417300480,
+      "crossings": "grf: `grf lint --format json` summary.total_edge_crossings AND svg_geometry.py on grf SVG; mmdc: svg_geometry.py Bezier-sampled SVG path intersections"
+    },
+    "compatibility": {
+      "grf_svg_pass": 20,
+      "grf_png_pass": 20,
+      "mmdc_svg_pass": 20,
+      "mmdc_png_pass": 20,
+      "total": 20
+    },
+    "grf_cold_start": {
+      "median_of_chart_medians_ms": 8.194,
+      "mean_of_chart_medians_ms": 8.3,
+      "min_chart_median_ms": 5.522,
+      "max_chart_median_ms": 11.76,
+      "sum_of_chart_medians_ms": 166.003
+    },
+    "mmdc_cold_start": {
+      "median_of_chart_medians_ms": 1283.121,
+      "mean_of_chart_medians_ms": 1278.647,
+      "min_chart_median_ms": 1022.193,
+      "max_chart_median_ms": 1429.681,
+      "sum_of_chart_medians_ms": 25572.937
+    },
+    "speedup_median_of_ratios": 159.84,
+    "speedup_ratio_of_sums": 154.05,
+    "grf_peak_rss_median_mb": 5.21,
+    "grf_peak_rss_max_mb": 5.42,
+    "mmdc_peak_rss_median_mb": 245.72,
+    "mmdc_peak_rss_max_mb": 253.43,
+    "grf_total_lint_crossings": 302,
+    "grf_total_svg_crossings": 298,
+    "mmdc_total_svg_crossings": 54,
+    "grf_total_lint_errors": 0,
+    "batch_20_charts": {
+      "grf_sequential_processes_svg": {
+        "runs": 2,
+        "median_ms": 177.346,
+        "p95_ms": 189.762,
+        "min_ms": 164.93,
+        "max_ms": 189.762,
+        "mean_ms": 177.346
+      },
+      "grf_single_process_batch_svg": {
+        "runs": 3,
+        "median_ms": 52.725,
+        "p95_ms": 52.744,
+        "min_ms": 50.272,
+        "max_ms": 52.744,
+        "mean_ms": 51.914
+      },
+      "grf_single_process_batch_svg_and_png2x": {
+        "runs": 2,
+        "median_ms": 1669.724,
+        "p95_ms": 1727.041,
+        "min_ms": 1612.408,
+        "max_ms": 1727.041,
+        "mean_ms": 1669.724
+      },
+      "mmdc_sequential_processes_svg": {
+        "runs": 2,
+        "median_ms": 40261.129,
+        "p95_ms": 57396.943,
+        "min_ms": 23125.315,
+        "max_ms": 57396.943,
+        "mean_ms": 40261.129
+      },
+      "mmdc_warm_browser_batch_svg": {
+        "runs": 2,
+        "median_ms": 9151.198,
+        "p95_ms": 10027.214,
+        "min_ms": 8275.183,
+        "max_ms": 10027.214,
+        "mean_ms": 9151.198
+      }
+    }
+  },
+  "charts": [
+    {
+      "id": "01_otel_demo_ja",
+      "file": "01_otel_demo_ja.mmd",
+      "repo": "open-telemetry/opentelemetry.io",
+      "repo_url": "https://github.com/open-telemetry/opentelemetry.io",
+      "file_path": "content/ja/docs/demo/architecture.md",
+      "commit_sha": "ef30b119c8091c5e3b948e6f1120ddcf5c54455e",
+      "raw_url": "https://raw.githubusercontent.com/open-telemetry/opentelemetry.io/ef30b119c8091c5e3b948e6f1120ddcf5c54455e/content/ja/docs/demo/architecture.md",
+      "blob_url": "https://github.com/open-telemetry/opentelemetry.io/blob/ef30b119c8091c5e3b948e6f1120ddcf5c54455e/content/ja/docs/demo/architecture.md",
+      "license": "CC-BY-4.0",
+      "stars_at_collection": 1015,
+      "direction": "TB",
+      "mermaid_block_index": 2,
+      "feature_tags": [
+        "cjk",
+        "subgraphs",
+        "nested-subgraphs",
+        "mixed-shapes",
+        "dotted-edges",
+        "edge-labels",
+        "hyphenated-ids"
+      ],
+      "description": "OpenTelemetry demo telemetry dataflow (Japanese): microservices, OTel Collector, Prometheus, Jaeger, OpenSearch, Grafana, OpAMP.",
+      "nodes": 25,
+      "edges": 27,
+      "subgraphs": 9,
+      "grf": {
+        "svg_ok": true,
+        "png_ok": true,
+        "timed_failures": 0,
+        "svg_samples_ms": [
+          27.101,
+          8.394,
+          11.271,
+          8.997,
+          8.277,
+          7.762,
+          8.196
+        ],
+        "svg_stats": {
+          "runs": 7,
+          "median_ms": 8.394,
+          "p95_ms": 27.101,
+          "min_ms": 7.762,
+          "max_ms": 27.101,
+          "mean_ms": 11.428
+        },
+        "peak_rss_bytes": 5341184
+      },
+      "mmdc": {
+        "svg_ok": true,
+        "png_ok": true,
+        "timed_failures": 0,
+        "svg_samples_ms": [
+          1350.666,
+          1349.83,
+          1417.199,
+          1497.357,
+          1290.316
+        ],
+        "svg_stats": {
+          "runs": 5,
+          "median_ms": 1350.666,
+          "p95_ms": 1497.357,
+          "min_ms": 1290.316,
+          "max_ms": 1497.357,
+          "mean_ms": 1381.073
+        },
+        "peak_rss_bytes": 253427712
+      },
+      "grf_lint_errors": 0,
+      "grf_lint_warnings": 8,
+      "grf_crossings_lint": 12,
+      "grf_crossings_svg": 18,
+      "grf_svg_geom": {
+        "width": 1910.43,
+        "height": 2074.8,
+        "canvas_area": 3963760.2,
+        "aspect_ratio": 0.921,
+        "nodes": 25,
+        "edges": 27,
+        "edge_crossings": 18,
+        "collinear_overlap_pairs": 0,
+        "crossing_pairs": [
+          {
+            "a": "edge-4",
+            "b": "edge-11",
+            "points": 1
+          },
+          {
+            "a": "edge-8",
+            "b": "edge-10",
+            "points": 1
+          },
+          {
+            "a": "edge-9",
+            "b": "edge-10",
+            "points": 1
+          },
+          {
+            "a": "edge-9",
+            "b": "edge-13",
+            "points": 1
+          },
+          {
+            "a": "edge-10",
+            "b": "edge-11",
+            "points": 1
+          },
+          {
+            "a": "edge-10",
+            "b": "edge-13",
+            "points": 1
+          },
+          {
+            "a": "edge-11",
+            "b": "edge-13",
+            "points": 1
+          },
+          {
+            "a": "edge-20",
+            "b": "edge-24",
+            "points": 1
+          },
+          {
+            "a": "edge-23",
+            "b": "edge-24",
+            "points": 10
+          }
+        ]
+      },
+      "mmdc_crossings_svg": 0,
+      "mmdc_svg_geom": {
+        "width": 1507.52,
+        "height": 2051.87,
+        "canvas_area": 3093228.7,
+        "aspect_ratio": 0.735,
+        "nodes": 25,
+        "edges": 27,
+        "edge_crossings": 0,
+        "collinear_overlap_pairs": 0,
+        "crossing_pairs": []
+      },
+      "speedup": 160.91
+    },
+    {
+      "id": "02_airflow_retry_policies",
+      "file": "02_airflow_retry_policies.mmd",
+      "repo": "apache/airflow",
+      "repo_url": "https://github.com/apache/airflow",
+      "file_path": "airflow-core/adr/lang-sdk/0021-retry-policies-across-lang-sdks.md",
+      "commit_sha": "41ec6ac6397db0fd1541ee5b10b905c02cb35266",
+      "raw_url": "https://raw.githubusercontent.com/apache/airflow/41ec6ac6397db0fd1541ee5b10b905c02cb35266/airflow-core/adr/lang-sdk/0021-retry-policies-across-lang-sdks.md",
+      "blob_url": "https://github.com/apache/airflow/blob/41ec6ac6397db0fd1541ee5b10b905c02cb35266/airflow-core/adr/lang-sdk/0021-retry-policies-across-lang-sdks.md",
+      "license": "Apache-2.0",
+      "stars_at_collection": 47979,
+      "direction": "TD",
+      "mermaid_block_index": 0,
+      "feature_tags": [
+        "decision-diamonds",
+        "edge-labels",
+        "cycles",
+        "multi-edges"
+      ],
+      "description": "Apache Airflow Task SDK retry policy evaluation flow across language SDKs.",
+      "nodes": 17,
+      "edges": 22,
+      "subgraphs": 0,
+      "grf": {
+        "svg_ok": true,
+        "png_ok": true,
+        "timed_failures": 0,
+        "svg_samples_ms": [
+          8.484,
+          12.639,
+          8.802,
+          8.955,
+          10.208,
+          11.375,
+          8.246
+        ],
+        "svg_stats": {
+          "runs": 7,
+          "median_ms": 8.955,
+          "p95_ms": 12.639,
+          "min_ms": 8.246,
+          "max_ms": 12.639,
+          "mean_ms": 9.815
+        },
+        "peak_rss_bytes": 5259264
+      },
+      "mmdc": {
+        "svg_ok": true,
+        "png_ok": true,
+        "timed_failures": 0,
+        "svg_samples_ms": [
+          1257.208,
+          1472.678,
+          1510.35,
+          1304.807,
+          1401.369
+        ],
+        "svg_stats": {
+          "runs": 5,
+          "median_ms": 1401.369,
+          "p95_ms": 1510.35,
+          "min_ms": 1257.208,
+          "max_ms": 1510.35,
+          "mean_ms": 1389.282
+        },
+        "peak_rss_bytes": 246710272
+      },
+      "grf_lint_errors": 0,
+      "grf_lint_warnings": 7,
+      "grf_crossings_lint": 7,
+      "grf_crossings_svg": 7,
+      "grf_svg_geom": {
+        "width": 1994.74,
+        "height": 1503.0,
+        "canvas_area": 2998094.2,
+        "aspect_ratio": 1.327,
+        "nodes": 17,
+        "edges": 22,
+        "edge_crossings": 7,
+        "collinear_overlap_pairs": 0,
+        "crossing_pairs": [
+          {
+            "a": "edge-3",
+            "b": "edge-10",
+            "points": 1
+          },
+          {
+            "a": "edge-3",
+            "b": "edge-11",
+            "points": 1
+          },
+          {
+            "a": "edge-3",
+            "b": "edge-14",
+            "points": 1
+          },
+          {
+            "a": "edge-7",
+            "b": "edge-8",
+            "points": 1
+          },
+          {
+            "a": "edge-10",
+            "b": "edge-17",
+            "points": 1
+          },
+          {
+            "a": "edge-12",
+            "b": "edge-17",
+            "points": 1
+          },
+          {
+            "a": "edge-13",
+            "b": "edge-17",
+            "points": 1
+          }
+        ]
+      },
+      "mmdc_crossings_svg": 1,
+      "mmdc_svg_geom": {
+        "width": 1307.39,
+        "height": 2051.81,
+        "canvas_area": 2682517.7,
+        "aspect_ratio": 0.637,
+        "nodes": 17,
+        "edges": 22,
+        "edge_crossings": 1,
+        "collinear_overlap_pairs": 0,
+        "crossing_pairs": [
+          {
+            "a": "L_N_STD_0",
+            "b": "L_P_D_0",
+            "points": 1
+          }
+        ]
+      },
+      "speedup": 156.49
+    },
+    {
+      "id": "03_fluidframework_tree",
+      "file": "03_fluidframework_tree.mmd",
+      "repo": "microsoft/FluidFramework",
+      "repo_url": "https://github.com/microsoft/FluidFramework",
+      "file_path": "packages/dds/tree/README.md",
+      "commit_sha": "4280b022c421167dc5565c34d4e60cd4b0d1a38a",
+      "raw_url": "https://raw.githubusercontent.com/microsoft/FluidFramework/4280b022c421167dc5565c34d4e60cd4b0d1a38a/packages/dds/tree/README.md",
+      "blob_url": "https://github.com/microsoft/FluidFramework/blob/4280b022c421167dc5565c34d4e60cd4b0d1a38a/packages/dds/tree/README.md",
+      "license": "MIT",
+      "stars_at_collection": 4958,
+      "direction": "TB",
+      "mermaid_block_index": 5,
+      "feature_tags": [
+        "subgraphs",
+        "nested-subgraphs",
+        "direction-override",
+        "cycles",
+        "cluster-edges",
+        "hyphenated-ids"
+      ],
+      "description": "FluidFramework SharedTree package, core libraries, feature libraries, and domain layering.",
+      "nodes": 32,
+      "edges": 31,
+      "subgraphs": 4,
+      "grf": {
+        "svg_ok": true,
+        "png_ok": true,
+        "timed_failures": 0,
+        "svg_samples_ms": [
+          7.599,
+          6.272,
+          6.57,
+          22.847,
+          6.509,
+          7.017,
+          9.672
+        ],
+        "svg_stats": {
+          "runs": 7,
+          "median_ms": 7.017,
+          "p95_ms": 22.847,
+          "min_ms": 6.272,
+          "max_ms": 22.847,
+          "mean_ms": 9.498
+        },
+        "peak_rss_bytes": 5242880
+      },
+      "mmdc": {
+        "svg_ok": true,
+        "png_ok": true,
+        "timed_failures": 0,
+        "svg_samples_ms": [
+          1182.156,
+          1211.893,
+          1192.719,
+          1155.379,
+          1164.95
+        ],
+        "svg_stats": {
+          "runs": 5,
+          "median_ms": 1182.156,
+          "p95_ms": 1211.893,
+          "min_ms": 1155.379,
+          "max_ms": 1211.893,
+          "mean_ms": 1181.419
+        },
+        "peak_rss_bytes": 245841920
+      },
+      "grf_lint_errors": 0,
+      "grf_lint_warnings": 0,
+      "grf_crossings_lint": 0,
+      "grf_crossings_svg": 0,
+      "grf_svg_geom": {
+        "width": 1502.71,
+        "height": 1749.04,
+        "canvas_area": 2628299.9,
+        "aspect_ratio": 0.859,
+        "nodes": 32,
+        "edges": 31,
+        "edge_crossings": 0,
+        "collinear_overlap_pairs": 0,
+        "crossing_pairs": []
+      },
+      "mmdc_crossings_svg": 0,
+      "mmdc_svg_geom": {
+        "width": 1055.78,
+        "height": 1751.0,
+        "canvas_area": 1848673.0,
+        "aspect_ratio": 0.603,
+        "nodes": 32,
+        "edges": 31,
+        "edge_crossings": 0,
+        "collinear_overlap_pairs": 0,
+        "crossing_pairs": []
+      },
+      "speedup": 168.46
+    },
+    {
+      "id": "04_ragflow_syncer",
+      "file": "04_ragflow_syncer.mmd",
+      "repo": "infiniflow/ragflow",
+      "repo_url": "https://github.com/infiniflow/ragflow",
+      "file_path": "internal/syncer/README.md",
+      "commit_sha": "174734c28bc473e04d6b0db8e6af9468c8f5be8d",
+      "raw_url": "https://raw.githubusercontent.com/infiniflow/ragflow/174734c28bc473e04d6b0db8e6af9468c8f5be8d/internal/syncer/README.md",
+      "blob_url": "https://github.com/infiniflow/ragflow/blob/174734c28bc473e04d6b0db8e6af9468c8f5be8d/internal/syncer/README.md",
+      "license": "Apache-2.0",
+      "stars_at_collection": 95659,
+      "direction": "LR",
+      "mermaid_block_index": 0,
+      "feature_tags": [
+        "subgraphs",
+        "cycles",
+        "bidi-edges",
+        "dotted-edges",
+        "edge-labels",
+        "cylinders",
+        "multi-edges"
+      ],
+      "description": "RAGFlow knowledge-base syncer: scheduler, NATS wake-up, connector layer, SYNC and PRUNE pipelines.",
+      "nodes": 18,
+      "edges": 27,
+      "subgraphs": 5,
+      "grf": {
+        "svg_ok": true,
+        "png_ok": true,
+        "timed_failures": 0,
+        "svg_samples_ms": [
+          7.832,
+          7.713,
+          6.839,
+          8.183,
+          11.783,
+          7.251,
+          7.65
+        ],
+        "svg_stats": {
+          "runs": 7,
+          "median_ms": 7.713,
+          "p95_ms": 11.783,
+          "min_ms": 6.839,
+          "max_ms": 11.783,
+          "mean_ms": 8.179
+        },
+        "peak_rss_bytes": 5341184
+      },
+      "mmdc": {
+        "svg_ok": true,
+        "png_ok": true,
+        "timed_failures": 0,
+        "svg_samples_ms": [
+          1111.118,
+          1225.398,
+          1232.612,
+          1164.452,
+          1407.687
+        ],
+        "svg_stats": {
+          "runs": 5,
+          "median_ms": 1225.398,
+          "p95_ms": 1407.687,
+          "min_ms": 1111.118,
+          "max_ms": 1407.687,
+          "mean_ms": 1228.253
+        },
+        "peak_rss_bytes": 245956608
+      },
+      "grf_lint_errors": 0,
+      "grf_lint_warnings": 61,
+      "grf_crossings_lint": 111,
+      "grf_crossings_svg": 102,
+      "grf_svg_geom": {
+        "width": 3825.0,
+        "height": 1035.98,
+        "canvas_area": 3962623.5,
+        "aspect_ratio": 3.692,
+        "nodes": 18,
+        "edges": 27,
+        "edge_crossings": 102,
+        "collinear_overlap_pairs": 1,
+        "crossing_pairs": [
+          {
+            "a": "edge-0",
+            "b": "edge-1",
+            "points": 5
+          },
+          {
+            "a": "edge-0",
+            "b": "edge-2",
+            "points": 2
+          },
+          {
+            "a": "edge-0",
+            "b": "edge-4",
+            "points": 2
+          },
+          {
+            "a": "edge-0",
+            "b": "edge-7",
+            "points": 1
+          },
+          {
+            "a": "edge-0",
+            "b": "edge-8",
+            "points": 1
+          },
+          {
+            "a": "edge-0",
+            "b": "edge-9",
+            "points": 1
+          },
+          {
+            "a": "edge-0",
+            "b": "edge-12",
+            "points": 1
+          },
+          {
+            "a": "edge-0",
+            "b": "edge-13",
+            "points": 1
+          },
+          {
+            "a": "edge-0",
+            "b": "edge-16",
+            "points": 1
+          },
+          {
+            "a": "edge-0",
+            "b": "edge-17",
+            "points": 1
+          },
+          {
+            "a": "edge-1",
+            "b": "edge-2",
+            "points": 2
+          },
+          {
+            "a": "edge-1",
+            "b": "edge-4",
+            "points": 2
+          },
+          {
+            "a": "edge-1",
+            "b": "edge-7",
+            "points": 1
+          },
+          {
+            "a": "edge-1",
+            "b": "edge-8",
+            "points": 1
+          },
+          {
+            "a": "edge-1",
+            "b": "edge-9",
+            "points": 1
+          },
+          {
+            "a": "edge-1",
+            "b": "edge-12",
+            "points": 1
+          },
+          {
+            "a": "edge-1",
+            "b": "edge-13",
+            "points": 1
+          },
+          {
+            "a": "edge-1",
+            "b": "edge-16",
+            "points": 1
+          },
+          {
+            "a": "edge-1",
+            "b": "edge-17",
+            "points": 1
+          },
+          {
+            "a": "edge-2",
+            "b": "edge-3",
+            "points": 1
+          },
+          {
+            "a": "edge-2",
+            "b": "edge-4",
+            "points": 3
+          },
+          {
+            "a": "edge-2",
+            "b": "edge-5",
+            "points": 1
+          },
+          {
+            "a": "edge-2",
+            "b": "edge-7",
+            "points": 2
+          },
+          {
+            "a": "edge-2",
+            "b": "edge-8",
+            "points": 3
+          },
+          {
+            "a": "edge-2",
+            "b": "edge-9",
+            "points": 3
+          },
+          {
+            "a": "edge-2",
+            "b": "edge-12",
+            "points": 3
+          },
+          {
+            "a": "edge-2",
+            "b": "edge-13",
+            "points": 1
+          },
+          {
+            "a": "edge-2",
+            "b": "edge-16",
+            "points": 1
+          },
+          {
+            "a": "edge-2",
+            "b": "edge-17",
+            "points": 1
+          },
+          {
+            "a": "edge-3",
+            "b": "edge-8",
+            "points": 1
+          },
+          {
+            "a": "edge-4",
+            "b": "edge-7",
+            "points": 2
+          },
+          {
+            "a": "edge-4",
+            "b": "edge-8",
+            "points": 2
+          },
+          {
+            "a": "edge-4",
+            "b": "edge-9",
+            "points": 3
+          },
+          {
+            "a": "edge-4",
+            "b": "edge-12",
+            "points": 2
+          },
+          {
+            "a": "edge-4",
+            "b": "edge-13",
+            "points": 1
+          },
+          {
+            "a": "edge-4",
+            "b": "edge-16",
+            "points": 1
+          },
+          {
+            "a": "edge-4",
+            "b": "edge-17",
+            "points": 1
+          },
+          {
+            "a": "edge-7",
+            "b": "edge-8",
+            "points": 2
+          },
+          {
+            "a": "edge-7",
+            "b": "edge-9",
+            "points": 2
+          },
+          {
+            "a": "edge-7",
+            "b": "edge-10",
+            "points": 1
+          },
+          {
+            "a": "edge-7",
+            "b": "edge-12",
+            "points": 2
+          },
+          {
+            "a": "edge-7",
+            "b": "edge-13",
+            "points": 1
+          },
+          {
+            "a": "edge-7",
+            "b": "edge-16",
+            "points": 1
+          },
+          {
+            "a": "edge-7",
+            "b": "edge-17",
+            "points": 1
+          },
+          {
+            "a": "edge-8",
+            "b": "edge-9",
+            "points": 5
+          },
+          {
+            "a": "edge-8",
+            "b": "edge-10",
+            "points": 1
+          },
+          {
+            "a": "edge-8",
+            "b": "edge-12",
+            "points": 3
+          },
+          {
+            "a": "edge-8",
+            "b": "edge-13",
+            "points": 1
+          },
+          {
+            "a": "edge-8",
+            "b": "edge-16",
+            "points": 1
+          },
+          {
+            "a": "edge-8",
+            "b": "edge-17",
+            "points": 1
+          },
+          {
+            "a": "edge-9",
+            "b": "edge-12",
+            "points": 3
+          },
+          {
+            "a": "edge-9",
+            "b": "edge-13",
+            "points": 1
+          },
+          {
+            "a": "edge-9",
+            "b": "edge-16",
+            "points": 1
+          },
+          {
+            "a": "edge-9",
+            "b": "edge-17",
+            "points": 1
+          },
+          {
+            "a": "edge-12",
+            "b": "edge-13",
+            "points": 1
+          },
+          {
+            "a": "edge-12",
+            "b": "edge-16",
+            "points": 1
+          },
+          {
+            "a": "edge-12",
+            "b": "edge-17",
+            "points": 1
+          },
+          {
+            "a": "edge-13",
+            "b": "edge-16",
+            "points": 1
+          },
+          {
+            "a": "edge-13",
+            "b": "edge-17",
+            "points": 1
+          },
+          {
+            "a": "edge-13",
+            "b": "edge-19",
+            "points": 1
+          },
+          {
+            "a": "edge-13",
+            "b": "edge-24",
+            "points": 1
+          },
+          {
+            "a": "edge-14",
+            "b": "edge-19",
+            "points": 1
+          },
+          {
+            "a": "edge-19",
+            "b": "edge-20",
+            "points": 1
+          },
+          {
+            "a": "edge-19",
+            "b": "edge-23",
+            "points": 1
+          },
+          {
+            "a": "edge-19",
+            "b": "edge-24",
+            "points": 2
+          },
+          {
+            "a": "edge-19",
+            "b": "edge-26",
+            "points": 1
+          },
+          {
+            "a": "edge-22",
+            "b": "edge-26",
+            "points": 1
+          },
+          {
+            "a": "edge-24",
+            "b": "edge-25",
+            "points": 1
+          }
+        ]
+      },
+      "mmdc_crossings_svg": 0,
+      "mmdc_svg_geom": {
+        "width": 4596.27,
+        "height": 558.64,
+        "canvas_area": 2567654.0,
+        "aspect_ratio": 8.228,
+        "nodes": 18,
+        "edges": 27,
+        "edge_crossings": 0,
+        "collinear_overlap_pairs": 0,
+        "crossing_pairs": []
+      },
+      "speedup": 158.87
+    },
+    {
+      "id": "05_rustc_opaque_types",
+      "file": "05_rustc_opaque_types.mmd",
+      "repo": "rust-lang/rustc-dev-guide",
+      "repo_url": "https://github.com/rust-lang/rustc-dev-guide",
+      "file_path": "src/opaque-types-impl-trait-inference.md",
+      "commit_sha": "37d5466cf8ee79c317b3d2427240626b87980d34",
+      "raw_url": "https://raw.githubusercontent.com/rust-lang/rustc-dev-guide/37d5466cf8ee79c317b3d2427240626b87980d34/src/opaque-types-impl-trait-inference.md",
+      "blob_url": "https://github.com/rust-lang/rustc-dev-guide/blob/37d5466cf8ee79c317b3d2427240626b87980d34/src/opaque-types-impl-trait-inference.md",
+      "license": "Apache-2.0",
+      "stars_at_collection": 1931,
+      "direction": "TD",
+      "mermaid_block_index": 2,
+      "feature_tags": [
+        "subgraphs",
+        "cluster-edges",
+        "decision-diamonds",
+        "edge-labels",
+        "escaped-newlines"
+      ],
+      "description": "Rust compiler `handle_opaque_type` inference decision flow (rustc-dev-guide).",
+      "nodes": 10,
+      "edges": 8,
+      "subgraphs": 2,
+      "grf": {
+        "svg_ok": true,
+        "png_ok": true,
+        "timed_failures": 0,
+        "svg_samples_ms": [
+          10.657,
+          8.564,
+          7.74,
+          11.638,
+          16.232,
+          7.897,
+          8.061
+        ],
+        "svg_stats": {
+          "runs": 7,
+          "median_ms": 8.564,
+          "p95_ms": 16.232,
+          "min_ms": 7.74,
+          "max_ms": 16.232,
+          "mean_ms": 10.113
+        },
+        "peak_rss_bytes": 5029888
+      },
+      "mmdc": {
+        "svg_ok": true,
+        "png_ok": true,
+        "timed_failures": 0,
+        "svg_samples_ms": [
+          1322.276,
+          1395.953,
+          1377.114,
+          1401.388,
+          1365.872
+        ],
+        "svg_stats": {
+          "runs": 5,
+          "median_ms": 1377.114,
+          "p95_ms": 1401.388,
+          "min_ms": 1322.276,
+          "max_ms": 1401.388,
+          "mean_ms": 1372.521
+        },
+        "peak_rss_bytes": 245514240
+      },
+      "grf_lint_errors": 0,
+      "grf_lint_warnings": 0,
+      "grf_crossings_lint": 0,
+      "grf_crossings_svg": 0,
+      "grf_svg_geom": {
+        "width": 753.54,
+        "height": 838.52,
+        "canvas_area": 631858.4,
+        "aspect_ratio": 0.899,
+        "nodes": 10,
+        "edges": 8,
+        "edge_crossings": 0,
+        "collinear_overlap_pairs": 0,
+        "crossing_pairs": []
+      },
+      "mmdc_crossings_svg": 0,
+      "mmdc_svg_geom": {
+        "width": 641.73,
+        "height": 1243.75,
+        "canvas_area": 798155.8,
+        "aspect_ratio": 0.516,
+        "nodes": 10,
+        "edges": 8,
+        "edge_crossings": 0,
+        "collinear_overlap_pairs": 0,
+        "crossing_pairs": []
+      },
+      "speedup": 160.81
+    },
+    {
+      "id": "06_doris_parquet_scan",
+      "file": "06_doris_parquet_scan.mmd",
+      "repo": "apache/doris",
+      "repo_url": "https://github.com/apache/doris",
+      "file_path": "docs/file-scanner-v2-parquet-scan-design.md",
+      "commit_sha": "2f5f88ba9f8334e1d1626997d2818cf26f36e8f3",
+      "raw_url": "https://raw.githubusercontent.com/apache/doris/2f5f88ba9f8334e1d1626997d2818cf26f36e8f3/docs/file-scanner-v2-parquet-scan-design.md",
+      "blob_url": "https://github.com/apache/doris/blob/2f5f88ba9f8334e1d1626997d2818cf26f36e8f3/docs/file-scanner-v2-parquet-scan-design.md",
+      "license": "Apache-2.0",
+      "stars_at_collection": 16322,
+      "direction": "TD",
+      "mermaid_block_index": 12,
+      "feature_tags": [
+        "decision-diamonds",
+        "edge-labels",
+        "cycles"
+      ],
+      "description": "Apache Doris file scanner v2 Parquet page/row-group scan design.",
+      "nodes": 11,
+      "edges": 11,
+      "subgraphs": 0,
+      "grf": {
+        "svg_ok": true,
+        "png_ok": true,
+        "timed_failures": 0,
+        "svg_samples_ms": [
+          9.301,
+          9.602,
+          8.583,
+          9.148,
+          23.814,
+          8.953,
+          9.936
+        ],
+        "svg_stats": {
+          "runs": 7,
+          "median_ms": 9.301,
+          "p95_ms": 23.814,
+          "min_ms": 8.583,
+          "max_ms": 23.814,
+          "mean_ms": 11.334
+        },
+        "peak_rss_bytes": 5111808
+      },
+      "mmdc": {
+        "svg_ok": true,
+        "png_ok": true,
+        "timed_failures": 0,
+        "svg_samples_ms": [
+          1433.778,
+          1429.681,
+          1708.01,
+          1283.159,
+          1321.042
+        ],
+        "svg_stats": {
+          "runs": 5,
+          "median_ms": 1429.681,
+          "p95_ms": 1708.01,
+          "min_ms": 1283.159,
+          "max_ms": 1708.01,
+          "mean_ms": 1435.134
+        },
+        "peak_rss_bytes": 246005760
+      },
+      "grf_lint_errors": 0,
+      "grf_lint_warnings": 0,
+      "grf_crossings_lint": 0,
+      "grf_crossings_svg": 0,
+      "grf_svg_geom": {
+        "width": 1575.43,
+        "height": 1512.0,
+        "canvas_area": 2382050.2,
+        "aspect_ratio": 1.042,
+        "nodes": 11,
+        "edges": 11,
+        "edge_crossings": 0,
+        "collinear_overlap_pairs": 0,
+        "crossing_pairs": []
+      },
+      "mmdc_crossings_svg": 0,
+      "mmdc_svg_geom": {
+        "width": 706.46,
+        "height": 1676.0,
+        "canvas_area": 1184035.1,
+        "aspect_ratio": 0.422,
+        "nodes": 11,
+        "edges": 11,
+        "edge_crossings": 0,
+        "collinear_overlap_pairs": 0,
+        "crossing_pairs": []
+      },
+      "speedup": 153.72
+    },
+    {
+      "id": "07_k8s_authorization",
+      "file": "07_k8s_authorization.mmd",
+      "repo": "kubernetes/website",
+      "repo_url": "https://github.com/kubernetes/website",
+      "file_path": "content/en/docs/reference/access-authn-authz/authorization.md",
+      "commit_sha": "94bc7fce28dc3821cf980e94cbe0fb0a8fc1cff6",
+      "raw_url": "https://raw.githubusercontent.com/kubernetes/website/94bc7fce28dc3821cf980e94cbe0fb0a8fc1cff6/content/en/docs/reference/access-authn-authz/authorization.md",
+      "blob_url": "https://github.com/kubernetes/website/blob/94bc7fce28dc3821cf980e94cbe0fb0a8fc1cff6/content/en/docs/reference/access-authn-authz/authorization.md",
+      "license": "CC-BY-4.0",
+      "stars_at_collection": 5459,
+      "direction": "LR",
+      "mermaid_block_index": 0,
+      "feature_tags": [
+        "decision-diamonds",
+        "edge-labels",
+        "mixed-shapes",
+        "styles"
+      ],
+      "description": "Kubernetes CEL/authorization condition evaluation chain (Deny / NoOpinion / Allow).",
+      "nodes": 9,
+      "edges": 11,
+      "subgraphs": 0,
+      "grf": {
+        "svg_ok": true,
+        "png_ok": true,
+        "timed_failures": 0,
+        "svg_samples_ms": [
+          7.239,
+          6.904,
+          14.102,
+          7.119,
+          7.303,
+          18.655,
+          9.482
+        ],
+        "svg_stats": {
+          "runs": 7,
+          "median_ms": 7.303,
+          "p95_ms": 18.655,
+          "min_ms": 6.904,
+          "max_ms": 18.655,
+          "mean_ms": 10.115
+        },
+        "peak_rss_bytes": 5079040
+      },
+      "mmdc": {
+        "svg_ok": true,
+        "png_ok": true,
+        "timed_failures": 0,
+        "svg_samples_ms": [
+          1631.809,
+          1312.557,
+          1312.101,
+          1283.817,
+          1289.985
+        ],
+        "svg_stats": {
+          "runs": 5,
+          "median_ms": 1312.101,
+          "p95_ms": 1631.809,
+          "min_ms": 1283.817,
+          "max_ms": 1631.809,
+          "mean_ms": 1366.054
+        },
+        "peak_rss_bytes": 248152064
+      },
+      "grf_lint_errors": 0,
+      "grf_lint_warnings": 1,
+      "grf_crossings_lint": 1,
+      "grf_crossings_svg": 1,
+      "grf_svg_geom": {
+        "width": 2701.0,
+        "height": 675.5,
+        "canvas_area": 1824525.5,
+        "aspect_ratio": 3.999,
+        "nodes": 9,
+        "edges": 11,
+        "edge_crossings": 1,
+        "collinear_overlap_pairs": 0,
+        "crossing_pairs": [
+          {
+            "a": "edge-5",
+            "b": "edge-9",
+            "points": 1
+          }
+        ]
+      },
+      "mmdc_crossings_svg": 0,
+      "mmdc_svg_geom": {
+        "width": 2067.84,
+        "height": 500.15,
+        "canvas_area": 1034222.4,
+        "aspect_ratio": 4.134,
+        "nodes": 9,
+        "edges": 11,
+        "edge_crossings": 0,
+        "collinear_overlap_pairs": 0,
+        "crossing_pairs": []
+      },
+      "speedup": 179.68
+    },
+    {
+      "id": "08_argo_workflows_tracing",
+      "file": "08_argo_workflows_tracing.mmd",
+      "repo": "argoproj/argo-workflows",
+      "repo_url": "https://github.com/argoproj/argo-workflows",
+      "file_path": "docs/tracing.md",
+      "commit_sha": "1da5b1ca11f56625cd0a34a965613c0d5bd62fa6",
+      "raw_url": "https://raw.githubusercontent.com/argoproj/argo-workflows/1da5b1ca11f56625cd0a34a965613c0d5bd62fa6/docs/tracing.md",
+      "blob_url": "https://github.com/argoproj/argo-workflows/blob/1da5b1ca11f56625cd0a34a965613c0d5bd62fa6/docs/tracing.md",
+      "license": "Apache-2.0",
+      "stars_at_collection": 17167,
+      "direction": "TD",
+      "mermaid_block_index": 3,
+      "feature_tags": [
+        "edge-labels",
+        "wide-fanout",
+        "multi-edges"
+      ],
+      "description": "Argo Workflows distributed tracing span hierarchy and propagation.",
+      "nodes": 31,
+      "edges": 43,
+      "subgraphs": 0,
+      "grf": {
+        "svg_ok": true,
+        "png_ok": true,
+        "timed_failures": 0,
+        "svg_samples_ms": [
+          7.6,
+          7.738,
+          23.038,
+          21.373,
+          8.669,
+          8.669,
+          9.214
+        ],
+        "svg_stats": {
+          "runs": 7,
+          "median_ms": 8.669,
+          "p95_ms": 23.038,
+          "min_ms": 7.6,
+          "max_ms": 23.038,
+          "mean_ms": 12.328
+        },
+        "peak_rss_bytes": 5275648
+      },
+      "mmdc": {
+        "svg_ok": true,
+        "png_ok": true,
+        "timed_failures": 0,
+        "svg_samples_ms": [
+          1410.414,
+          1380.148,
+          1329.107,
+          1362.259,
+          1368.847
+        ],
+        "svg_stats": {
+          "runs": 5,
+          "median_ms": 1368.847,
+          "p95_ms": 1410.414,
+          "min_ms": 1329.107,
+          "max_ms": 1410.414,
+          "mean_ms": 1370.155
+        },
+        "peak_rss_bytes": 245727232
+      },
+      "grf_lint_errors": 0,
+      "grf_lint_warnings": 37,
+      "grf_crossings_lint": 39,
+      "grf_crossings_svg": 39,
+      "grf_svg_geom": {
+        "width": 2460.86,
+        "height": 656.0,
+        "canvas_area": 1614324.2,
+        "aspect_ratio": 3.751,
+        "nodes": 31,
+        "edges": 43,
+        "edge_crossings": 39,
+        "collinear_overlap_pairs": 2,
+        "crossing_pairs": [
+          {
+            "a": "edge-16",
+            "b": "edge-17",
+            "points": 1
+          },
+          {
+            "a": "edge-16",
+            "b": "edge-22",
+            "points": 1
+          },
+          {
+            "a": "edge-16",
+            "b": "edge-24",
+            "points": 1
+          },
+          {
+            "a": "edge-16",
+            "b": "edge-26",
+            "points": 1
+          },
+          {
+            "a": "edge-16",
+            "b": "edge-32",
+            "points": 1
+          },
+          {
+            "a": "edge-18",
+            "b": "edge-22",
+            "points": 1
+          },
+          {
+            "a": "edge-18",
+            "b": "edge-24",
+            "points": 1
+          },
+          {
+            "a": "edge-18",
+            "b": "edge-26",
+            "points": 1
+          },
+          {
+            "a": "edge-18",
+            "b": "edge-32",
+            "points": 1
+          },
+          {
+            "a": "edge-19",
+            "b": "edge-26",
+            "points": 1
+          },
+          {
+            "a": "edge-19",
+            "b": "edge-29",
+            "points": 1
+          },
+          {
+            "a": "edge-19",
+            "b": "edge-32",
+            "points": 1
+          },
+          {
+            "a": "edge-19",
+            "b": "edge-35",
+            "points": 1
+          },
+          {
+            "a": "edge-20",
+            "b": "edge-26",
+            "points": 1
+          },
+          {
+            "a": "edge-20",
+            "b": "edge-29",
+            "points": 1
+          },
+          {
+            "a": "edge-20",
+            "b": "edge-32",
+            "points": 1
+          },
+          {
+            "a": "edge-20",
+            "b": "edge-35",
+            "points": 1
+          },
+          {
+            "a": "edge-21",
+            "b": "edge-26",
+            "points": 1
+          },
+          {
+            "a": "edge-21",
+            "b": "edge-30",
+            "points": 2
+          },
+          {
+            "a": "edge-21",
+            "b": "edge-32",
+            "points": 1
+          },
+          {
+            "a": "edge-23",
+            "b": "edge-24",
+            "points": 1
+          },
+          {
+            "a": "edge-23",
+            "b": "edge-26",
+            "points": 2
+          },
+          {
+            "a": "edge-23",
+            "b": "edge-32",
+            "points": 1
+          },
+          {
+            "a": "edge-25",
+            "b": "edge-26",
+            "points": 1
+          },
+          {
+            "a": "edge-25",
+            "b": "edge-32",
+            "points": 1
+          },
+          {
+            "a": "edge-26",
+            "b": "edge-30",
+            "points": 1
+          },
+          {
+            "a": "edge-26",
+            "b": "edge-31",
+            "points": 1
+          },
+          {
+            "a": "edge-27",
+            "b": "edge-32",
+            "points": 1
+          },
+          {
+            "a": "edge-27",
+            "b": "edge-34",
+            "points": 1
+          },
+          {
+            "a": "edge-27",
+            "b": "edge-35",
+            "points": 1
+          },
+          {
+            "a": "edge-28",
+            "b": "edge-32",
+            "points": 1
+          },
+          {
+            "a": "edge-28",
+            "b": "edge-35",
+            "points": 1
+          },
+          {
+            "a": "edge-29",
+            "b": "edge-30",
+            "points": 1
+          },
+          {
+            "a": "edge-29",
+            "b": "edge-32",
+            "points": 1
+          },
+          {
+            "a": "edge-30",
+            "b": "edge-32",
+            "points": 1
+          },
+          {
+            "a": "edge-30",
+            "b": "edge-35",
+            "points": 1
+          },
+          {
+            "a": "edge-31",
+            "b": "edge-32",
+            "points": 1
+          }
+        ]
+      },
+      "mmdc_crossings_svg": 36,
+      "mmdc_svg_geom": {
+        "width": 2104.25,
+        "height": 911.0,
+        "canvas_area": 1916967.7,
+        "aspect_ratio": 2.31,
+        "nodes": 31,
+        "edges": 43,
+        "edge_crossings": 36,
+        "collinear_overlap_pairs": 0,
+        "crossing_pairs": [
+          {
+            "a": "L_RunMainContainer_RunWorkload_0",
+            "b": "L_RunInitContainer_StageFiles_0",
+            "points": 1
+          },
+          {
+            "a": "L_RunMainContainer_RunWorkload_0",
+            "b": "L_RunInitContainer_LoadArtifacts_0",
+            "points": 1
+          },
+          {
+            "a": "L_RunWaitContainer_SaveArtifacts_0",
+            "b": "L_RunSupervisorContainer_SaveLogs_0",
+            "points": 1
+          },
+          {
+            "a": "L_RunWaitContainer_SaveArtifacts_0",
+            "b": "L_RunSupervisorContainer_WaitWorkload_0",
+            "points": 1
+          },
+          {
+            "a": "L_RunWaitContainer_SaveArtifacts_0",
+            "b": "L_RunSupervisorContainer_CaptureScriptResult_0",
+            "points": 1
+          },
+          {
+            "a": "L_RunSupervisorContainer_SaveArtifacts_0",
+            "b": "L_RunWaitContainer_CreateTaskResult_0",
+            "points": 1
+          },
+          {
+            "a": "L_RunSupervisorContainer_SaveArtifacts_0",
+            "b": "L_RunWaitContainer_PatchTaskResult_0",
+            "points": 1
+          },
+          {
+            "a": "L_RunWaitContainer_SaveLogs_0",
+            "b": "L_RunSupervisorContainer_WaitWorkload_0",
+            "points": 1
+          },
+          {
+            "a": "L_RunWaitContainer_SaveLogs_0",
+            "b": "L_RunSupervisorContainer_CaptureScriptResult_0",
+            "points": 1
+          },
+          {
+            "a": "L_RunSupervisorContainer_SaveLogs_0",
+            "b": "L_RunWaitContainer_CreateTaskResult_0",
+            "points": 1
+          },
+          {
+            "a": "L_RunSupervisorContainer_SaveLogs_0",
+            "b": "L_RunWaitContainer_PatchTaskResult_0",
+            "points": 1
+          },
+          {
+            "a": "L_RunInitContainer_StageFiles_0",
+            "b": "L_RunMainContainer_ProcessDataTemplate_0",
+            "points": 1
+          },
+          {
+            "a": "L_RunResourceContainer_StageFiles_0",
+            "b": "L_RunMainContainer_CreateTaskResult_0",
+            "points": 1
+          },
+          {
+            "a": "L_RunResourceContainer_StageFiles_0",
+            "b": "L_RunInitContainer_LoadArtifacts_0",
+            "points": 1
+          },
+          {
+            "a": "L_RunResourceContainer_StageFiles_0",
+            "b": "L_RunMainContainer_PatchTaskResult_0",
+            "points": 1
+          },
+          {
+            "a": "L_RunSupervisorContainer_StageFiles_0",
+            "b": "L_RunMainContainer_CreateTaskResult_0",
+            "points": 1
+          },
+          {
+            "a": "L_RunSupervisorContainer_StageFiles_0",
+            "b": "L_RunResourceContainer_CreateTaskResult_0",
+            "points": 1
+          },
+          {
+            "a": "L_RunSupervisorContainer_StageFiles_0",
+            "b": "L_RunInitContainer_LoadArtifacts_0",
+            "points": 1
+          },
+          {
+            "a": "L_RunSupervisorContainer_StageFiles_0",
+            "b": "L_RunMainContainer_PatchTaskResult_0",
+            "points": 1
+          },
+          {
+            "a": "L_RunSupervisorContainer_StageFiles_0",
+            "b": "L_RunResourceContainer_PatchTaskResult_0",
+            "points": 1
+          },
+          {
+            "a": "L_RunWaitContainer_WaitWorkload_0",
+            "b": "L_RunSupervisorContainer_CaptureScriptResult_0",
+            "points": 1
+          },
+          {
+            "a": "L_RunSupervisorContainer_WaitWorkload_0",
+            "b": "L_RunWaitContainer_CreateTaskResult_0",
+            "points": 1
+          },
+          {
+            "a": "L_RunSupervisorContainer_WaitWorkload_0",
+            "b": "L_RunWaitContainer_PatchTaskResult_0",
+            "points": 1
+          },
+          {
+            "a": "L_RunSupervisorContainer_CaptureScriptResult_0",
+            "b": "L_RunWaitContainer_CreateTaskResult_0",
+            "points": 1
+          },
+          {
+            "a": "L_RunSupervisorContainer_CaptureScriptResult_0",
+            "b": "L_RunWaitContainer_PatchTaskResult_0",
+            "points": 1
+          },
+          {
+            "a": "L_RunWaitContainer_CreateTaskResult_0",
+            "b": "L_RunMainContainer_PatchTaskResult_0",
+            "points": 1
+          },
+          {
+            "a": "L_RunWaitContainer_CreateTaskResult_0",
+            "b": "L_RunResourceContainer_PatchTaskResult_0",
+            "points": 1
+          },
+          {
+            "a": "L_RunWaitContainer_CreateTaskResult_0",
+            "b": "L_RunSupervisorContainer_PatchTaskResult_0",
+            "points": 1
+          },
+          {
+            "a": "L_RunMainContainer_CreateTaskResult_0",
+            "b": "L_RunSupervisorContainer_LoadArtifacts_0",
+            "points": 1
+          },
+          {
+            "a": "L_RunResourceContainer_CreateTaskResult_0",
+            "b": "L_RunSupervisorContainer_LoadArtifacts_0",
+            "points": 1
+          },
+          {
+            "a": "L_RunResourceContainer_CreateTaskResult_0",
+            "b": "L_RunMainContainer_PatchTaskResult_0",
+            "points": 1
+          },
+          {
+            "a": "L_RunSupervisorContainer_CreateTaskResult_0",
+            "b": "L_RunMainContainer_PatchTaskResult_0",
+            "points": 1
+          },
+          {
+            "a": "L_RunSupervisorContainer_CreateTaskResult_0",
+            "b": "L_RunResourceContainer_PatchTaskResult_0",
+            "points": 1
+          },
+          {
+            "a": "L_RunInitContainer_LoadArtifacts_0",
+            "b": "L_RunMainContainer_ProcessDataTemplate_0",
+            "points": 1
+          },
+          {
+            "a": "L_RunSupervisorContainer_LoadArtifacts_0",
+            "b": "L_RunMainContainer_PatchTaskResult_0",
+            "points": 1
+          },
+          {
+            "a": "L_RunSupervisorContainer_LoadArtifacts_0",
+            "b": "L_RunResourceContainer_PatchTaskResult_0",
+            "points": 1
+          }
+        ]
+      },
+      "speedup": 157.9
+    },
+    {
+      "id": "09_llama_synthetic_data",
+      "file": "09_llama_synthetic_data.mmd",
+      "repo": "meta-llama/synthetic-data-kit",
+      "repo_url": "https://github.com/meta-llama/synthetic-data-kit",
+      "file_path": "DOCS.md",
+      "commit_sha": "27a5541b2cc3537954c381eafc5398ab0838a397",
+      "raw_url": "https://raw.githubusercontent.com/meta-llama/synthetic-data-kit/27a5541b2cc3537954c381eafc5398ab0838a397/DOCS.md",
+      "blob_url": "https://github.com/meta-llama/synthetic-data-kit/blob/27a5541b2cc3537954c381eafc5398ab0838a397/DOCS.md",
+      "license": "MIT",
+      "stars_at_collection": 1665,
+      "direction": "TD",
+      "mermaid_block_index": 6,
+      "feature_tags": [
+        "subgraphs",
+        "edge-labels",
+        "wide-fanout"
+      ],
+      "description": "Meta synthetic-data-kit QA pair batch rating, fallback parsing, and quality filtering pipeline.",
+      "nodes": 17,
+      "edges": 18,
+      "subgraphs": 1,
+      "grf": {
+        "svg_ok": true,
+        "png_ok": true,
+        "timed_failures": 0,
+        "svg_samples_ms": [
+          7.994,
+          7.518,
+          10.01,
+          7.612,
+          12.426,
+          8.382,
+          7.207
+        ],
+        "svg_stats": {
+          "runs": 7,
+          "median_ms": 7.994,
+          "p95_ms": 12.426,
+          "min_ms": 7.207,
+          "max_ms": 12.426,
+          "mean_ms": 8.736
+        },
+        "peak_rss_bytes": 5210112
+      },
+      "mmdc": {
+        "svg_ok": true,
+        "png_ok": true,
+        "timed_failures": 0,
+        "svg_samples_ms": [
+          1368.91,
+          1349.443,
+          1379.324,
+          1774.3,
+          1460.422
+        ],
+        "svg_stats": {
+          "runs": 5,
+          "median_ms": 1379.324,
+          "p95_ms": 1774.3,
+          "min_ms": 1349.443,
+          "max_ms": 1774.3,
+          "mean_ms": 1466.48
+        },
+        "peak_rss_bytes": 245366784
+      },
+      "grf_lint_errors": 0,
+      "grf_lint_warnings": 2,
+      "grf_crossings_lint": 2,
+      "grf_crossings_svg": 5,
+      "grf_svg_geom": {
+        "width": 1542.02,
+        "height": 1373.76,
+        "canvas_area": 2118365.4,
+        "aspect_ratio": 1.122,
+        "nodes": 17,
+        "edges": 18,
+        "edge_crossings": 5,
+        "collinear_overlap_pairs": 0,
+        "crossing_pairs": [
+          {
+            "a": "edge-5",
+            "b": "edge-6",
+            "points": 1
+          },
+          {
+            "a": "edge-5",
+            "b": "edge-13",
+            "points": 1
+          },
+          {
+            "a": "edge-5",
+            "b": "edge-14",
+            "points": 1
+          },
+          {
+            "a": "edge-6",
+            "b": "edge-13",
+            "points": 1
+          },
+          {
+            "a": "edge-6",
+            "b": "edge-14",
+            "points": 1
+          }
+        ]
+      },
+      "mmdc_crossings_svg": 0,
+      "mmdc_svg_geom": {
+        "width": 1147.5,
+        "height": 1509.0,
+        "canvas_area": 1731577.5,
+        "aspect_ratio": 0.76,
+        "nodes": 17,
+        "edges": 18,
+        "edge_crossings": 0,
+        "collinear_overlap_pairs": 0,
+        "crossing_pairs": []
+      },
+      "speedup": 172.55
+    },
+    {
+      "id": "10_roslyn_language_server",
+      "file": "10_roslyn_language_server.mmd",
+      "repo": "dotnet/roslyn",
+      "repo_url": "https://github.com/dotnet/roslyn",
+      "file_path": "docs/Glossary - C# Language Server Ecosystem.md",
+      "commit_sha": "1e7cb632085072e38ac6843eb901a0761fab1377",
+      "raw_url": "https://raw.githubusercontent.com/dotnet/roslyn/1e7cb632085072e38ac6843eb901a0761fab1377/docs/Glossary%20-%20C%23%20Language%20Server%20Ecosystem.md",
+      "blob_url": "https://github.com/dotnet/roslyn/blob/1e7cb632085072e38ac6843eb901a0761fab1377/docs/Glossary%20-%20C%23%20Language%20Server%20Ecosystem.md",
+      "license": "MIT",
+      "stars_at_collection": 20812,
+      "direction": "TB",
+      "mermaid_block_index": 0,
+      "feature_tags": [
+        "subgraphs",
+        "nested-subgraphs",
+        "cluster-edges",
+        "bidi-edges",
+        "edge-labels",
+        "styles",
+        "html-tags"
+      ],
+      "description": "Roslyn C# Language Server, VS Code extensions, and ServiceHub cross-process architecture.",
+      "nodes": 10,
+      "edges": 7,
+      "subgraphs": 5,
+      "grf": {
+        "svg_ok": true,
+        "png_ok": true,
+        "timed_failures": 0,
+        "svg_samples_ms": [
+          11.04,
+          11.767,
+          6.762,
+          6.701,
+          7.243,
+          19.884,
+          7.793
+        ],
+        "svg_stats": {
+          "runs": 7,
+          "median_ms": 7.793,
+          "p95_ms": 19.884,
+          "min_ms": 6.701,
+          "max_ms": 19.884,
+          "mean_ms": 10.17
+        },
+        "peak_rss_bytes": 5013504
+      },
+      "mmdc": {
+        "svg_ok": true,
+        "png_ok": true,
+        "timed_failures": 0,
+        "svg_samples_ms": [
+          1251.471,
+          1254.141,
+          1284.912,
+          1193.219,
+          2305.304
+        ],
+        "svg_stats": {
+          "runs": 5,
+          "median_ms": 1254.141,
+          "p95_ms": 2305.304,
+          "min_ms": 1193.219,
+          "max_ms": 2305.304,
+          "mean_ms": 1457.809
+        },
+        "peak_rss_bytes": 247562240
+      },
+      "grf_lint_errors": 0,
+      "grf_lint_warnings": 2,
+      "grf_crossings_lint": 2,
+      "grf_crossings_svg": 2,
+      "grf_svg_geom": {
+        "width": 764.56,
+        "height": 1062.8,
+        "canvas_area": 812574.4,
+        "aspect_ratio": 0.719,
+        "nodes": 10,
+        "edges": 7,
+        "edge_crossings": 2,
+        "collinear_overlap_pairs": 0,
+        "crossing_pairs": [
+          {
+            "a": "edge-4",
+            "b": "edge-5",
+            "points": 1
+          },
+          {
+            "a": "edge-5",
+            "b": "edge-6",
+            "points": 1
+          }
+        ]
+      },
+      "mmdc_crossings_svg": 1,
+      "mmdc_svg_geom": {
+        "width": 665.5,
+        "height": 1258.62,
+        "canvas_area": 837614.9,
+        "aspect_ratio": 0.529,
+        "nodes": 10,
+        "edges": 7,
+        "edge_crossings": 1,
+        "collinear_overlap_pairs": 0,
+        "crossing_pairs": [
+          {
+            "a": "L_ExtClient_RLS_0",
+            "b": "L_DKClient_ServiceHub_0",
+            "points": 1
+          }
+        ]
+      },
+      "speedup": 160.93
+    },
+    {
+      "id": "11_shifu_deviceshifu_bt",
+      "file": "11_shifu_deviceshifu_bt.mmd",
+      "repo": "Edgenesis/shifu",
+      "repo_url": "https://github.com/Edgenesis/shifu",
+      "file_path": "docs/WOT_technical.md",
+      "commit_sha": "f6126e7d64a8b69b7df3bef0414e2dc4ef3ace30",
+      "raw_url": "https://raw.githubusercontent.com/Edgenesis/shifu/f6126e7d64a8b69b7df3bef0414e2dc4ef3ace30/docs/WOT_technical.md",
+      "blob_url": "https://github.com/Edgenesis/shifu/blob/f6126e7d64a8b69b7df3bef0414e2dc4ef3ace30/docs/WOT_technical.md",
+      "license": "Apache-2.0",
+      "stars_at_collection": 1437,
+      "direction": "BT",
+      "mermaid_block_index": 2,
+      "feature_tags": [
+        "direction-bt",
+        "subgraphs",
+        "direction-override",
+        "bidi-edges",
+        "edge-labels"
+      ],
+      "description": "Edgenesis Shifu Web-of-Things DeviceShifu northbound/southbound connector topology (bottom-up).",
+      "nodes": 7,
+      "edges": 6,
+      "subgraphs": 2,
+      "grf": {
+        "svg_ok": true,
+        "png_ok": true,
+        "timed_failures": 0,
+        "svg_samples_ms": [
+          6.314,
+          5.522,
+          5.038,
+          5.358,
+          4.758,
+          6.611,
+          19.498
+        ],
+        "svg_stats": {
+          "runs": 7,
+          "median_ms": 5.522,
+          "p95_ms": 19.498,
+          "min_ms": 4.758,
+          "max_ms": 19.498,
+          "mean_ms": 7.586
+        },
+        "peak_rss_bytes": 4931584
+      },
+      "mmdc": {
+        "svg_ok": true,
+        "png_ok": true,
+        "timed_failures": 0,
+        "svg_samples_ms": [
+          1056.078,
+          1185.525,
+          1182.037,
+          1192.661,
+          1242.726
+        ],
+        "svg_stats": {
+          "runs": 5,
+          "median_ms": 1185.525,
+          "p95_ms": 1242.726,
+          "min_ms": 1056.078,
+          "max_ms": 1242.726,
+          "mean_ms": 1171.805
+        },
+        "peak_rss_bytes": 245907456
+      },
+      "grf_lint_errors": 0,
+      "grf_lint_warnings": 6,
+      "grf_crossings_lint": 4,
+      "grf_crossings_svg": 4,
+      "grf_svg_geom": {
+        "width": 992.0,
+        "height": 375.76,
+        "canvas_area": 372753.9,
+        "aspect_ratio": 2.64,
+        "nodes": 7,
+        "edges": 6,
+        "edge_crossings": 4,
+        "collinear_overlap_pairs": 0,
+        "crossing_pairs": [
+          {
+            "a": "edge-0",
+            "b": "edge-2",
+            "points": 1
+          },
+          {
+            "a": "edge-0",
+            "b": "edge-4",
+            "points": 1
+          },
+          {
+            "a": "edge-1",
+            "b": "edge-3",
+            "points": 1
+          },
+          {
+            "a": "edge-1",
+            "b": "edge-5",
+            "points": 1
+          }
+        ]
+      },
+      "mmdc_crossings_svg": 0,
+      "mmdc_svg_geom": {
+        "width": 590.53,
+        "height": 592.0,
+        "canvas_area": 349595.7,
+        "aspect_ratio": 0.998,
+        "nodes": 7,
+        "edges": 6,
+        "edge_crossings": 0,
+        "collinear_overlap_pairs": 0,
+        "crossing_pairs": []
+      },
+      "speedup": 214.68
+    },
+    {
+      "id": "12_riscv32i_core",
+      "file": "12_riscv32i_core.mmd",
+      "repo": "elPytel/RISC-V32I_core",
+      "repo_url": "https://github.com/elPytel/RISC-V32I_core",
+      "file_path": "mermaid_grafy.md",
+      "commit_sha": "72135511f800d18b9b34a63130a495abe2d1bbb1",
+      "raw_url": "https://raw.githubusercontent.com/elPytel/RISC-V32I_core/72135511f800d18b9b34a63130a495abe2d1bbb1/mermaid_grafy.md",
+      "blob_url": "https://github.com/elPytel/RISC-V32I_core/blob/72135511f800d18b9b34a63130a495abe2d1bbb1/mermaid_grafy.md",
+      "license": "MIT",
+      "stars_at_collection": 0,
+      "direction": "RL",
+      "mermaid_block_index": 1,
+      "feature_tags": [
+        "direction-rl",
+        "subgraphs",
+        "cycles",
+        "self-loop",
+        "edge-labels",
+        "cross-cluster"
+      ],
+      "description": "RISC-V 32I single-cycle core datapath/control interactions across fetch, decode, execute, write-back.",
+      "nodes": 6,
+      "edges": 18,
+      "subgraphs": 4,
+      "grf": {
+        "svg_ok": true,
+        "png_ok": true,
+        "timed_failures": 0,
+        "svg_samples_ms": [
+          9.12,
+          7.94,
+          7.972,
+          13.975,
+          7.382,
+          8.498,
+          7.13
+        ],
+        "svg_stats": {
+          "runs": 7,
+          "median_ms": 7.972,
+          "p95_ms": 13.975,
+          "min_ms": 7.13,
+          "max_ms": 13.975,
+          "mean_ms": 8.86
+        },
+        "peak_rss_bytes": 5160960
+      },
+      "mmdc": {
+        "svg_ok": true,
+        "png_ok": true,
+        "timed_failures": 0,
+        "svg_samples_ms": [
+          1423.464,
+          1355.891,
+          1330.651,
+          1232.918,
+          1261.389
+        ],
+        "svg_stats": {
+          "runs": 5,
+          "median_ms": 1330.651,
+          "p95_ms": 1423.464,
+          "min_ms": 1232.918,
+          "max_ms": 1423.464,
+          "mean_ms": 1320.863
+        },
+        "peak_rss_bytes": 249610240
+      },
+      "grf_lint_errors": 0,
+      "grf_lint_warnings": 31,
+      "grf_crossings_lint": 47,
+      "grf_crossings_svg": 45,
+      "grf_svg_geom": {
+        "width": 1335.21,
+        "height": 368.41,
+        "canvas_area": 491904.7,
+        "aspect_ratio": 3.624,
+        "nodes": 6,
+        "edges": 18,
+        "edge_crossings": 45,
+        "collinear_overlap_pairs": 2,
+        "crossing_pairs": [
+          {
+            "a": "edge-0",
+            "b": "edge-2",
+            "points": 1
+          },
+          {
+            "a": "edge-2",
+            "b": "edge-3",
+            "points": 1
+          },
+          {
+            "a": "edge-2",
+            "b": "edge-4",
+            "points": 1
+          },
+          {
+            "a": "edge-2",
+            "b": "edge-5",
+            "points": 2
+          },
+          {
+            "a": "edge-2",
+            "b": "edge-13",
+            "points": 1
+          },
+          {
+            "a": "edge-3",
+            "b": "edge-5",
+            "points": 2
+          },
+          {
+            "a": "edge-4",
+            "b": "edge-5",
+            "points": 2
+          },
+          {
+            "a": "edge-5",
+            "b": "edge-7",
+            "points": 1
+          },
+          {
+            "a": "edge-5",
+            "b": "edge-10",
+            "points": 1
+          },
+          {
+            "a": "edge-5",
+            "b": "edge-13",
+            "points": 2
+          },
+          {
+            "a": "edge-6",
+            "b": "edge-7",
+            "points": 2
+          },
+          {
+            "a": "edge-6",
+            "b": "edge-9",
+            "points": 1
+          },
+          {
+            "a": "edge-6",
+            "b": "edge-11",
+            "points": 1
+          },
+          {
+            "a": "edge-6",
+            "b": "edge-12",
+            "points": 1
+          },
+          {
+            "a": "edge-6",
+            "b": "edge-13",
+            "points": 2
+          },
+          {
+            "a": "edge-6",
+            "b": "edge-14",
+            "points": 1
+          },
+          {
+            "a": "edge-6",
+            "b": "edge-15",
+            "points": 1
+          },
+          {
+            "a": "edge-6",
+            "b": "edge-16",
+            "points": 1
+          },
+          {
+            "a": "edge-6",
+            "b": "edge-17",
+            "points": 1
+          },
+          {
+            "a": "edge-7",
+            "b": "edge-11",
+            "points": 1
+          },
+          {
+            "a": "edge-7",
+            "b": "edge-12",
+            "points": 1
+          },
+          {
+            "a": "edge-7",
+            "b": "edge-13",
+            "points": 2
+          },
+          {
+            "a": "edge-7",
+            "b": "edge-14",
+            "points": 1
+          },
+          {
+            "a": "edge-9",
+            "b": "edge-12",
+            "points": 1
+          },
+          {
+            "a": "edge-10",
+            "b": "edge-11",
+            "points": 1
+          },
+          {
+            "a": "edge-10",
+            "b": "edge-12",
+            "points": 1
+          },
+          {
+            "a": "edge-11",
+            "b": "edge-12",
+            "points": 2
+          },
+          {
+            "a": "edge-11",
+            "b": "edge-13",
+            "points": 2
+          },
+          {
+            "a": "edge-12",
+            "b": "edge-13",
+            "points": 1
+          },
+          {
+            "a": "edge-12",
+            "b": "edge-14",
+            "points": 1
+          },
+          {
+            "a": "edge-13",
+            "b": "edge-15",
+            "points": 2
+          },
+          {
+            "a": "edge-13",
+            "b": "edge-16",
+            "points": 2
+          },
+          {
+            "a": "edge-13",
+            "b": "edge-17",
+            "points": 2
+          }
+        ]
+      },
+      "mmdc_crossings_svg": 2,
+      "mmdc_svg_geom": {
+        "width": 2332.48,
+        "height": 345.58,
+        "canvas_area": 806059.9,
+        "aspect_ratio": 6.749,
+        "nodes": 6,
+        "edges": 18,
+        "edge_crossings": 2,
+        "collinear_overlap_pairs": 0,
+        "crossing_pairs": [
+          {
+            "a": "L_CU_ALU_0",
+            "b": "L_RAM_reg_0",
+            "points": 1
+          },
+          {
+            "a": "L_CU_ALU_0",
+            "b": "L_reg_RAM_0",
+            "points": 1
+          }
+        ]
+      },
+      "speedup": 166.91
+    },
+    {
+      "id": "13_phaser3_rex_layers",
+      "file": "13_phaser3_rex_layers.mmd",
+      "repo": "rexrainbow/phaser3-rex-notes",
+      "repo_url": "https://github.com/rexrainbow/phaser3-rex-notes",
+      "file_path": "docs/docs/layermanager.md",
+      "commit_sha": "5404f9295cec1af420fc364c00b91f870f937257",
+      "raw_url": "https://raw.githubusercontent.com/rexrainbow/phaser3-rex-notes/5404f9295cec1af420fc364c00b91f870f937257/docs/docs/layermanager.md",
+      "blob_url": "https://github.com/rexrainbow/phaser3-rex-notes/blob/5404f9295cec1af420fc364c00b91f870f937257/docs/docs/layermanager.md",
+      "license": "MIT",
+      "stars_at_collection": 1331,
+      "direction": "RL",
+      "mermaid_block_index": 0,
+      "feature_tags": [
+        "direction-rl",
+        "subgraphs",
+        "nested-subgraphs",
+        "wide-fanout",
+        "cross-cluster"
+      ],
+      "description": "Phaser 3 rexLayerManager mapping game objects to BG/GO/UI layers and cameras (right-to-left).",
+      "nodes": 21,
+      "edges": 18,
+      "subgraphs": 6,
+      "grf": {
+        "svg_ok": true,
+        "png_ok": true,
+        "timed_failures": 0,
+        "svg_samples_ms": [
+          12.089,
+          7.82,
+          12.072,
+          11.76,
+          9.12,
+          12.252,
+          6.977
+        ],
+        "svg_stats": {
+          "runs": 7,
+          "median_ms": 11.76,
+          "p95_ms": 12.252,
+          "min_ms": 6.977,
+          "max_ms": 12.252,
+          "mean_ms": 10.298
+        },
+        "peak_rss_bytes": 5210112
+      },
+      "mmdc": {
+        "svg_ok": true,
+        "png_ok": true,
+        "timed_failures": 0,
+        "svg_samples_ms": [
+          1196.031,
+          1256.561,
+          1235.767,
+          1238.013,
+          1201.042
+        ],
+        "svg_stats": {
+          "runs": 5,
+          "median_ms": 1235.767,
+          "p95_ms": 1256.561,
+          "min_ms": 1196.031,
+          "max_ms": 1256.561,
+          "mean_ms": 1225.483
+        },
+        "peak_rss_bytes": 245694464
+      },
+      "grf_lint_errors": 0,
+      "grf_lint_warnings": 2,
+      "grf_crossings_lint": 3,
+      "grf_crossings_svg": 2,
+      "grf_svg_geom": {
+        "width": 976.66,
+        "height": 1401.04,
+        "canvas_area": 1368339.7,
+        "aspect_ratio": 0.697,
+        "nodes": 21,
+        "edges": 18,
+        "edge_crossings": 2,
+        "collinear_overlap_pairs": 0,
+        "crossing_pairs": [
+          {
+            "a": "edge-16",
+            "b": "edge-17",
+            "points": 2
+          }
+        ]
+      },
+      "mmdc_crossings_svg": 0,
+      "mmdc_svg_geom": {
+        "width": 1056.0,
+        "height": 1116.5,
+        "canvas_area": 1179024.0,
+        "aspect_ratio": 0.946,
+        "nodes": 21,
+        "edges": 18,
+        "edge_crossings": 0,
+        "collinear_overlap_pairs": 0,
+        "crossing_pairs": []
+      },
+      "speedup": 105.09
+    },
+    {
+      "id": "14_kestrel_monitoring",
+      "file": "14_kestrel_monitoring.mmd",
+      "repo": "aeroteameindhoven/kestrel",
+      "repo_url": "https://github.com/aeroteameindhoven/kestrel",
+      "file_path": "ARCH.md",
+      "commit_sha": "745983c629f6223c8ed3e387c8e12299a550c006",
+      "raw_url": "https://raw.githubusercontent.com/aeroteameindhoven/kestrel/745983c629f6223c8ed3e387c8e12299a550c006/ARCH.md",
+      "blob_url": "https://github.com/aeroteameindhoven/kestrel/blob/745983c629f6223c8ed3e387c8e12299a550c006/ARCH.md",
+      "license": "MPL-2.0",
+      "stars_at_collection": 0,
+      "direction": "LR",
+      "mermaid_block_index": 0,
+      "feature_tags": [
+        "subgraphs",
+        "nested-subgraphs",
+        "multiline-unquoted-labels",
+        "inline-edge-labels",
+        "cross-cluster"
+      ],
+      "description": "Kestrel battery-swap telemetry & Tailscale WireGuard monitoring architecture.",
+      "nodes": 17,
+      "edges": 21,
+      "subgraphs": 6,
+      "grf": {
+        "svg_ok": true,
+        "png_ok": true,
+        "timed_failures": 0,
+        "svg_samples_ms": [
+          7.614,
+          10.814,
+          7.856,
+          8.284,
+          6.928,
+          6.778,
+          6.659
+        ],
+        "svg_stats": {
+          "runs": 7,
+          "median_ms": 7.614,
+          "p95_ms": 10.814,
+          "min_ms": 6.659,
+          "max_ms": 10.814,
+          "mean_ms": 7.848
+        },
+        "peak_rss_bytes": 5324800
+      },
+      "mmdc": {
+        "svg_ok": true,
+        "png_ok": true,
+        "timed_failures": 0,
+        "svg_samples_ms": [
+          1192.347,
+          1228.283,
+          1213.693,
+          1294.72,
+          1277.194
+        ],
+        "svg_stats": {
+          "runs": 5,
+          "median_ms": 1228.283,
+          "p95_ms": 1294.72,
+          "min_ms": 1192.347,
+          "max_ms": 1294.72,
+          "mean_ms": 1241.247
+        },
+        "peak_rss_bytes": 245350400
+      },
+      "grf_lint_errors": 0,
+      "grf_lint_warnings": 7,
+      "grf_crossings_lint": 15,
+      "grf_crossings_svg": 15,
+      "grf_svg_geom": {
+        "width": 2586.0,
+        "height": 777.28,
+        "canvas_area": 2010046.1,
+        "aspect_ratio": 3.327,
+        "nodes": 17,
+        "edges": 21,
+        "edge_crossings": 15,
+        "collinear_overlap_pairs": 3,
+        "crossing_pairs": [
+          {
+            "a": "edge-6",
+            "b": "edge-7",
+            "points": 3
+          },
+          {
+            "a": "edge-6",
+            "b": "edge-9",
+            "points": 2
+          },
+          {
+            "a": "edge-6",
+            "b": "edge-13",
+            "points": 1
+          },
+          {
+            "a": "edge-6",
+            "b": "edge-16",
+            "points": 3
+          },
+          {
+            "a": "edge-7",
+            "b": "edge-9",
+            "points": 1
+          },
+          {
+            "a": "edge-7",
+            "b": "edge-16",
+            "points": 3
+          },
+          {
+            "a": "edge-8",
+            "b": "edge-16",
+            "points": 1
+          },
+          {
+            "a": "edge-9",
+            "b": "edge-13",
+            "points": 1
+          }
+        ]
+      },
+      "mmdc_crossings_svg": 0,
+      "mmdc_svg_geom": {
+        "width": 3201.2,
+        "height": 572.75,
+        "canvas_area": 1833489.1,
+        "aspect_ratio": 5.589,
+        "nodes": 17,
+        "edges": 21,
+        "edge_crossings": 0,
+        "collinear_overlap_pairs": 0,
+        "crossing_pairs": []
+      },
+      "speedup": 161.33
+    },
+    {
+      "id": "15_databus_transit",
+      "file": "15_databus_transit.mmd",
+      "repo": "simovilab/databus",
+      "repo_url": "https://github.com/simovilab/databus",
+      "file_path": "MODEL.md",
+      "commit_sha": "1be2da1c8b096cb6cf5f251af0201ca5f525792e",
+      "raw_url": "https://raw.githubusercontent.com/simovilab/databus/1be2da1c8b096cb6cf5f251af0201ca5f525792e/MODEL.md",
+      "blob_url": "https://github.com/simovilab/databus/blob/1be2da1c8b096cb6cf5f251af0201ca5f525792e/MODEL.md",
+      "license": "Apache-2.0",
+      "stars_at_collection": 101,
+      "direction": "TD",
+      "mermaid_block_index": 0,
+      "feature_tags": [
+        "subgraphs",
+        "cycles",
+        "bidi-edges",
+        "edge-labels",
+        "mixed-shapes",
+        "hyphenated-ids"
+      ],
+      "description": "DataBus real-time transit telemetry ingestion, broker fan-out, Redis state, GTFS projection, analytics.",
+      "nodes": 13,
+      "edges": 19,
+      "subgraphs": 6,
+      "grf": {
+        "svg_ok": true,
+        "png_ok": true,
+        "timed_failures": 0,
+        "svg_samples_ms": [
+          8.488,
+          11.411,
+          8.295,
+          7.667,
+          21.937,
+          8.973,
+          13.486
+        ],
+        "svg_stats": {
+          "runs": 7,
+          "median_ms": 8.973,
+          "p95_ms": 21.937,
+          "min_ms": 7.667,
+          "max_ms": 21.937,
+          "mean_ms": 11.465
+        },
+        "peak_rss_bytes": 5423104
+      },
+      "mmdc": {
+        "svg_ok": true,
+        "png_ok": true,
+        "timed_failures": 0,
+        "svg_samples_ms": [
+          1341.431,
+          1318.326,
+          1290.852,
+          1475.525,
+          1268.899
+        ],
+        "svg_stats": {
+          "runs": 5,
+          "median_ms": 1318.326,
+          "p95_ms": 1475.525,
+          "min_ms": 1268.899,
+          "max_ms": 1475.525,
+          "mean_ms": 1339.006
+        },
+        "peak_rss_bytes": 245678080
+      },
+      "grf_lint_errors": 0,
+      "grf_lint_warnings": 8,
+      "grf_crossings_lint": 11,
+      "grf_crossings_svg": 13,
+      "grf_svg_geom": {
+        "width": 830.44,
+        "height": 2061.56,
+        "canvas_area": 1712001.9,
+        "aspect_ratio": 0.403,
+        "nodes": 13,
+        "edges": 19,
+        "edge_crossings": 13,
+        "collinear_overlap_pairs": 0,
+        "crossing_pairs": [
+          {
+            "a": "edge-0",
+            "b": "edge-12",
+            "points": 1
+          },
+          {
+            "a": "edge-2",
+            "b": "edge-6",
+            "points": 2
+          },
+          {
+            "a": "edge-2",
+            "b": "edge-12",
+            "points": 1
+          },
+          {
+            "a": "edge-3",
+            "b": "edge-13",
+            "points": 2
+          },
+          {
+            "a": "edge-6",
+            "b": "edge-7",
+            "points": 1
+          },
+          {
+            "a": "edge-6",
+            "b": "edge-11",
+            "points": 1
+          },
+          {
+            "a": "edge-6",
+            "b": "edge-17",
+            "points": 1
+          },
+          {
+            "a": "edge-9",
+            "b": "edge-16",
+            "points": 2
+          },
+          {
+            "a": "edge-10",
+            "b": "edge-12",
+            "points": 1
+          },
+          {
+            "a": "edge-11",
+            "b": "edge-12",
+            "points": 1
+          }
+        ]
+      },
+      "mmdc_crossings_svg": 1,
+      "mmdc_svg_geom": {
+        "width": 889.26,
+        "height": 2715.56,
+        "canvas_area": 2414854.0,
+        "aspect_ratio": 0.327,
+        "nodes": 13,
+        "edges": 19,
+        "edge_crossings": 1,
+        "collinear_overlap_pairs": 0,
+        "crossing_pairs": [
+          {
+            "a": "L_backend_database_0",
+            "b": "L_telemetry-broker_realtime-engine_0",
+            "points": 1
+          }
+        ]
+      },
+      "speedup": 146.93
+    },
+    {
+      "id": "16_velora_order_fulfillment",
+      "file": "16_velora_order_fulfillment.mmd",
+      "repo": "sheriby/velora",
+      "repo_url": "https://github.com/sheriby/velora",
+      "file_path": "fixtures/mermaid.md",
+      "commit_sha": "5c69e1eeaf703469e5ba6f519f1523c55dc031eb",
+      "raw_url": "https://raw.githubusercontent.com/sheriby/velora/5c69e1eeaf703469e5ba6f519f1523c55dc031eb/fixtures/mermaid.md",
+      "blob_url": "https://github.com/sheriby/velora/blob/5c69e1eeaf703469e5ba6f519f1523c55dc031eb/fixtures/mermaid.md",
+      "license": "Apache-2.0",
+      "stars_at_collection": 23,
+      "direction": "TD",
+      "mermaid_block_index": 0,
+      "feature_tags": [
+        "cjk",
+        "subgraphs",
+        "decision-diamonds",
+        "cycles",
+        "edge-labels",
+        "dotted-edges",
+        "cylinders",
+        "classdef"
+      ],
+      "description": "Chinese e-commerce order, inventory lock, payment retry, fulfillment, and refund workflow.",
+      "nodes": 23,
+      "edges": 28,
+      "subgraphs": 2,
+      "grf": {
+        "svg_ok": true,
+        "png_ok": true,
+        "timed_failures": 0,
+        "svg_samples_ms": [
+          12.593,
+          6.896,
+          7.804,
+          9.752,
+          7.429,
+          6.669,
+          5.336
+        ],
+        "svg_stats": {
+          "runs": 7,
+          "median_ms": 7.429,
+          "p95_ms": 12.593,
+          "min_ms": 5.336,
+          "max_ms": 12.593,
+          "mean_ms": 8.069
+        },
+        "peak_rss_bytes": 5292032
+      },
+      "mmdc": {
+        "svg_ok": true,
+        "png_ok": true,
+        "timed_failures": 0,
+        "svg_samples_ms": [
+          1415.907,
+          1355.057,
+          1314.033,
+          1252.377,
+          1029.623
+        ],
+        "svg_stats": {
+          "runs": 5,
+          "median_ms": 1314.033,
+          "p95_ms": 1415.907,
+          "min_ms": 1029.623,
+          "max_ms": 1415.907,
+          "mean_ms": 1273.399
+        },
+        "peak_rss_bytes": 245366784
+      },
+      "grf_lint_errors": 0,
+      "grf_lint_warnings": 7,
+      "grf_crossings_lint": 9,
+      "grf_crossings_svg": 10,
+      "grf_svg_geom": {
+        "width": 1469.65,
+        "height": 2892.52,
+        "canvas_area": 4250992.0,
+        "aspect_ratio": 0.508,
+        "nodes": 23,
+        "edges": 28,
+        "edge_crossings": 10,
+        "collinear_overlap_pairs": 1,
+        "crossing_pairs": [
+          {
+            "a": "edge-6",
+            "b": "edge-15",
+            "points": 1
+          },
+          {
+            "a": "edge-6",
+            "b": "edge-25",
+            "points": 1
+          },
+          {
+            "a": "edge-13",
+            "b": "edge-15",
+            "points": 1
+          },
+          {
+            "a": "edge-13",
+            "b": "edge-25",
+            "points": 1
+          },
+          {
+            "a": "edge-15",
+            "b": "edge-25",
+            "points": 3
+          },
+          {
+            "a": "edge-23",
+            "b": "edge-27",
+            "points": 1
+          },
+          {
+            "a": "edge-26",
+            "b": "edge-27",
+            "points": 2
+          }
+        ]
+      },
+      "mmdc_crossings_svg": 1,
+      "mmdc_svg_geom": {
+        "width": 930.0,
+        "height": 3149.15,
+        "canvas_area": 2928698.3,
+        "aspect_ratio": 0.295,
+        "nodes": 23,
+        "edges": 28,
+        "edge_crossings": 1,
+        "collinear_overlap_pairs": 0,
+        "crossing_pairs": [
+          {
+            "a": "L_RETRY_PAY_0",
+            "b": "L_RESULT_PAID_0",
+            "points": 1
+          }
+        ]
+      },
+      "speedup": 176.88
+    },
+    {
+      "id": "17_nacos_agent_endpoints",
+      "file": "17_nacos_agent_endpoints.mmd",
+      "repo": "alibaba/nacos",
+      "repo_url": "https://github.com/alibaba/nacos",
+      "file_path": "Codex/design/nacos-3.3-client-ai-api/MODEL_ENDPOINT_PATHS.md",
+      "commit_sha": "bb3f67aa3324901345e0bf1e0ecf7bb461d2f41e",
+      "raw_url": "https://raw.githubusercontent.com/alibaba/nacos/bb3f67aa3324901345e0bf1e0ecf7bb461d2f41e/Codex/design/nacos-3.3-client-ai-api/MODEL_ENDPOINT_PATHS.md",
+      "blob_url": "https://github.com/alibaba/nacos/blob/bb3f67aa3324901345e0bf1e0ecf7bb461d2f41e/Codex/design/nacos-3.3-client-ai-api/MODEL_ENDPOINT_PATHS.md",
+      "license": "Apache-2.0",
+      "stars_at_collection": 33587,
+      "direction": "TB",
+      "mermaid_block_index": 1,
+      "feature_tags": [
+        "cjk",
+        "subgraphs",
+        "dotted-edges",
+        "inline-edge-labels",
+        "cross-cluster"
+      ],
+      "description": "Nacos 3.3 AI agent definition, discovery, subscription, and runtime endpoint model (Chinese).",
+      "nodes": 20,
+      "edges": 26,
+      "subgraphs": 2,
+      "grf": {
+        "svg_ok": true,
+        "png_ok": true,
+        "timed_failures": 0,
+        "svg_samples_ms": [
+          11.174,
+          7.433,
+          12.151,
+          8.035,
+          9.602,
+          11.361,
+          10.16
+        ],
+        "svg_stats": {
+          "runs": 7,
+          "median_ms": 10.16,
+          "p95_ms": 12.151,
+          "min_ms": 7.433,
+          "max_ms": 12.151,
+          "mean_ms": 9.988
+        },
+        "peak_rss_bytes": 5357568
+      },
+      "mmdc": {
+        "svg_ok": true,
+        "png_ok": true,
+        "timed_failures": 0,
+        "svg_samples_ms": [
+          1017.674,
+          1077.22,
+          1022.193,
+          956.909,
+          1154.527
+        ],
+        "svg_stats": {
+          "runs": 5,
+          "median_ms": 1022.193,
+          "p95_ms": 1154.527,
+          "min_ms": 956.909,
+          "max_ms": 1154.527,
+          "mean_ms": 1045.705
+        },
+        "peak_rss_bytes": 245710848
+      },
+      "grf_lint_errors": 0,
+      "grf_lint_warnings": 12,
+      "grf_crossings_lint": 15,
+      "grf_crossings_svg": 13,
+      "grf_svg_geom": {
+        "width": 1276.83,
+        "height": 1871.52,
+        "canvas_area": 2389612.9,
+        "aspect_ratio": 0.682,
+        "nodes": 20,
+        "edges": 26,
+        "edge_crossings": 13,
+        "collinear_overlap_pairs": 0,
+        "crossing_pairs": [
+          {
+            "a": "edge-4",
+            "b": "edge-19",
+            "points": 1
+          },
+          {
+            "a": "edge-9",
+            "b": "edge-20",
+            "points": 1
+          },
+          {
+            "a": "edge-12",
+            "b": "edge-15",
+            "points": 1
+          },
+          {
+            "a": "edge-14",
+            "b": "edge-18",
+            "points": 1
+          },
+          {
+            "a": "edge-14",
+            "b": "edge-21",
+            "points": 1
+          },
+          {
+            "a": "edge-15",
+            "b": "edge-17",
+            "points": 1
+          },
+          {
+            "a": "edge-15",
+            "b": "edge-22",
+            "points": 1
+          },
+          {
+            "a": "edge-15",
+            "b": "edge-23",
+            "points": 1
+          },
+          {
+            "a": "edge-16",
+            "b": "edge-20",
+            "points": 1
+          },
+          {
+            "a": "edge-16",
+            "b": "edge-23",
+            "points": 1
+          },
+          {
+            "a": "edge-17",
+            "b": "edge-18",
+            "points": 1
+          },
+          {
+            "a": "edge-20",
+            "b": "edge-21",
+            "points": 1
+          },
+          {
+            "a": "edge-23",
+            "b": "edge-24",
+            "points": 1
+          }
+        ]
+      },
+      "mmdc_crossings_svg": 10,
+      "mmdc_svg_geom": {
+        "width": 1679.16,
+        "height": 2774.0,
+        "canvas_area": 4657989.3,
+        "aspect_ratio": 0.605,
+        "nodes": 20,
+        "edges": 26,
+        "edge_crossings": 10,
+        "collinear_overlap_pairs": 0,
+        "crossing_pairs": [
+          {
+            "a": "L_DC_B_0",
+            "b": "L_CI_E_0",
+            "points": 1
+          },
+          {
+            "a": "L_P_E_0",
+            "b": "L_DE_E_0",
+            "points": 1
+          },
+          {
+            "a": "L_P_R_0",
+            "b": "L_R_X_0",
+            "points": 1
+          },
+          {
+            "a": "L_P_R_0",
+            "b": "L_DE_E_0",
+            "points": 1
+          },
+          {
+            "a": "L_P_R_0",
+            "b": "L_I_E_0",
+            "points": 1
+          },
+          {
+            "a": "L_R_S_0",
+            "b": "L_DE_RB_0",
+            "points": 1
+          },
+          {
+            "a": "L_R_S_0",
+            "b": "L_I_E_0",
+            "points": 1
+          },
+          {
+            "a": "L_R_X_0",
+            "b": "L_DE_RB_0",
+            "points": 1
+          },
+          {
+            "a": "L_R_X_0",
+            "b": "L_I_E_0",
+            "points": 1
+          },
+          {
+            "a": "L_DE_RB_0",
+            "b": "L_I_E_0",
+            "points": 1
+          }
+        ]
+      },
+      "speedup": 100.61
+    },
+    {
+      "id": "18_scanseq2_pipeline",
+      "file": "18_scanseq2_pipeline.mmd",
+      "repo": "liuzhenyu-yyy/SCAN-seq2",
+      "repo_url": "https://github.com/liuzhenyu-yyy/SCAN-seq2",
+      "file_path": "cn.md",
+      "commit_sha": "3e23bc8619775873b91f4ce5c1e0969f8041dbdc",
+      "raw_url": "https://raw.githubusercontent.com/liuzhenyu-yyy/SCAN-seq2/3e23bc8619775873b91f4ce5c1e0969f8041dbdc/cn.md",
+      "blob_url": "https://github.com/liuzhenyu-yyy/SCAN-seq2/blob/3e23bc8619775873b91f4ce5c1e0969f8041dbdc/cn.md",
+      "license": "MIT",
+      "stars_at_collection": 10,
+      "direction": "TD",
+      "mermaid_block_index": 1,
+      "feature_tags": [
+        "cjk",
+        "subgraphs",
+        "inline-classes",
+        "html-br",
+        "init-directive",
+        "classdef"
+      ],
+      "description": "SCAN-seq2 single-cell RNA-seq transcriptome/genome alignment and downstream QC pipeline (Chinese).",
+      "nodes": 15,
+      "edges": 14,
+      "subgraphs": 3,
+      "grf": {
+        "svg_ok": true,
+        "png_ok": true,
+        "timed_failures": 0,
+        "svg_samples_ms": [
+          8.296,
+          8.146,
+          7.733,
+          15.978,
+          9.039,
+          8.515,
+          9.111
+        ],
+        "svg_stats": {
+          "runs": 7,
+          "median_ms": 8.515,
+          "p95_ms": 15.978,
+          "min_ms": 7.733,
+          "max_ms": 15.978,
+          "mean_ms": 9.546
+        },
+        "peak_rss_bytes": 5160960
+      },
+      "mmdc": {
+        "svg_ok": true,
+        "png_ok": true,
+        "timed_failures": 0,
+        "svg_samples_ms": [
+          1210.629,
+          1212.5,
+          1244.706,
+          1230.193,
+          1390.223
+        ],
+        "svg_stats": {
+          "runs": 5,
+          "median_ms": 1230.193,
+          "p95_ms": 1390.223,
+          "min_ms": 1210.629,
+          "max_ms": 1390.223,
+          "mean_ms": 1257.65
+        },
+        "peak_rss_bytes": 245596160
+      },
+      "grf_lint_errors": 0,
+      "grf_lint_warnings": 14,
+      "grf_crossings_lint": 6,
+      "grf_crossings_svg": 7,
+      "grf_svg_geom": {
+        "width": 1495.0,
+        "height": 2310.1,
+        "canvas_area": 3453599.5,
+        "aspect_ratio": 0.647,
+        "nodes": 15,
+        "edges": 14,
+        "edge_crossings": 7,
+        "collinear_overlap_pairs": 0,
+        "crossing_pairs": [
+          {
+            "a": "edge-4",
+            "b": "edge-9",
+            "points": 1
+          },
+          {
+            "a": "edge-9",
+            "b": "edge-11",
+            "points": 1
+          },
+          {
+            "a": "edge-9",
+            "b": "edge-12",
+            "points": 1
+          },
+          {
+            "a": "edge-9",
+            "b": "edge-13",
+            "points": 1
+          },
+          {
+            "a": "edge-10",
+            "b": "edge-11",
+            "points": 1
+          },
+          {
+            "a": "edge-10",
+            "b": "edge-12",
+            "points": 1
+          },
+          {
+            "a": "edge-10",
+            "b": "edge-13",
+            "points": 1
+          }
+        ]
+      },
+      "mmdc_crossings_svg": 0,
+      "mmdc_svg_geom": {
+        "width": 1014.0,
+        "height": 4024.0,
+        "canvas_area": 4080336.0,
+        "aspect_ratio": 0.252,
+        "nodes": 15,
+        "edges": 14,
+        "edge_crossings": 0,
+        "collinear_overlap_pairs": 0,
+        "crossing_pairs": []
+      },
+      "speedup": 144.47
+    },
+    {
+      "id": "19_hitcon_badge_menu",
+      "file": "19_hitcon_badge_menu.mmd",
+      "repo": "john0312/hitcon-pcb-badge",
+      "repo_url": "https://github.com/john0312/hitcon-pcb-badge",
+      "file_path": "Menu.md",
+      "commit_sha": "e9586dee1ce01fc967b8d6e905921c1019e4633c",
+      "raw_url": "https://raw.githubusercontent.com/john0312/hitcon-pcb-badge/e9586dee1ce01fc967b8d6e905921c1019e4633c/Menu.md",
+      "blob_url": "https://github.com/john0312/hitcon-pcb-badge/blob/e9586dee1ce01fc967b8d6e905921c1019e4633c/Menu.md",
+      "license": "BSD-3-Clause",
+      "stars_at_collection": 47,
+      "direction": "TD",
+      "mermaid_block_index": 0,
+      "feature_tags": [
+        "subgraphs",
+        "cycles",
+        "cross-cluster",
+        "edge-labels"
+      ],
+      "description": "HITCON PCB badge firmware menu state machine and UI event flow.",
+      "nodes": 18,
+      "edges": 25,
+      "subgraphs": 3,
+      "grf": {
+        "svg_ok": true,
+        "png_ok": true,
+        "timed_failures": 0,
+        "svg_samples_ms": [
+          39.053,
+          11.816,
+          8.765,
+          7.397,
+          47.038,
+          6.782,
+          6.842
+        ],
+        "svg_stats": {
+          "runs": 7,
+          "median_ms": 8.765,
+          "p95_ms": 47.038,
+          "min_ms": 6.782,
+          "max_ms": 47.038,
+          "mean_ms": 18.242
+        },
+        "peak_rss_bytes": 5210112
+      },
+      "mmdc": {
+        "svg_ok": true,
+        "png_ok": true,
+        "timed_failures": 0,
+        "svg_samples_ms": [
+          1347.54,
+          1246.0,
+          1246.689,
+          1195.729,
+          1230.132
+        ],
+        "svg_stats": {
+          "runs": 5,
+          "median_ms": 1246.0,
+          "p95_ms": 1347.54,
+          "min_ms": 1195.729,
+          "max_ms": 1347.54,
+          "mean_ms": 1253.218
+        },
+        "peak_rss_bytes": 245481472
+      },
+      "grf_lint_errors": 0,
+      "grf_lint_warnings": 7,
+      "grf_crossings_lint": 8,
+      "grf_crossings_svg": 8,
+      "grf_svg_geom": {
+        "width": 1868.57,
+        "height": 658.76,
+        "canvas_area": 1230939.2,
+        "aspect_ratio": 2.836,
+        "nodes": 18,
+        "edges": 25,
+        "edge_crossings": 8,
+        "collinear_overlap_pairs": 0,
+        "crossing_pairs": [
+          {
+            "a": "edge-7",
+            "b": "edge-10",
+            "points": 1
+          },
+          {
+            "a": "edge-8",
+            "b": "edge-10",
+            "points": 1
+          },
+          {
+            "a": "edge-9",
+            "b": "edge-10",
+            "points": 1
+          },
+          {
+            "a": "edge-11",
+            "b": "edge-18",
+            "points": 2
+          },
+          {
+            "a": "edge-15",
+            "b": "edge-18",
+            "points": 1
+          },
+          {
+            "a": "edge-16",
+            "b": "edge-18",
+            "points": 1
+          },
+          {
+            "a": "edge-17",
+            "b": "edge-18",
+            "points": 1
+          }
+        ]
+      },
+      "mmdc_crossings_svg": 2,
+      "mmdc_svg_geom": {
+        "width": 1543.6,
+        "height": 1260.0,
+        "canvas_area": 1944936.0,
+        "aspect_ratio": 1.225,
+        "nodes": 18,
+        "edges": 25,
+        "edge_crossings": 2,
+        "collinear_overlap_pairs": 0,
+        "crossing_pairs": [
+          {
+            "a": "L_B_connect_menu_app_0",
+            "b": "L_O_show_score_app_0",
+            "points": 1
+          },
+          {
+            "a": "L_connect_menu_app_P_0",
+            "b": "L_Q_show_score_app_0",
+            "points": 1
+          }
+        ]
+      },
+      "speedup": 142.16
+    },
+    {
+      "id": "20_dbt_fuel_prices",
+      "file": "20_dbt_fuel_prices.mmd",
+      "repo": "gsajko/fuel_prices_qld",
+      "repo_url": "https://github.com/gsajko/fuel_prices_qld",
+      "file_path": "dbt.md",
+      "commit_sha": "661623700a90277b143afa3ffa681fda10bffc1c",
+      "raw_url": "https://raw.githubusercontent.com/gsajko/fuel_prices_qld/661623700a90277b143afa3ffa681fda10bffc1c/dbt.md",
+      "blob_url": "https://github.com/gsajko/fuel_prices_qld/blob/661623700a90277b143afa3ffa681fda10bffc1c/dbt.md",
+      "license": "MIT",
+      "stars_at_collection": 0,
+      "direction": "LR",
+      "mermaid_block_index": 0,
+      "feature_tags": [
+        "subgraphs",
+        "nested-subgraphs",
+        "forward-subgraph-ids",
+        "group-edges",
+        "inline-edge-labels"
+      ],
+      "description": "BigQuery + dbt snapshot/staging/mart/activation data pipeline for Queensland fuel prices.",
+      "nodes": 9,
+      "edges": 9,
+      "subgraphs": 6,
+      "grf": {
+        "svg_ok": true,
+        "png_ok": true,
+        "timed_failures": 0,
+        "svg_samples_ms": [
+          7.361,
+          10.604,
+          9.789,
+          7.59,
+          7.65,
+          6.545,
+          6.877
+        ],
+        "svg_stats": {
+          "runs": 7,
+          "median_ms": 7.59,
+          "p95_ms": 10.604,
+          "min_ms": 6.545,
+          "max_ms": 10.604,
+          "mean_ms": 8.059
+        },
+        "peak_rss_bytes": 4980736
+      },
+      "mmdc": {
+        "svg_ok": true,
+        "png_ok": true,
+        "timed_failures": 0,
+        "svg_samples_ms": [
+          1181.169,
+          1178.509,
+          1203.394,
+          1204.981,
+          1178.299
+        ],
+        "svg_stats": {
+          "runs": 5,
+          "median_ms": 1181.169,
+          "p95_ms": 1204.981,
+          "min_ms": 1178.299,
+          "max_ms": 1204.981,
+          "mean_ms": 1189.27
+        },
+        "peak_rss_bytes": 245252096
+      },
+      "grf_lint_errors": 0,
+      "grf_lint_warnings": 5,
+      "grf_crossings_lint": 10,
+      "grf_crossings_svg": 7,
+      "grf_svg_geom": {
+        "width": 1625.0,
+        "height": 529.52,
+        "canvas_area": 860470.0,
+        "aspect_ratio": 3.069,
+        "nodes": 9,
+        "edges": 9,
+        "edge_crossings": 7,
+        "collinear_overlap_pairs": 1,
+        "crossing_pairs": [
+          {
+            "a": "edge-1",
+            "b": "edge-2",
+            "points": 2
+          },
+          {
+            "a": "edge-2",
+            "b": "edge-3",
+            "points": 2
+          },
+          {
+            "a": "edge-4",
+            "b": "edge-5",
+            "points": 1
+          },
+          {
+            "a": "edge-4",
+            "b": "edge-6",
+            "points": 1
+          },
+          {
+            "a": "edge-5",
+            "b": "edge-6",
+            "points": 1
+          }
+        ]
+      },
+      "mmdc_crossings_svg": 0,
+      "mmdc_svg_geom": {
+        "width": 1628.39,
+        "height": 395.0,
+        "canvas_area": 643214.3,
+        "aspect_ratio": 4.123,
+        "nodes": 9,
+        "edges": 9,
+        "edge_crossings": 0,
+        "collinear_overlap_pairs": 0,
+        "crossing_pairs": []
+      },
+      "speedup": 155.61
+    }
+  ]
+}
