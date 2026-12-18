@@ -1,0 +1,16 @@
+%% Nightly warehouse ETL written as sources came up in discussion
+flowchart TB
+    Trigger([Nightly Cron]) --> ExtractA[Read Orders]
+    Trigger --> ExtractB[Read Clickstream]
+    ExtractA --> Clean[Deduplicate Events]
+    Clean --> Join[Merge Datasets]
+    ExtractC[Read Inventory] --> Enrich[Join Product Metadata]
+    Trigger --> ExtractC
+    Audit[Log Quality Metrics] --> Done([Pipeline Complete])
+    Join --> Audit
+    ExtractB --> Clean
+    ExtractA --> Audit
+    Join --> Load[Write Warehouse]
+    Load --> Done
+    ExtractB --> Enrich
+    Enrich --> Join

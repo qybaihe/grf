@@ -1,0 +1,9 @@
+%% CI/CD release pipeline drawn left-to-right
+flowchart LR
+    A([Commit Code]) --> B[Install Dependencies]
+    B --> C[Compile Sources]
+    C --> D[Run Unit Tests]
+    D --> E[Build Container Image]
+    E --> F[Push to Registry]
+    F --> G[Deploy to Staging]
+    G --> H([Smoke Test])

@@ -1,0 +1,15 @@
+%% Customer support ticket triage and escalation
+flowchart TB
+    A([Ticket Received]) --> B{Auto-Reply Sent?}
+    B -->|Yes| C[Wait for Customer]
+    B -->|No| D[Send Acknowledgement]
+    D --> C
+    C --> E{Customer Replied?}
+    E -->|No| F[Auto-Close Ticket]
+    E -->|Yes| G{Needs Engineer?}
+    G -->|No| H[Agent Resolves]
+    G -->|Yes| I[Escalate to L2]
+    I --> J[Engineer Investigates]
+    J --> H
+    H --> K([Request CSAT Survey])
+    F --> K

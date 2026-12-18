@@ -1,0 +1,8 @@
+flowchart TB
+    A([Checkout Start]) --> B[Validate Cart]
+    B --> C{Payment OK?}
+    C -->|Yes| D[Capture]
+    C -->|No| E[Retry]
+    E --> B
+    D --> F([Receipt Sent])
+    X[Legacy Cron] --> Y[Purge Temp Files]

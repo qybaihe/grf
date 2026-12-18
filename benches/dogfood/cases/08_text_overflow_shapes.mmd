@@ -1,0 +1,5 @@
+%%{init: {"flowchart": {"padding": 1}}}%%
+flowchart TB
+    A[/"Input<br/>customer<br/>billing<br/>address<br/>details"/] --> B[/"Process<br/>shipping<br/>method<br/>selection<br/>options"/]
+    B --> C{{Validate<br/>postal<br/>code<br/>format}}
+    C --> D([Complete<br/>order<br/>now])

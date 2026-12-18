@@ -1,0 +1,8 @@
+%%{init: {"flowchart": {"nodeSpacing": 340, "rankSpacing": 200}}}%%
+flowchart TB
+    A([Deploy Start]) --> B[Run Migrations]
+    B --> C{Rollback Needed?}
+    C -->|Yes| D[Restore Snapshot]
+    C -->|No| E[Enable Traffic]
+    D --> F([Done])
+    E --> F

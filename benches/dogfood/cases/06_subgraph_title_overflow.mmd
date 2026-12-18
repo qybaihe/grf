@@ -1,0 +1,10 @@
+flowchart LR
+    U([Mobile Client]) --> GW[API Gateway]
+    subgraph Platform [Platform Engineering Internal Developer Experience Portal Backend Services]
+        direction TB
+        A[Auth Service] --> B[Session Service]
+        B --> C[Profile Service]
+        C --> D[Preference Store]
+    end
+    GW --> A
+    D --> DB[(Postgres)]

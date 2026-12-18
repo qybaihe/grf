@@ -1,0 +1,1432 @@
+{
+  "version": "1.0",
+  "phase": "1B-dogfood",
+  "base_commit": "4f77785",
+  "frozen_binary": {
+    "path": "/tmp/grf-dogfood-runs/grf",
+    "sha256": "99eaef4557e710708c3afdd60ff74b1909773a8bd767ffa29d6d7fc309ca3659",
+    "size_bytes": 1958816
+  },
+  "normalization": {
+    "labels": "Decode <br/> variants and HTML/Mermaid entities, trim lines, collapse internal whitespace to single space; join lines with single space except between adjacent CJK characters (no space).",
+    "edges": "Multiset of [from, to, normalized_label_or_null, visible]; visible=false (`~~~`) on an originally visible edge is rejected as metric gaming.",
+    "subgraphs": "preserve_existing requires identical subgraph IDs/titles and direct node->subgraph parent map; flexible allows adding/changing/removing subgraphs."
+  },
+  "cases": {
+    "01_lr_chain_pipeline": {
+      "title": "Extreme aspect ratio: long LR chain",
+      "flaw_type": "Extreme aspect ratio: long LR chain",
+      "category": "lint_fixable",
+      "subgraph_policy": "flexible",
+      "notes": "8-stage CI/CD pipeline in LR (39.88:1). Note: naive switch to TB yields 0.26:1 and re-triggers aspect_ratio; requires subgraph snake, padding/spacing tuning, or multi-line restructuring.",
+      "baseline": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 1,
+        "total_issues": 1,
+        "total_edge_crossings": 0,
+        "nodes": 8,
+        "edges": 7,
+        "clusters": 0,
+        "width": 1707.0,
+        "height": 74.0,
+        "aspect_ratio": 39.88,
+        "aspect_extremity": 39.88,
+        "canvas_area": 126318.0,
+        "clean": false,
+        "rules": {
+          "aspect_ratio": 1
+        }
+      },
+      "nodes": {
+        "A": "Commit Code",
+        "B": "Install Dependencies",
+        "C": "Compile Sources",
+        "D": "Run Unit Tests",
+        "E": "Build Container Image",
+        "F": "Push to Registry",
+        "G": "Deploy to Staging",
+        "H": "Smoke Test"
+      },
+      "edges": [
+        [
+          "A",
+          "B",
+          null,
+          true
+        ],
+        [
+          "B",
+          "C",
+          null,
+          true
+        ],
+        [
+          "C",
+          "D",
+          null,
+          true
+        ],
+        [
+          "D",
+          "E",
+          null,
+          true
+        ],
+        [
+          "E",
+          "F",
+          null,
+          true
+        ],
+        [
+          "F",
+          "G",
+          null,
+          true
+        ],
+        [
+          "G",
+          "H",
+          null,
+          true
+        ]
+      ],
+      "subgraphs": {},
+      "node_parents": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "F": null,
+        "G": null,
+        "H": null
+      }
+    },
+    "02_tb_deep_trace": {
+      "title": "Extreme aspect ratio: deep TB chain",
+      "flaw_type": "Extreme aspect ratio: deep TB chain",
+      "category": "lint_fixable",
+      "subgraph_policy": "flexible",
+      "notes": "9-stage HTTP middleware trace in TB (0.26:1). Naive switch to LR yields 42.45:1 and re-triggers aspect_ratio; subgraph snake in LR achieves ~1.09:1.",
+      "baseline": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 1,
+        "total_issues": 1,
+        "total_edge_crossings": 0,
+        "nodes": 9,
+        "edges": 8,
+        "clusters": 0,
+        "width": 247.0,
+        "height": 850.0,
+        "aspect_ratio": 0.26,
+        "aspect_extremity": 3.8462,
+        "canvas_area": 209950.0,
+        "clean": false,
+        "rules": {
+          "aspect_ratio": 1
+        }
+      },
+      "nodes": {
+        "A": "HTTP Request",
+        "B": "TLS Termination",
+        "C": "WAF Filter",
+        "D": "Rate Limiter",
+        "E": "Auth Middleware",
+        "F": "Route Handler",
+        "G": "Database Query",
+        "H": "Serialize JSON",
+        "I": "HTTP 200 Response"
+      },
+      "edges": [
+        [
+          "A",
+          "B",
+          null,
+          true
+        ],
+        [
+          "B",
+          "C",
+          null,
+          true
+        ],
+        [
+          "C",
+          "D",
+          null,
+          true
+        ],
+        [
+          "D",
+          "E",
+          null,
+          true
+        ],
+        [
+          "E",
+          "F",
+          null,
+          true
+        ],
+        [
+          "F",
+          "G",
+          null,
+          true
+        ],
+        [
+          "G",
+          "H",
+          null,
+          true
+        ],
+        [
+          "H",
+          "I",
+          null,
+          true
+        ]
+      ],
+      "subgraphs": {},
+      "node_parents": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "F": null,
+        "G": null,
+        "H": null,
+        "I": null
+      }
+    },
+    "03_order_sensitive_etl": {
+      "title": "Order-sensitive tangled DAG crossings",
+      "flaw_type": "Order-sensitive tangled DAG crossings",
+      "category": "lint_fixable",
+      "subgraph_policy": "flexible",
+      "notes": "10-node nightly ETL with scrambled statement order causing 6 reported crossings (4 warnings). Reordering statements alone reaches 0 warnings and 0 crossings.",
+      "baseline": {
+        "errors": 0,
+        "warnings": 4,
+        "infos": 0,
+        "total_issues": 4,
+        "total_edge_crossings": 6,
+        "nodes": 10,
+        "edges": 14,
+        "clusters": 0,
+        "width": 719.77,
+        "height": 559.0,
+        "aspect_ratio": 1.31,
+        "aspect_extremity": 1.31,
+        "canvas_area": 402351.43,
+        "clean": false,
+        "rules": {
+          "edge_crossing": 4
+        }
+      },
+      "nodes": {
+        "Trigger": "Nightly Cron",
+        "ExtractA": "Read Orders",
+        "ExtractB": "Read Clickstream",
+        "Clean": "Deduplicate Events",
+        "Join": "Merge Datasets",
+        "ExtractC": "Read Inventory",
+        "Enrich": "Join Product Metadata",
+        "Audit": "Log Quality Metrics",
+        "Done": "Pipeline Complete",
+        "Load": "Write Warehouse"
+      },
+      "edges": [
+        [
+          "Trigger",
+          "ExtractA",
+          null,
+          true
+        ],
+        [
+          "Trigger",
+          "ExtractB",
+          null,
+          true
+        ],
+        [
+          "ExtractA",
+          "Clean",
+          null,
+          true
+        ],
+        [
+          "Clean",
+          "Join",
+          null,
+          true
+        ],
+        [
+          "ExtractC",
+          "Enrich",
+          null,
+          true
+        ],
+        [
+          "Trigger",
+          "ExtractC",
+          null,
+          true
+        ],
+        [
+          "Audit",
+          "Done",
+          null,
+          true
+        ],
+        [
+          "Join",
+          "Audit",
+          null,
+          true
+        ],
+        [
+          "ExtractB",
+          "Clean",
+          null,
+          true
+        ],
+        [
+          "ExtractA",
+          "Audit",
+          null,
+          true
+        ],
+        [
+          "Join",
+          "Load",
+          null,
+          true
+        ],
+        [
+          "Load",
+          "Done",
+          null,
+          true
+        ],
+        [
+          "ExtractB",
+          "Enrich",
+          null,
+          true
+        ],
+        [
+          "Enrich",
+          "Join",
+          null,
+          true
+        ]
+      ],
+      "subgraphs": {},
+      "node_parents": {
+        "Trigger": null,
+        "ExtractA": null,
+        "ExtractB": null,
+        "Clean": null,
+        "Join": null,
+        "ExtractC": null,
+        "Enrich": null,
+        "Audit": null,
+        "Done": null,
+        "Load": null
+      }
+    },
+    "04_long_english_labels": {
+      "title": "Long unwrapped English node and edge labels",
+      "flaw_type": "Long unwrapped English node and edge labels",
+      "category": "lint_fixable",
+      "subgraph_policy": "flexible",
+      "notes": "Password-reset flow in LR with verbose unwrapped sentences on nodes and edges causing edge_label_overlap warnings and 5.0:1 aspect ratio.",
+      "baseline": {
+        "errors": 0,
+        "warnings": 2,
+        "infos": 1,
+        "total_issues": 3,
+        "total_edge_crossings": 0,
+        "nodes": 5,
+        "edges": 4,
+        "clusters": 0,
+        "width": 1541.0,
+        "height": 334.0,
+        "aspect_ratio": 5.0,
+        "aspect_extremity": 5.0,
+        "canvas_area": 514694.0,
+        "clean": false,
+        "rules": {
+          "edge_label_overlap": 2,
+          "aspect_ratio": 1
+        }
+      },
+      "nodes": {
+        "A": "User submits the password reset request form from the account recovery page",
+        "B": "Is the provided email address registered and verified in our system?",
+        "C": "Display a generic confirmation message without revealing account existence",
+        "D": "Generate a cryptographically secure single-use time-limited reset token",
+        "E": "Dispatch the password reset link through the transactional email provider"
+      },
+      "edges": [
+        [
+          "A",
+          "B",
+          null,
+          true
+        ],
+        [
+          "B",
+          "C",
+          "The email address was not found or is unverified",
+          true
+        ],
+        [
+          "B",
+          "D",
+          "The email address is valid and verified",
+          true
+        ],
+        [
+          "D",
+          "E",
+          null,
+          true
+        ]
+      ],
+      "subgraphs": {},
+      "node_parents": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null
+      }
+    },
+    "05_cjk_approval_labels": {
+      "title": "Long unwrapped Chinese CJK node and edge labels",
+      "flaw_type": "Long unwrapped Chinese CJK node and edge labels",
+      "category": "lint_fixable",
+      "subgraph_policy": "flexible",
+      "notes": "Expense approval workflow in LR with long Chinese labels and edge labels causing edge_crossing, edge_label_overlap, and 6.24:1 aspect ratio.",
+      "baseline": {
+        "errors": 0,
+        "warnings": 2,
+        "infos": 1,
+        "total_issues": 3,
+        "total_edge_crossings": 2,
+        "nodes": 6,
+        "edges": 7,
+        "clusters": 0,
+        "width": 1994.0,
+        "height": 346.54,
+        "aspect_ratio": 6.24,
+        "aspect_extremity": 6.24,
+        "canvas_area": 691000.76,
+        "clean": false,
+        "rules": {
+          "edge_crossing": 1,
+          "edge_label_overlap": 1,
+          "aspect_ratio": 1
+        }
+      },
+      "nodes": {
+        "A": "员工在企业微信中提交差旅费用报销申请单并上传全部发票",
+        "B": "直属部门经理审核本次出差行程与预算是否符合公司制度规定",
+        "C": "退回申请并通知员工补充说明材料",
+        "D": "财务总监复核大额费用并确认付款账户信息",
+        "E": "财务专员核对发票真伪并生成付款凭证",
+        "F": "出纳执行银行转账并同步更新报销状态为已完成"
+      },
+      "edges": [
+        [
+          "A",
+          "B",
+          null,
+          true
+        ],
+        [
+          "B",
+          "C",
+          "报销材料不完整或超出部门预算标准",
+          true
+        ],
+        [
+          "C",
+          "A",
+          null,
+          true
+        ],
+        [
+          "B",
+          "D",
+          "审核通过且金额在五千元以上",
+          true
+        ],
+        [
+          "B",
+          "E",
+          "审核通过且金额不超过五千元",
+          true
+        ],
+        [
+          "D",
+          "E",
+          null,
+          true
+        ],
+        [
+          "E",
+          "F",
+          null,
+          true
+        ]
+      ],
+      "subgraphs": {},
+      "node_parents": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "F": null
+      }
+    },
+    "06_subgraph_title_overflow": {
+      "title": "Subgraph title overflow outside cluster bounds",
+      "flaw_type": "Subgraph title overflow outside cluster bounds",
+      "category": "lint_fixable",
+      "subgraph_policy": "preserve_existing",
+      "notes": "Mobile-to-backend flow whose Platform subgraph title spills outside the cluster (subgraph_overlap error). Must preserve Platform subgraph membership for A, B, C, D.",
+      "baseline": {
+        "errors": 1,
+        "warnings": 0,
+        "infos": 0,
+        "total_issues": 1,
+        "total_edge_crossings": 0,
+        "nodes": 7,
+        "edges": 6,
+        "clusters": 1,
+        "width": 810.0,
+        "height": 484.52,
+        "aspect_ratio": 1.72,
+        "aspect_extremity": 1.72,
+        "canvas_area": 392461.2,
+        "clean": false,
+        "rules": {
+          "subgraph_overlap": 1
+        }
+      },
+      "nodes": {
+        "U": "Mobile Client",
+        "GW": "API Gateway",
+        "A": "Auth Service",
+        "B": "Session Service",
+        "C": "Profile Service",
+        "D": "Preference Store",
+        "DB": "Postgres"
+      },
+      "edges": [
+        [
+          "U",
+          "GW",
+          null,
+          true
+        ],
+        [
+          "A",
+          "B",
+          null,
+          true
+        ],
+        [
+          "B",
+          "C",
+          null,
+          true
+        ],
+        [
+          "C",
+          "D",
+          null,
+          true
+        ],
+        [
+          "GW",
+          "A",
+          null,
+          true
+        ],
+        [
+          "D",
+          "DB",
+          null,
+          true
+        ]
+      ],
+      "subgraphs": {
+        "Platform": "Platform Engineering Internal Developer Experience Portal Backend Services"
+      },
+      "node_parents": {
+        "U": null,
+        "GW": null,
+        "A": "Platform",
+        "B": "Platform",
+        "C": "Platform",
+        "D": "Platform",
+        "DB": null
+      }
+    },
+    "07_subgraph_direction_mismatch": {
+      "title": "Subgraph direction mismatch and cross-cluster tangle",
+      "flaw_type": "Subgraph direction mismatch and cross-cluster tangle",
+      "category": "lint_fixable",
+      "subgraph_policy": "flexible",
+      "notes": "Microservice diagram in LR where AppTier inherits LR and DataTier forces LR, producing 16 reported crossings (7 warnings) and 6.17:1 aspect ratio.",
+      "baseline": {
+        "errors": 0,
+        "warnings": 7,
+        "infos": 1,
+        "total_issues": 8,
+        "total_edge_crossings": 16,
+        "nodes": 10,
+        "edges": 10,
+        "clusters": 2,
+        "width": 1640.0,
+        "height": 292.76,
+        "aspect_ratio": 6.17,
+        "aspect_extremity": 6.17,
+        "canvas_area": 480126.4,
+        "clean": false,
+        "rules": {
+          "edge_crossing": 7,
+          "aspect_ratio": 1
+        }
+      },
+      "nodes": {
+        "User": "End User",
+        "CDN": "CDN / Edge",
+        "LB": "Load Balancer",
+        "API1": "Order API",
+        "API2": "Inventory API",
+        "Auth": "Identity Provider",
+        "MainDB": "Primary DB",
+        "Replica": "Read Replica",
+        "Queue": "Event Bus",
+        "Worker": "Async Worker"
+      },
+      "edges": [
+        [
+          "User",
+          "CDN",
+          null,
+          true
+        ],
+        [
+          "CDN",
+          "LB",
+          null,
+          true
+        ],
+        [
+          "LB",
+          "API1",
+          null,
+          true
+        ],
+        [
+          "LB",
+          "API2",
+          null,
+          true
+        ],
+        [
+          "API1",
+          "Auth",
+          null,
+          true
+        ],
+        [
+          "API1",
+          "MainDB",
+          null,
+          true
+        ],
+        [
+          "MainDB",
+          "Replica",
+          null,
+          true
+        ],
+        [
+          "API1",
+          "Queue",
+          null,
+          true
+        ],
+        [
+          "Queue",
+          "Worker",
+          null,
+          true
+        ],
+        [
+          "Worker",
+          "Replica",
+          null,
+          true
+        ]
+      ],
+      "subgraphs": {
+        "AppTier": "Application Tier",
+        "DataTier": "Data Tier"
+      },
+      "node_parents": {
+        "User": null,
+        "CDN": null,
+        "LB": null,
+        "API1": "AppTier",
+        "API2": "AppTier",
+        "Auth": "AppTier",
+        "MainDB": "DataTier",
+        "Replica": "DataTier",
+        "Queue": "DataTier",
+        "Worker": null
+      }
+    },
+    "08_text_overflow_shapes": {
+      "title": "Text overflow from cramped padding on non-rect shapes",
+      "flaw_type": "Text overflow from cramped padding on non-rect shapes",
+      "category": "lint_fixable",
+      "subgraph_policy": "flexible",
+      "notes": "AI-generated compact %%{init}%% (padding: 1) causes text_overflow errors on tall trapezoid, hexagon, and stadium nodes.",
+      "baseline": {
+        "errors": 4,
+        "warnings": 0,
+        "infos": 1,
+        "total_issues": 5,
+        "total_edge_crossings": 0,
+        "nodes": 4,
+        "edges": 3,
+        "clusters": 0,
+        "width": 156.0,
+        "height": 559.0,
+        "aspect_ratio": 0.24,
+        "aspect_extremity": 4.1667,
+        "canvas_area": 87204.0,
+        "clean": false,
+        "rules": {
+          "text_overflow": 4,
+          "aspect_ratio": 1
+        }
+      },
+      "nodes": {
+        "A": "Input customer billing address details",
+        "B": "Process shipping method selection options",
+        "C": "Validate postal code format",
+        "D": "Complete order now"
+      },
+      "edges": [
+        [
+          "A",
+          "B",
+          null,
+          true
+        ],
+        [
+          "B",
+          "C",
+          null,
+          true
+        ],
+        [
+          "C",
+          "D",
+          null,
+          true
+        ]
+      ],
+      "subgraphs": {},
+      "node_parents": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null
+      }
+    },
+    "09_edge_label_crowding": {
+      "title": "Crowded long edge labels on 3-way decision",
+      "flaw_type": "Crowded long edge labels on 3-way decision",
+      "category": "lint_fixable",
+      "subgraph_policy": "flexible",
+      "notes": "Payment fraud-check fanout with long unwrapped edge labels colliding with the decision diamond bbox and sibling branch routes.",
+      "baseline": {
+        "errors": 0,
+        "warnings": 3,
+        "infos": 0,
+        "total_issues": 3,
+        "total_edge_crossings": 0,
+        "nodes": 5,
+        "edges": 6,
+        "clusters": 0,
+        "width": 609.26,
+        "height": 495.0,
+        "aspect_ratio": 1.25,
+        "aspect_extremity": 1.25,
+        "canvas_area": 301583.7,
+        "clean": false,
+        "rules": {
+          "edge_label_overlap": 3
+        }
+      },
+      "nodes": {
+        "Start": "Payment Initiated",
+        "Check": "Fraud Score Check",
+        "Approve": "Capture Funds",
+        "StepUp": "Challenge Customer",
+        "Decline": "Reject Payment"
+      },
+      "edges": [
+        [
+          "Start",
+          "Check",
+          null,
+          true
+        ],
+        [
+          "Check",
+          "Approve",
+          "Score below 30: auto approve transaction immediately",
+          true
+        ],
+        [
+          "Check",
+          "StepUp",
+          "Score between 30 and 70: require step-up 3DS verification",
+          true
+        ],
+        [
+          "Check",
+          "Decline",
+          "Score above 70: decline transaction and flag account",
+          true
+        ],
+        [
+          "StepUp",
+          "Approve",
+          "3DS challenge passed successfully",
+          true
+        ],
+        [
+          "StepUp",
+          "Decline",
+          "3DS challenge failed or timed out",
+          true
+        ]
+      ],
+      "subgraphs": {},
+      "node_parents": {
+        "Start": null,
+        "Check": null,
+        "Approve": null,
+        "StepUp": null,
+        "Decline": null
+      }
+    },
+    "10_cyclic_state_machine": {
+      "title": "Dense cyclic state machine with multiple backedges",
+      "flaw_type": "Dense cyclic state machine with multiple backedges",
+      "category": "lint_fixable",
+      "subgraph_policy": "flexible",
+      "notes": "Job lifecycle state machine with retry/cancel/archive backedges (14 reported crossings, 6 warnings). Optimal statement order + TB reaches 0 issues.",
+      "baseline": {
+        "errors": 0,
+        "warnings": 6,
+        "infos": 0,
+        "total_issues": 6,
+        "total_edge_crossings": 14,
+        "nodes": 8,
+        "edges": 13,
+        "clusters": 0,
+        "width": 356.5,
+        "height": 656.0,
+        "aspect_ratio": 0.52,
+        "aspect_extremity": 1.9231,
+        "canvas_area": 233864.0,
+        "clean": false,
+        "rules": {
+          "edge_crossing": 6
+        }
+      },
+      "nodes": {
+        "Idle": "Idle",
+        "Queued": "Queued",
+        "Running": "Running",
+        "Cancelled": "Cancelled",
+        "Succeeded": "Succeeded",
+        "Failed": "Failed",
+        "Retrying": "Retry Backoff",
+        "Archived": "Archived"
+      },
+      "edges": [
+        [
+          "Idle",
+          "Queued",
+          null,
+          true
+        ],
+        [
+          "Queued",
+          "Running",
+          null,
+          true
+        ],
+        [
+          "Queued",
+          "Cancelled",
+          null,
+          true
+        ],
+        [
+          "Running",
+          "Succeeded",
+          null,
+          true
+        ],
+        [
+          "Running",
+          "Failed",
+          null,
+          true
+        ],
+        [
+          "Running",
+          "Cancelled",
+          null,
+          true
+        ],
+        [
+          "Failed",
+          "Retrying",
+          null,
+          true
+        ],
+        [
+          "Retrying",
+          "Running",
+          null,
+          true
+        ],
+        [
+          "Retrying",
+          "Cancelled",
+          null,
+          true
+        ],
+        [
+          "Succeeded",
+          "Archived",
+          null,
+          true
+        ],
+        [
+          "Failed",
+          "Archived",
+          null,
+          true
+        ],
+        [
+          "Cancelled",
+          "Archived",
+          null,
+          true
+        ],
+        [
+          "Archived",
+          "Idle",
+          null,
+          true
+        ]
+      ],
+      "subgraphs": {},
+      "node_parents": {
+        "Idle": null,
+        "Queued": null,
+        "Running": null,
+        "Cancelled": null,
+        "Succeeded": null,
+        "Failed": null,
+        "Retrying": null,
+        "Archived": null
+      }
+    },
+    "11_nonplanar_bipartite": {
+      "title": "Inherently non-planar K3,3 dependency graph",
+      "flaw_type": "Inherently non-planar K3,3 dependency graph",
+      "category": "non_planar",
+      "subgraph_policy": "flexible",
+      "notes": "Complete bipartite 3-parser to 3-store graph (K3,3; crossing number >= 1, plus grf collinear fan-in hits). Zero warnings is impossible; pass requires semantic preservation, no errors/infos, balanced aspect (<=3.5), and reduced crossings & warnings.",
+      "baseline": {
+        "errors": 0,
+        "warnings": 14,
+        "infos": 0,
+        "total_issues": 14,
+        "total_edge_crossings": 19,
+        "nodes": 6,
+        "edges": 9,
+        "clusters": 0,
+        "width": 674.0,
+        "height": 186.0,
+        "aspect_ratio": 4.17,
+        "aspect_extremity": 4.17,
+        "canvas_area": 125364.0,
+        "clean": false,
+        "rules": {
+          "edge_crossing": 14
+        }
+      },
+      "nodes": {
+        "P1": "Click Parser",
+        "C1": "Realtime Dashboard",
+        "P2": "Order Parser",
+        "P3": "Ad Parser",
+        "C2": "Fraud Feature Store",
+        "C3": "Attribution Model"
+      },
+      "edges": [
+        [
+          "P1",
+          "C1",
+          null,
+          true
+        ],
+        [
+          "P2",
+          "C1",
+          null,
+          true
+        ],
+        [
+          "P3",
+          "C1",
+          null,
+          true
+        ],
+        [
+          "P1",
+          "C2",
+          null,
+          true
+        ],
+        [
+          "P2",
+          "C2",
+          null,
+          true
+        ],
+        [
+          "P3",
+          "C2",
+          null,
+          true
+        ],
+        [
+          "P1",
+          "C3",
+          null,
+          true
+        ],
+        [
+          "P2",
+          "C3",
+          null,
+          true
+        ],
+        [
+          "P3",
+          "C3",
+          null,
+          true
+        ]
+      ],
+      "subgraphs": {},
+      "node_parents": {
+        "P1": null,
+        "C1": null,
+        "P2": null,
+        "P3": null,
+        "C2": null,
+        "C3": null
+      }
+    },
+    "12_blind_spot_midword_wrap": {
+      "title": "Lint blind spot: mid-word / mid-identifier wrapping",
+      "flaw_type": "Lint blind spot: mid-word / mid-identifier wrapping",
+      "category": "lint_blind_spot",
+      "subgraph_policy": "flexible",
+      "notes": "grf lint reports 0 issues, but the long API route wraps inside a numeric org ID (123456789 / 0) and inside a word (w / orker).",
+      "baseline": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 0,
+        "total_issues": 0,
+        "total_edge_crossings": 0,
+        "nodes": 5,
+        "edges": 4,
+        "clusters": 0,
+        "width": 350.83,
+        "height": 521.0,
+        "aspect_ratio": 0.65,
+        "aspect_extremity": 1.5385,
+        "canvas_area": 182782.43,
+        "clean": true,
+        "rules": {}
+      },
+      "nodes": {
+        "A": "Scheduler Tick",
+        "B": "POST /api/v2/organizations/1234567890/subscriptions/reconcile-async-worker",
+        "C": "HTTP 202?",
+        "D": "Queued",
+        "E": "Alert On-Call"
+      },
+      "edges": [
+        [
+          "A",
+          "B",
+          null,
+          true
+        ],
+        [
+          "B",
+          "C",
+          null,
+          true
+        ],
+        [
+          "C",
+          "D",
+          "Yes",
+          true
+        ],
+        [
+          "C",
+          "E",
+          "No",
+          true
+        ]
+      ],
+      "subgraphs": {},
+      "node_parents": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null
+      }
+    },
+    "13_blind_spot_disconnected_void": {
+      "title": "Lint blind spot: disconnected component leaves dead canvas void",
+      "flaw_type": "Lint blind spot: disconnected component leaves dead canvas void",
+      "category": "lint_blind_spot",
+      "subgraph_policy": "flexible",
+      "notes": "grf lint reports 0 issues, but an unrelated 2-node Legacy Cron island sits beside a 6-rank checkout flow, leaving a large empty lower-right void.",
+      "baseline": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 0,
+        "total_issues": 0,
+        "total_edge_crossings": 0,
+        "nodes": 8,
+        "edges": 7,
+        "clusters": 0,
+        "width": 513.61,
+        "height": 568.0,
+        "aspect_ratio": 0.9,
+        "aspect_extremity": 1.1111,
+        "canvas_area": 291730.48,
+        "clean": true,
+        "rules": {}
+      },
+      "nodes": {
+        "A": "Checkout Start",
+        "B": "Validate Cart",
+        "C": "Payment OK?",
+        "D": "Capture",
+        "E": "Retry",
+        "F": "Receipt Sent",
+        "X": "Legacy Cron",
+        "Y": "Purge Temp Files"
+      },
+      "edges": [
+        [
+          "A",
+          "B",
+          null,
+          true
+        ],
+        [
+          "B",
+          "C",
+          null,
+          true
+        ],
+        [
+          "C",
+          "D",
+          "Yes",
+          true
+        ],
+        [
+          "C",
+          "E",
+          "No",
+          true
+        ],
+        [
+          "E",
+          "B",
+          null,
+          true
+        ],
+        [
+          "D",
+          "F",
+          null,
+          true
+        ],
+        [
+          "X",
+          "Y",
+          null,
+          true
+        ]
+      ],
+      "subgraphs": {},
+      "node_parents": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "F": null,
+        "X": null,
+        "Y": null
+      }
+    },
+    "14_blind_spot_excessive_spacing": {
+      "title": "Lint blind spot: bloated init spacing creates whitespace sea",
+      "flaw_type": "Lint blind spot: bloated init spacing creates whitespace sea",
+      "category": "lint_blind_spot",
+      "subgraph_policy": "flexible",
+      "notes": "grf lint reports 0 issues, but nodeSpacing=340 / rankSpacing=200 bloats a 6-node deploy flow to 665x1168 px of mostly empty space.",
+      "baseline": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 0,
+        "total_issues": 0,
+        "total_edge_crossings": 0,
+        "nodes": 6,
+        "edges": 6,
+        "clusters": 0,
+        "width": 665.0,
+        "height": 1168.0,
+        "aspect_ratio": 0.56,
+        "aspect_extremity": 1.7857,
+        "canvas_area": 776720.0,
+        "clean": true,
+        "rules": {}
+      },
+      "nodes": {
+        "A": "Deploy Start",
+        "B": "Run Migrations",
+        "C": "Rollback Needed?",
+        "D": "Restore Snapshot",
+        "E": "Enable Traffic",
+        "F": "Done"
+      },
+      "edges": [
+        [
+          "A",
+          "B",
+          null,
+          true
+        ],
+        [
+          "B",
+          "C",
+          null,
+          true
+        ],
+        [
+          "C",
+          "D",
+          "Yes",
+          true
+        ],
+        [
+          "C",
+          "E",
+          "No",
+          true
+        ],
+        [
+          "D",
+          "F",
+          null,
+          true
+        ],
+        [
+          "E",
+          "F",
+          null,
+          true
+        ]
+      ],
+      "subgraphs": {},
+      "node_parents": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "F": null
+      }
+    },
+    "15_blind_spot_tall_tb_triage": {
+      "title": "Lint blind spot: 11-rank skinny TB flow under threshold",
+      "flaw_type": "Lint blind spot: 11-rank skinny TB flow under threshold",
+      "category": "lint_blind_spot",
+      "subgraph_policy": "flexible",
+      "notes": "grf lint reports 0 issues on a 582x1320 px (0.43:1) 11-rank TB support triage flow; switching to LR makes it 2819x287 (10.93:1).",
+      "baseline": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 0,
+        "total_issues": 0,
+        "total_edge_crossings": 0,
+        "nodes": 11,
+        "edges": 13,
+        "clusters": 0,
+        "width": 582.0,
+        "height": 1320.0,
+        "aspect_ratio": 0.43,
+        "aspect_extremity": 2.3256,
+        "canvas_area": 768240.0,
+        "clean": true,
+        "rules": {}
+      },
+      "nodes": {
+        "A": "Ticket Received",
+        "B": "Auto-Reply Sent?",
+        "C": "Wait for Customer",
+        "D": "Send Acknowledgement",
+        "E": "Customer Replied?",
+        "F": "Auto-Close Ticket",
+        "G": "Needs Engineer?",
+        "H": "Agent Resolves",
+        "I": "Escalate to L2",
+        "J": "Engineer Investigates",
+        "K": "Request CSAT Survey"
+      },
+      "edges": [
+        [
+          "A",
+          "B",
+          null,
+          true
+        ],
+        [
+          "B",
+          "C",
+          "Yes",
+          true
+        ],
+        [
+          "B",
+          "D",
+          "No",
+          true
+        ],
+        [
+          "D",
+          "C",
+          null,
+          true
+        ],
+        [
+          "C",
+          "E",
+          null,
+          true
+        ],
+        [
+          "E",
+          "F",
+          "No",
+          true
+        ],
+        [
+          "E",
+          "G",
+          "Yes",
+          true
+        ],
+        [
+          "G",
+          "H",
+          "No",
+          true
+        ],
+        [
+          "G",
+          "I",
+          "Yes",
+          true
+        ],
+        [
+          "I",
+          "J",
+          null,
+          true
+        ],
+        [
+          "J",
+          "H",
+          null,
+          true
+        ],
+        [
+          "H",
+          "K",
+          null,
+          true
+        ],
+        [
+          "F",
+          "K",
+          null,
+          true
+        ]
+      ],
+      "subgraphs": {},
+      "node_parents": {
+        "A": null,
+        "B": null,
+        "C": null,
+        "D": null,
+        "E": null,
+        "F": null,
+        "G": null,
+        "H": null,
+        "I": null,
+        "J": null,
+        "K": null
+      }
+    }
+  }
+}

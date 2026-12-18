@@ -1,0 +1,5 @@
+flowchart TB
+    A([Scheduler Tick]) --> B[POST /api/v2/organizations/1234567890/subscriptions/reconcile-async-worker]
+    B --> C{HTTP 202?}
+    C -->|Yes| D([Queued])
+    C -->|No| E[Alert On-Call]

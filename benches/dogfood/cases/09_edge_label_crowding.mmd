@@ -1,0 +1,7 @@
+flowchart TB
+    Start([Payment Initiated]) --> Check{Fraud Score Check}
+    Check -->|"Score below 30: auto approve transaction immediately"| Approve[Capture Funds]
+    Check -->|"Score between 30 and 70: require step-up 3DS verification"| StepUp[Challenge Customer]
+    Check -->|"Score above 70: decline transaction and flag account"| Decline[Reject Payment]
+    StepUp -->|"3DS challenge passed successfully"| Approve
+    StepUp -->|"3DS challenge failed or timed out"| Decline

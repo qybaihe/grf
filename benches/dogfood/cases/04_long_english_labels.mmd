@@ -1,0 +1,5 @@
+flowchart LR
+    A[User submits the password reset request form from the account recovery page] --> B{Is the provided email address registered and verified in our system?}
+    B -->|The email address was not found or is unverified| C[Display a generic confirmation message without revealing account existence]
+    B -->|The email address is valid and verified| D[Generate a cryptographically secure single-use time-limited reset token]
+    D --> E[Dispatch the password reset link through the transactional email provider]

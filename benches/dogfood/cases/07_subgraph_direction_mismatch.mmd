@@ -1,0 +1,25 @@
+flowchart LR
+    User([End User]) --> CDN[CDN / Edge]
+    CDN --> LB[Load Balancer]
+
+    subgraph AppTier [Application Tier]
+        API1[Order API]
+        API2[Inventory API]
+        Auth[Identity Provider]
+    end
+
+    subgraph DataTier [Data Tier]
+        direction LR
+        MainDB[(Primary DB)]
+        Replica[(Read Replica)]
+        Queue[[Event Bus]]
+    end
+
+    LB --> API1
+    LB --> API2
+    API1 --> Auth
+    API1 --> MainDB
+    MainDB --> Replica
+    API1 --> Queue
+    Queue --> Worker[Async Worker]
+    Worker --> Replica

@@ -1,0 +1,10 @@
+%% Synchronous HTTP request middleware trace
+flowchart TB
+    A([HTTP Request]) --> B[TLS Termination]
+    B --> C[WAF Filter]
+    C --> D[Rate Limiter]
+    D --> E[Auth Middleware]
+    E --> F[Route Handler]
+    F --> G[Database Query]
+    G --> H[Serialize JSON]
+    H --> I([HTTP 200 Response])

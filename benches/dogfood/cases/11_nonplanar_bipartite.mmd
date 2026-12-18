@@ -1,0 +1,10 @@
+flowchart TB
+    P1[Click Parser] --> C1[(Realtime Dashboard)]
+    P2[Order Parser] --> C1
+    P3[Ad Parser] --> C1
+    P1 --> C2[(Fraud Feature Store)]
+    P2 --> C2
+    P3 --> C2
+    P1 --> C3[(Attribution Model)]
+    P2 --> C3
+    P3 --> C3

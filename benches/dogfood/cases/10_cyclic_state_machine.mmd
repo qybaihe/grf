@@ -1,0 +1,14 @@
+flowchart TB
+    Idle([Idle]) --> Queued[Queued]
+    Queued --> Running[Running]
+    Queued --> Cancelled[Cancelled]
+    Running --> Succeeded[Succeeded]
+    Running --> Failed[Failed]
+    Running --> Cancelled
+    Failed --> Retrying[Retry Backoff]
+    Retrying --> Running
+    Retrying --> Cancelled
+    Succeeded --> Archived([Archived])
+    Failed --> Archived
+    Cancelled --> Archived
+    Archived --> Idle
