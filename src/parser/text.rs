@@ -130,12 +130,13 @@ fn flush_statement(out: &mut Vec<(usize, String)>, buf: &mut String, line: usize
 pub type ParsedNodeToken = (String, Option<(NodeShape, String)>, usize);
 
 /// Parses a node token such as `A["Hello<br/>world"]`, `B{Decision}`, `C([Go])`, or `BareId`.
-/// Returns `(id, Option<(shape, label)>)` and the number of bytes consumed.
-pub fn parse_node_token(input: &str) -> Option<ParsedNodeToken> {
+/// Returns `Ok(Some((id, Option<(shape, label)>, bytes_consumed)))`, or `Err` when an
+/// unquoted shape label swallows an arrow (typically from mismatched delimiters).
+pub fn parse_node_token(input: &str) -> Result<Option<ParsedNodeToken>, String> {
     let s = input.trim_start();
     let lead_ws = input.len() - s.len();
     if s.is_empty() {
-        return None;
+        return Ok(None);
     }
     let bytes = s.as_bytes();
     let mut id_end = 0usize;
@@ -150,10 +151,10 @@ pub fn parse_node_token(input: &str) -> Option<ParsedNodeToken> {
         }
         let id = unquote(&s[..i]);
         let rest = &s[i..];
-        if let Some((shape, label, used)) = parse_shape_suffix(rest) {
-            return Some((id, Some((shape, label)), lead_ws + i + used));
+        if let Some((shape, label, used)) = parse_shape_suffix(rest)? {
+            return Ok(Some((id, Some((shape, label)), lead_ws + i + used)));
         }
-        return Some((id, None, lead_ws + i));
+        return Ok(Some((id, None, lead_ws + i)));
     }
     while id_end < s.len() {
         let ch = s[id_end..].chars().next().unwrap();
@@ -172,22 +173,22 @@ pub fn parse_node_token(input: &str) -> Option<ParsedNodeToken> {
         id_end += ch.len_utf8();
     }
     if id_end == 0 {
-        return None;
+        return Ok(None);
     }
     let id = s[..id_end].to_string();
     let after_id = &s[id_end..];
     let trimmed_after = after_id.trim_start();
     let ws = after_id.len() - trimmed_after.len();
-    if let Some((shape, label, used)) = parse_shape_suffix(trimmed_after) {
-        Some((id, Some((shape, label)), lead_ws + id_end + ws + used))
+    if let Some((shape, label, used)) = parse_shape_suffix(trimmed_after)? {
+        Ok(Some((id, Some((shape, label)), lead_ws + id_end + ws + used)))
     } else {
-        Some((id, None, lead_ws + id_end))
+        Ok(Some((id, None, lead_ws + id_end)))
     }
 }
 
-fn parse_shape_suffix(s: &str) -> Option<(NodeShape, String, usize)> {
+fn parse_shape_suffix(s: &str) -> Result<Option<(NodeShape, String, usize)>, String> {
     if s.is_empty() {
-        return None;
+        return Ok(None);
     }
     let patterns: &[(&str, &str, NodeShape)] = &[
         ("(((", ")))", NodeShape::DoubleCircle),
@@ -209,12 +210,20 @@ fn parse_shape_suffix(s: &str) -> Option<(NodeShape, String, usize)> {
         if let Some(rest) = s.strip_prefix(open) {
             if let Some(end) = find_closing_delimiter(rest, close) {
                 let raw = &rest[..end];
+                if !raw.trim_start().starts_with('"')
+                    && ["-->", "<--", "-.->", "==>"].iter().any(|a| raw.contains(a))
+                {
+                    return Err(format!(
+                        "unquoted {} label contains an arrow (check mismatched shape delimiters `{open}...{close}`)",
+                        shape.as_str()
+                    ));
+                }
                 let used = open.len() + end + close.len();
-                return Some((*shape, decode_label(raw), used));
+                return Ok(Some((*shape, decode_label(raw), used)));
             }
         }
     }
-    None
+    Ok(None)
 }
 
 fn find_closing_delimiter(s: &str, close: &str) -> Option<usize> {

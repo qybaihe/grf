@@ -2,8 +2,9 @@ pub mod report;
 
 use crate::ast::{Diagram, Direction, EdgeLine};
 use crate::geom::{
-    convex_polygons_overlap, round2, segment_intersection, segment_intersects_polygon,
-    segment_intersects_rect, Point, Rect,
+    collinear_overlap_length, convex_polygons_overlap, rect_intersects_polygon, round2,
+    segment_intersects_polygon, segment_intersects_rect, transverse_segment_intersection, Point,
+    Rect,
 };
 use crate::layout::LayoutResult;
 use crate::lint::report::{
@@ -21,15 +22,17 @@ pub fn lint(diagram: &Diagram, layout: &LayoutResult) -> LintReport {
     let total_crossings = check_edge_crossings(diagram, layout, &mut issues);
     check_edge_node_collisions(diagram, layout, &mut issues);
     check_edge_label_overlaps(diagram, layout, &mut issues);
+    check_edge_cluster_title_collisions(diagram, layout, &mut issues);
     check_subgraphs(diagram, layout, &mut issues);
     check_aspect_ratio(diagram, layout, &mut issues);
 
     // Deterministic ordering: severity (error > warning > info), then rule code, then element IDs.
-    issues.sort_by(|a, b| {
+    issues.sort_unstable_by(|a, b| {
         b.severity
             .cmp(&a.severity)
             .then_with(|| a.rule.cmp(&b.rule))
             .then_with(|| a.elements.cmp(&b.elements))
+            .then_with(|| a.message.cmp(&b.message))
     });
 
     let errors = issues.iter().filter(|i| i.severity == Severity::Error).count();
@@ -86,31 +89,29 @@ fn check_node_overlaps(layout: &LayoutResult, issues: &mut Vec<LintIssue>) {
                 let same_rank = a.rank == b.rank;
                 let suggestion = if same_rank {
                     format!(
-                        "Increase `flowchart.nodeSpacing` (current {:.0}, try {:.0}) or route an edge between '{}' and '{}' to separate ranks.",
-                        layout.config.node_spacing,
-                        layout.config.node_spacing + 25.0,
+                        "Increase `flowchart.nodeSpacing` (current {}, try {}) or route an edge between '{}' and '{}' to separate ranks.",
+                        layout.config.node_spacing as i64,
+                        (layout.config.node_spacing + 25.0) as i64,
                         a.id,
                         b.id
                     )
                 } else {
-                    let next = layout.config.rank_spacing + 25.0;
+                    let next = (layout.config.rank_spacing + 25.0) as i64;
                     format!(
-                        "Increase `flowchart.rankSpacing` (current {:.0}, try {next:.0}) via ",
-                        layout.config.rank_spacing
-                    ) + &format!(
-                        "%%{{init: {{\"flowchart\": {{\"rankSpacing\": {next:.0}}}}}}}%%."
+                        "Increase `flowchart.rankSpacing` (current {}, try {next}) via %%{{init: {{\"flowchart\": {{\"rankSpacing\": {next}}}}}}}%%.",
+                        layout.config.rank_spacing as i64,
                     )
                 };
                 issues.push(LintIssue {
                     rule: "node_overlap".to_string(),
                     severity: Severity::Error,
                     message: format!(
-                        "Nodes '{}' ({}) and '{}' ({}) overlap (bbox intersection {:.1} px²).",
+                        "Nodes '{}' ({}) and '{}' ({}) overlap (bbox intersection {} px²).",
                         a.id,
                         a.shape.as_str(),
                         b.id,
                         b.shape.as_str(),
-                        area
+                        crate::geom::fmt_fixed(area, 1)
                     ),
                     elements: vec![a.id.clone(), b.id.clone()],
                     location: Some(inter.rounded()),
@@ -142,13 +143,13 @@ fn check_text_overflow(layout: &LayoutResult, issues: &mut Vec<LintIssue>) {
                 rule: "text_overflow".to_string(),
                 severity: Severity::Error,
                 message: format!(
-                    "Label ({:.1}x{:.1}) overflows {} node '{}' interior ({:.1}x{:.1}).",
-                    nl.text.width,
-                    nl.text.height,
+                    "Label ({}x{}) overflows {} node '{}' interior ({}x{}).",
+                    crate::geom::fmt_fixed(nl.text.width, 1),
+                    crate::geom::fmt_fixed(nl.text.height, 1),
                     nl.shape.as_str(),
                     nl.id,
-                    nl.rect.width,
-                    nl.rect.height
+                    crate::geom::fmt_fixed(nl.rect.width, 1),
+                    crate::geom::fmt_fixed(nl.rect.height, 1)
                 ),
                 elements: vec![nl.id.clone()],
                 location: Some(text_rect.rounded()),
@@ -226,6 +227,33 @@ fn check_edge_node_collisions(
     }
 }
 
+/// Arc-length distance along `pts` from its start to the point at `(seg_idx, t)`.
+fn arc_distance_to(pts: &[Point], seg_idx: usize, t: f64) -> f64 {
+    let mut d = 0.0;
+    for w in pts[..seg_idx.min(pts.len().saturating_sub(1))].windows(2) {
+        d += w[0].dist(w[1]);
+    }
+    if seg_idx + 1 < pts.len() {
+        d += pts[seg_idx].dist(pts[seg_idx + 1]) * t;
+    }
+    d
+}
+
+/// Shared-port fan-in/fan-out corridor length: the first straight leg out of the
+/// shared endpoint plus clearance, so corner touches inside a planar fan are not
+/// misreported as transverse crossings.
+fn fan_corridor_len(pts: &[Point], from_start: bool) -> f64 {
+    if pts.len() < 2 {
+        return 20.0;
+    }
+    let first_leg = if from_start {
+        pts[0].dist(pts[1])
+    } else {
+        pts[pts.len() - 1].dist(pts[pts.len() - 2])
+    };
+    (first_leg + 8.0).max(20.0)
+}
+
 fn check_edge_crossings(
     diagram: &Diagram,
     layout: &LayoutResult,
@@ -237,72 +265,89 @@ fn check_edge_crossings(
         .filter(|e| diagram.edges[e.id].line != EdgeLine::Invisible)
         .collect();
     let mut pair_hits: Vec<(usize, usize, Vec<Point>)> = Vec::new();
+    let mut overlap_pairs: Vec<(usize, usize)> = Vec::new();
     let mut total = 0usize;
 
     for i in 0..visible.len() {
         for j in (i + 1)..visible.len() {
             let e1 = visible[i];
             let e2 = visible[j];
-            let shared_endpoint = e1.from == e2.from
-                || e1.from == e2.to
-                || e1.to == e2.from
-                || e1.to == e2.to;
+            let share_from = e1.from == e2.from || e1.to == e2.from;
+            let share_to = e1.from == e2.to || e1.to == e2.to;
+            let shared_endpoint = share_from || share_to;
             let mut pts = Vec::new();
-            for w1 in e1.points.windows(2) {
-                for w2 in e2.points.windows(2) {
-                    let collinear = ((w1[1].x - w1[0].x) * (w2[1].y - w2[0].y)
-                        - (w1[1].y - w1[0].y) * (w2[1].x - w2[0].x))
-                        .abs()
-                        < 1e-6;
-                    if collinear && shared_endpoint {
-                        continue;
-                    }
-                    if let Some((p, t1, t2)) = segment_intersection(w1[0], w1[1], w2[0], w2[1]) {
+            let mut has_collinear_overlap = false;
+            for (si1, w1) in e1.points.windows(2).enumerate() {
+                for (si2, w2) in e2.points.windows(2).enumerate() {
+                    if let Some((p, t1, t2)) = transverse_segment_intersection(w1[0], w1[1], w2[0], w2[1]) {
                         if shared_endpoint {
-                            let near_shared = [e1.points[0], *e1.points.last().unwrap(), e2.points[0], *e2.points.last().unwrap()]
-                                .iter()
-                                .any(|&ep| {
-                                    let is_shared_port = (e1.from == e2.from && ep.dist(e1.points[0]) < 1.0)
-                                        || (e1.to == e2.to && ep.dist(*e1.points.last().unwrap()) < 1.0)
-                                        || (e1.from == e2.to && ep.dist(e1.points[0]) < 1.0)
-                                        || (e1.to == e2.from && ep.dist(*e1.points.last().unwrap()) < 1.0);
-                                    is_shared_port && p.dist(ep) < 10.0
-                                });
-                            if near_shared {
+                            // Check every shared node (handles both same-direction fan-out/in
+                            // and opposite-direction pairs such as A->B vs B->A).
+                            let mut in_corridor = false;
+                            if e1.from == e2.from || e1.from == e2.to {
+                                let e2_from_start = e1.from == e2.from;
+                                let d1 = arc_distance_to(&e1.points, si1, t1);
+                                let d2 = if e2_from_start {
+                                    arc_distance_to(&e2.points, si2, t2)
+                                } else {
+                                    arc_distance_to(&e2.points, si2, t2).abs()
+                                        - polyline_total_len(&e2.points)
+                                }
+                                .abs();
+                                if d1 <= fan_corridor_len(&e1.points, true)
+                                    && d2 <= fan_corridor_len(&e2.points, e2_from_start)
+                                {
+                                    in_corridor = true;
+                                }
+                            }
+                            if !in_corridor && (e1.to == e2.from || e1.to == e2.to) {
+                                let e2_from_start = e1.to == e2.from;
+                                let d1 = (polyline_total_len(&e1.points) - arc_distance_to(&e1.points, si1, t1)).abs();
+                                let d2 = if e2_from_start {
+                                    arc_distance_to(&e2.points, si2, t2)
+                                } else {
+                                    (polyline_total_len(&e2.points) - arc_distance_to(&e2.points, si2, t2)).abs()
+                                };
+                                if d1 <= fan_corridor_len(&e1.points, false)
+                                    && d2 <= fan_corridor_len(&e2.points, e2_from_start)
+                                {
+                                    in_corridor = true;
+                                }
+                            }
+                            if in_corridor {
                                 continue;
                             }
-                        }
-                        if (t1 < 1e-4 || t1 > 1.0 - 1e-4)
-                            && !shared_endpoint
-                            && (p.dist(e1.points[0]) < 2.0 || p.dist(*e1.points.last().unwrap()) < 2.0)
-                        {
-                            continue;
-                        }
-                        if (t2 < 1e-4 || t2 > 1.0 - 1e-4)
-                            && !shared_endpoint
-                            && (p.dist(e2.points[0]) < 2.0 || p.dist(*e2.points.last().unwrap()) < 2.0)
-                        {
-                            continue;
+                        } else {
+                            let near_port = p.dist(e1.points[0]) < 4.0
+                                || p.dist(*e1.points.last().unwrap()) < 4.0
+                                || p.dist(e2.points[0]) < 4.0
+                                || p.dist(*e2.points.last().unwrap()) < 4.0;
+                            if near_port {
+                                continue;
+                            }
                         }
                         let rp = Point::new(round2(p.x), round2(p.y));
                         if !pts.iter().any(|q: &Point| q.dist(rp) < 4.0) {
                             pts.push(rp);
                         }
+                    } else if !shared_endpoint
+                        && collinear_overlap_length(w1[0], w1[1], w2[0], w2[1]) > 6.0
+                    {
+                        has_collinear_overlap = true;
                     }
                 }
             }
             if !pts.is_empty() {
-                pts.sort_by(|a, b| {
-                    a.x.partial_cmp(&b.x)
-                        .unwrap_or(std::cmp::Ordering::Equal)
-                        .then_with(|| a.y.partial_cmp(&b.y).unwrap_or(std::cmp::Ordering::Equal))
-                });
+                pts.sort_unstable_by(|a, b| a.x.total_cmp(&b.x).then_with(|| a.y.total_cmp(&b.y)));
                 total += pts.len();
                 pair_hits.push((e1.id, e2.id, pts));
+            } else if has_collinear_overlap {
+                overlap_pairs.push((e1.id, e2.id));
             }
         }
     }
 
+    let ortho = if diagram.direction.is_horizontal() { "TB" } else { "LR" };
     for (id1, id2, pts) in pair_hits {
         let e1 = &layout.edges[id1];
         let e2 = &layout.edges[id2];
@@ -319,18 +364,82 @@ fn check_edge_crossings(
             fix: FixHint {
                 action: "reorder_or_reverse_edge".to_string(),
                 suggestion: format!(
-                    "Declare '{}' -> '{}' adjacent to '{}' -> '{}', group their endpoints into subgraphs, or try switching flowchart direction ({} <-> {}).",
-                    e1.from, e1.to, e2.from, e2.to,
-                    diagram.direction.as_str(), diagram.direction.opposite().as_str()
+                    "Reorder declarations so '{}' -> '{}' is adjacent to '{}' -> '{}', or try orthogonal direction `flowchart {}` and re-check crossings.",
+                    e1.from, e1.to, e2.from, e2.to, ortho
                 ),
                 params: params(vec![
                     ("edge_a", json!(id1)),
                     ("edge_b", json!(id2)),
+                    ("orthogonal_direction", json!(ortho)),
                 ]),
             },
         });
     }
+    for (id1, id2) in overlap_pairs {
+        let e1 = &layout.edges[id1];
+        let e2 = &layout.edges[id2];
+        issues.push(LintIssue {
+            rule: "edge_overlap".to_string(),
+            severity: Severity::Info,
+            message: format!(
+                "Edge {} ('{}' -> '{}') shares a collinear channel segment with edge {} ('{}' -> '{}').",
+                id1, e1.from, e1.to, id2, e2.from, e2.to
+            ),
+            elements: vec![format!("edge:{id1}"), format!("edge:{id2}")],
+            location: None,
+            points: vec![],
+            fix: FixHint {
+                action: "increase_node_spacing".to_string(),
+                suggestion: "Increase `nodeSpacing` or `rankSpacing` to separate parallel routed channels.".to_string(),
+                params: params(vec![("edge_a", json!(id1)), ("edge_b", json!(id2))]),
+            },
+        });
+    }
     total
+}
+
+fn polyline_total_len(pts: &[Point]) -> f64 {
+    pts.windows(2).map(|w| w[0].dist(w[1])).sum()
+}
+
+/// Computes an axis-accurate spacing recommendation (`nodeSpacing` vs `rankSpacing`)
+/// with a concrete minimum pixel target derived from the label/obstacle overlap.
+fn spacing_hint_params(
+    diagram: &Diagram,
+    layout: &LayoutResult,
+    el: &crate::layout::EdgeLayout,
+    lr: &Rect,
+    obstacle: &Rect,
+) -> (&'static str, f64) {
+    let horiz = diagram.direction.is_horizontal();
+    let same_rank = match (layout.nodes.get(&el.from), layout.nodes.get(&el.to)) {
+        (Some(a), Some(b)) => a.rank == b.rank,
+        _ => false,
+    };
+    let overlap_w = (lr.right().min(obstacle.right()) - lr.x.max(obstacle.x)).max(0.0);
+    let overlap_h = (lr.bottom().min(obstacle.bottom()) - lr.y.max(obstacle.y)).max(0.0);
+    if same_rank {
+        let deficit = if horiz { overlap_h } else { overlap_w } + 24.0;
+        let target = ((layout.config.node_spacing + deficit) / 5.0).ceil() * 5.0;
+        ("nodeSpacing", target.max(layout.config.node_spacing + 20.0))
+    } else {
+        let deficit = if horiz { overlap_w } else { overlap_h } + 24.0;
+        let label_main = if horiz { lr.width } else { lr.height };
+        let target = ((layout.config.rank_spacing + deficit) / 5.0).ceil() * 5.0;
+        (
+            "rankSpacing",
+            target.max(label_main + 48.0).max(layout.config.rank_spacing + 20.0),
+        )
+    }
+}
+
+fn spacing_params_json(axis: &str, target: f64) -> Vec<(&'static str, serde_json::Value)> {
+    let key = if axis == "rankSpacing" {
+        "recommended_rank_spacing"
+    } else {
+        "recommended_node_spacing"
+    };
+    vec![("axis", json!(axis)), (key, json!(round2(target)))]
 }
 
 fn check_edge_label_overlaps(
@@ -343,13 +452,22 @@ fn check_edge_label_overlaps(
         .iter()
         .filter_map(|e| e.label_rect.map(|r| (e, r)))
         .collect();
+    let node_polys: Vec<(&crate::layout::NodeLayout, Vec<Point>)> = layout
+        .nodes
+        .values()
+        .map(|nl| (nl, shape_polygon(nl.shape, &nl.rect)))
+        .collect();
 
     for (idx, (el, lr)) in labels.iter().enumerate() {
         if diagram.edges[el.id].line == EdgeLine::Invisible {
             continue;
         }
-        for nl in layout.nodes.values() {
-            if lr.intersects(&nl.rect) {
+        for (nl, poly) in &node_polys {
+            if rect_intersects_polygon(lr, poly) {
+                let (axis, target) = spacing_hint_params(diagram, layout, el, lr, &nl.rect);
+                let mut p = spacing_params_json(axis, target);
+                p.push(("edge_id", json!(el.id)));
+                p.push(("target", json!(nl.id)));
                 issues.push(LintIssue {
                     rule: "edge_label_overlap".to_string(),
                     severity: Severity::Warning,
@@ -358,12 +476,12 @@ fn check_edge_label_overlaps(
                     location: Some(lr.rounded()),
                     points: vec![],
                     fix: FixHint {
-                        action: "shorten_edge_label_or_increase_rank_spacing".to_string(),
+                        action: "shorten_edge_label_or_increase_spacing".to_string(),
                         suggestion: format!(
-                            "Shorten the label on '{}' -> '{}', or increase `rankSpacing` to give the label a wider corridor.",
-                            el.from, el.to
+                            "Shorten/wrap the label on '{}' -> '{}', or set `flowchart.{}` >= {}.",
+                            el.from, el.to, axis, target as i64
                         ),
-                        params: params(vec![("edge_id", json!(el.id)), ("target", json!(nl.id))]),
+                        params: params(p),
                     },
                 });
             }
@@ -388,6 +506,10 @@ fn check_edge_label_overlaps(
         }
         for (other, olr) in &labels[idx + 1..] {
             if lr.intersects(olr) {
+                let (axis, target) = spacing_hint_params(diagram, layout, el, lr, olr);
+                let mut p = spacing_params_json(axis, target);
+                p.push(("edge_a", json!(el.id)));
+                p.push(("edge_b", json!(other.id)));
                 issues.push(LintIssue {
                     rule: "edge_label_overlap".to_string(),
                     severity: Severity::Warning,
@@ -397,8 +519,11 @@ fn check_edge_label_overlaps(
                     points: vec![],
                     fix: FixHint {
                         action: "disambiguate_edge_labels".to_string(),
-                        suggestion: "Shorten parallel edge labels or increase `nodeSpacing`/`rankSpacing`.".to_string(),
-                        params: params(vec![("edge_a", json!(el.id)), ("edge_b", json!(other.id))]),
+                        suggestion: format!(
+                            "Shorten parallel edge labels or set `flowchart.{}` >= {}.",
+                            axis, target as i64
+                        ),
+                        params: params(p),
                     },
                 });
             }
@@ -408,8 +533,17 @@ fn check_edge_label_overlaps(
             if e2.id == el.id || diagram.edges[e2.id].line == EdgeLine::Invisible {
                 continue;
             }
-            let hit = e2.points.windows(2).any(|w| segment_intersects_rect(w[0], w[1], lr));
-            if hit {
+            if let Some(hit_seg) = e2.points.windows(2).find(|w| segment_intersects_rect(w[0], w[1], lr)) {
+                let seg_bbox = Rect::new(
+                    hit_seg[0].x.min(hit_seg[1].x),
+                    hit_seg[0].y.min(hit_seg[1].y),
+                    (hit_seg[0].x - hit_seg[1].x).abs().max(2.0),
+                    (hit_seg[0].y - hit_seg[1].y).abs().max(2.0),
+                );
+                let (axis, target) = spacing_hint_params(diagram, layout, el, lr, &seg_bbox);
+                let mut p = spacing_params_json(axis, target);
+                p.push(("label_edge", json!(el.id)));
+                p.push(("crossing_edge", json!(e2.id)));
                 issues.push(LintIssue {
                     rule: "edge_label_overlap".to_string(),
                     severity: Severity::Warning,
@@ -419,8 +553,56 @@ fn check_edge_label_overlaps(
                     points: vec![],
                     fix: FixHint {
                         action: "separate_parallel_edges".to_string(),
-                        suggestion: "Increase `nodeSpacing` or reorder declarations so labels do not sit on adjacent routes.".to_string(),
-                        params: params(vec![("label_edge", json!(el.id)), ("crossing_edge", json!(e2.id))]),
+                        suggestion: format!(
+                            "Increase `flowchart.{}` to >= {} or reorder declarations so labels clear adjacent routes.",
+                            axis, target as i64
+                        ),
+                        params: params(p),
+                    },
+                });
+            }
+        }
+    }
+}
+
+fn check_edge_cluster_title_collisions(
+    diagram: &Diagram,
+    layout: &LayoutResult,
+    issues: &mut Vec<LintIssue>,
+) {
+    if layout.clusters.is_empty() {
+        return;
+    }
+    let titles: Vec<(&str, Rect)> = layout
+        .clusters
+        .values()
+        .filter(|cl| cl.title_text.width > 0.5)
+        .map(|cl| {
+            (
+                cl.id.as_str(),
+                Rect::new(cl.title_origin.x, cl.title_origin.y, cl.title_text.width, cl.title_text.height).expand(1.0),
+            )
+        })
+        .collect();
+    for el in &layout.edges {
+        if diagram.edges[el.id].line == EdgeLine::Invisible {
+            continue;
+        }
+        for &(cid, ref tr) in &titles {
+            if el.points.windows(2).any(|w| segment_intersects_rect(w[0], w[1], tr)) {
+                issues.push(LintIssue {
+                    rule: "edge_cluster_title_collision".to_string(),
+                    severity: Severity::Warning,
+                    message: format!("Edge {} ('{}' -> '{}') passes through subgraph '{}' title.", el.id, el.from, el.to, cid),
+                    elements: vec![format!("edge:{}", el.id), cid.to_string()],
+                    location: Some(tr.rounded()),
+                    points: vec![Point::new(round2(tr.center().x), round2(tr.center().y))],
+                    fix: FixHint {
+                        action: "reroute_around_cluster_title".to_string(),
+                        suggestion: format!(
+                            "Wrap or shorten subgraph '{cid}' title, or reorder edges entering/leaving '{cid}' so side channels avoid the centered title."
+                        ),
+                        params: params(vec![("edge_id", json!(el.id)), ("subgraph", json!(cid))]),
                     },
                 });
             }
@@ -563,33 +745,69 @@ fn check_aspect_ratio(diagram: &Diagram, layout: &LayoutResult, issues: &mut Vec
     let ratio = w / h;
     let dir = diagram.direction.normalized();
     let threshold = 3.5;
-    let (extreme, target_dir) = match dir {
-        Direction::TB | Direction::TD | Direction::BT => (ratio < 1.0 / threshold || ratio > threshold * 1.5, Direction::LR),
-        Direction::LR | Direction::RL => (ratio > threshold || ratio < 1.0 / (threshold * 1.5), Direction::TB),
-    };
-    if extreme {
-        issues.push(LintIssue {
-            rule: "aspect_ratio".to_string(),
-            severity: Severity::Info,
-            message: format!(
-                "Extreme aspect ratio {:.2}:1 ({:.0}x{:.0}) under `flowchart {}`.",
-                ratio, w, h, dir.as_str()
-            ),
-            elements: vec![],
-            location: Some(Rect::new(0.0, 0.0, round2(w), round2(h))),
-            points: vec![],
-            fix: FixHint {
-                action: "change_direction".to_string(),
-                suggestion: format!(
-                    "Change header to `flowchart {}` for a more balanced diagram aspect ratio.",
-                    target_dir.as_str()
-                ),
-                params: params(vec![
-                    ("aspect_ratio", json!(round2(ratio))),
-                    ("current_direction", json!(dir.as_str())),
-                    ("recommended_direction", json!(target_dir.as_str())),
-                ]),
-            },
-        });
+    let extreme = ratio > threshold || ratio < 1.0 / threshold;
+    if !extreme {
+        return;
     }
+    let target_dir = if dir.is_horizontal() { Direction::TB } else { Direction::LR };
+
+    // Simulate the candidate direction in-memory so linear chains never ping-pong
+    // between LR -> TB -> LR.
+    let mut sim = diagram.clone();
+    sim.direction = target_dir;
+    let sim_layout = crate::layout::layout(&sim, &crate::font::FontSet::embedded());
+    let spad = sim_layout.config.diagram_padding * 2.0;
+    let sw = (sim_layout.bounds.width - spad).max(1.0);
+    let sh = (sim_layout.bounds.height - spad).max(1.0);
+    let sim_ratio = sw / sh;
+    let imbalance = |r: f64| r.max(1.0 / r);
+    let sim_clears = (1.0 / threshold..=threshold).contains(&sim_ratio)
+        && imbalance(sim_ratio) < imbalance(ratio) * 0.8;
+
+    let (action, suggestion) = if sim_clears {
+        (
+            "change_direction".to_string(),
+            format!(
+                "Change header to `flowchart {}` (simulated aspect {}:1 vs current {}:1).",
+                target_dir.as_str(),
+                crate::geom::fmt_fixed(sim_ratio, 2),
+                crate::geom::fmt_fixed(ratio, 2)
+            ),
+        )
+    } else {
+        (
+            "snake_or_fold_layout".to_string(),
+            format!(
+                "Switching to `{}` alone yields {}:1 (still extreme); split the chain into 2-3 subgraphs with alternating orthogonal `direction` overrides (snake layout) or wrap long labels.",
+                target_dir.as_str(),
+                crate::geom::fmt_fixed(sim_ratio, 2)
+            ),
+        )
+    };
+
+    issues.push(LintIssue {
+        rule: "aspect_ratio".to_string(),
+        severity: Severity::Info,
+        message: format!(
+            "Extreme aspect ratio {}:1 ({}x{}) under `flowchart {}`.",
+            crate::geom::fmt_fixed(ratio, 2),
+            w as i64,
+            h as i64,
+            dir.as_str()
+        ),
+        elements: vec![],
+        location: Some(Rect::new(0.0, 0.0, round2(w), round2(h))),
+        points: vec![],
+        fix: FixHint {
+            action,
+            suggestion,
+            params: params(vec![
+                ("aspect_ratio", json!(round2(ratio))),
+                ("current_direction", json!(dir.as_str())),
+                ("recommended_direction", json!(if sim_clears { target_dir.as_str() } else { "snake_subgraphs" })),
+                ("simulated_direction", json!(target_dir.as_str())),
+                ("simulated_aspect_ratio", json!(round2(sim_ratio))),
+            ]),
+        },
+    });
 }

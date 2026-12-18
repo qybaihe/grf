@@ -166,7 +166,7 @@ impl LayeredGraph {
             };
             keys.push((key, self.pos[v], v));
         }
-        keys.sort_by(|a, b| {
+        keys.sort_unstable_by(|a, b| {
             a.0.partial_cmp(&b.0)
                 .unwrap_or(std::cmp::Ordering::Equal)
                 .then_with(|| a.1.cmp(&b.1))

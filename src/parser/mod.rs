@@ -306,8 +306,9 @@ impl Parser {
     ) -> Result<Vec<String>, ParseError> {
         let mut ids = Vec::new();
         loop {
-            let (id, shape_label, used) =
-                parse_node_token(remaining).ok_or_else(|| ParseError {
+            let (id, shape_label, used) = parse_node_token(remaining)
+                .map_err(|message| ParseError { line, message })?
+                .ok_or_else(|| ParseError {
                     line,
                     message: format!("expected node identifier near `{remaining}`"),
                 })?;
@@ -580,7 +581,7 @@ fn parse_subgraph_header(rest: &str) -> (String, String) {
         let title = decode_label(s);
         return (title.clone(), title);
     }
-    if let Some((id, shape_label, _)) = parse_node_token(s) {
+    if let Ok(Some((id, shape_label, _))) = parse_node_token(s) {
         if let Some((_, label)) = shape_label {
             return (id, label);
         }

@@ -185,7 +185,7 @@ fn relax_layer(
         if neigh.is_empty() {
             desired[i] = x[v];
         } else {
-            neigh.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+            neigh.sort_unstable_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
             let mid = neigh.len() / 2;
             desired[i] = if neigh.len() % 2 == 1 {
                 neigh[mid]

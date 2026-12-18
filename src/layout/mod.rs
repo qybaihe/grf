@@ -246,8 +246,7 @@ impl<'a> LayoutEngine<'a> {
         self.diagram.effective_direction(id)
     }
 
-    #[inline(never)]
-    fn layout_scope(&mut self, scope: Option<usize>) {
+        fn layout_scope(&mut self, scope: Option<usize>) {
         let dir = self.scope_dir(scope);
         let cfg = &self.diagram.config;
 

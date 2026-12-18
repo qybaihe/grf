@@ -42,7 +42,7 @@ impl Default for FontSet {
 }
 
 impl FontSet {
-    pub fn embedded() -> Self {
+        pub fn embedded() -> Self {
         let mut set = Self { faces: Vec::new() };
         let _ = set.add_font_bytes(LATIN_FONT);
         #[cfg(feature = "cjk-font")]

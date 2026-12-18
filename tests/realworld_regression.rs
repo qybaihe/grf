@@ -166,6 +166,100 @@ fn embedded_fonts_cover_realworld_cjk_and_enclosed_numerals() {
 }
 
 #[test]
+fn lint_k33_counts_only_transverse_crossings_without_mirror_hints() {
+    let src = "flowchart TB\nA --> X\nA --> Y\nA --> Z\nB --> X\nB --> Y\nB --> Z\nC --> X\nC --> Y\nC --> Z";
+    let d = parse(src).unwrap();
+    let l = layout(&d);
+    let r = lint(&d, &l);
+    // Orthogonal 2-layer Z-routing of non-planar K3,3 inherently crosses more than its
+    // abstract crossing number (1); mermaid-cli reports 9 SVG crossings, Phase 1A reported
+    // 17-19 (mostly fan/collinear false positives). Require <= 10 true transverse crossings.
+    assert!(
+        r.summary.total_edge_crossings <= 10,
+        "K3,3 reported {} crossings (expected <= 10):\n{}",
+        r.summary.total_edge_crossings,
+        r.to_text()
+    );
+    for issue in &r.issues {
+        if issue.rule == "edge_crossing" {
+            assert!(!issue.fix.suggestion.contains("BT"), "mirror hint: {}", issue.fix.suggestion);
+            assert!(!issue.fix.suggestion.contains("subgraph"), "unverified subgraph hint: {}", issue.fix.suggestion);
+        }
+    }
+}
+
+#[test]
+fn lint_collinear_overlap_is_info_not_crossing() {
+    let d = parse("flowchart TB\nA[A] --> B[B]\nC[C] --> D[D]").unwrap();
+    let mut l = layout(&d);
+    // Force unrelated edges 0 and 1 to share a collinear vertical channel segment.
+    l.edges[0].points = vec![grf::Point::new(100.0, 20.0), grf::Point::new(100.0, 200.0)];
+    l.edges[1].points = vec![grf::Point::new(100.0, 80.0), grf::Point::new(100.0, 260.0)];
+    let r = lint(&d, &l);
+    assert_eq!(r.summary.total_edge_crossings, 0);
+    assert!(!r.issues.iter().any(|i| i.rule == "edge_crossing"));
+    let info = r.issues.iter().find(|i| i.rule == "edge_overlap").expect("edge_overlap info");
+    assert_eq!(info.severity, grf::Severity::Info);
+}
+
+#[test]
+fn lint_diamond_corner_bbox_does_not_false_positive_label_overlap() {
+    let d = parse("flowchart TB\nA[Start] -->|ok| B{Decision?}\nC[Other] --> D[End]").unwrap();
+    let mut l = layout(&d);
+    let b = &l.nodes["B"].rect;
+    // Place edge 3's label in the bottom-right corner of diamond B's bounding box,
+    // which is strictly outside the diamond polygon.
+    let label_rect = grf::Rect::new(b.right() - 24.0, b.bottom() - 12.0, 22.0, 10.0);
+    assert!(b.contains_rect(&label_rect));
+    l.edges[1].label_rect = Some(label_rect);
+    let r = lint(&d, &l);
+    assert!(
+        !r.issues.iter().any(|i| i.rule == "edge_label_overlap" && i.message.contains("node 'B'")),
+        "diamond corner bbox triggered false positive:\n{}",
+        r.to_text()
+    );
+}
+
+#[test]
+fn lint_detects_edge_cluster_title_collision_and_numeric_label_spacing() {
+    let src = "flowchart TB\nOutside[External] --> Inner\nsubgraph Cluster[Wide Cluster Header]\nInner[Inside Node]\nend";
+    let d = parse(src).unwrap();
+    let mut l = layout(&d);
+    let cl = &l.clusters["Cluster"];
+    let title_mid = grf::Point::new(
+        cl.title_origin.x + cl.title_text.width * 0.5,
+        cl.title_origin.y + cl.title_text.height * 0.5,
+    );
+    let inner_port = l.nodes["Inner"].rect.center();
+    l.edges[0].points = vec![grf::Point::new(title_mid.x, cl.rect.y - 40.0), title_mid, inner_port];
+    // Force a label collision to inspect axis + numeric target.
+    let node_rect = l.nodes["Inner"].rect;
+    l.edges[0].label_rect = Some(node_rect);
+    let r = lint(&d, &l);
+    assert!(r.issues.iter().any(|i| i.rule == "edge_cluster_title_collision"));
+    let lbl = r
+        .issues
+        .iter()
+        .find(|i| i.rule == "edge_label_overlap" && i.message.contains("node 'Inner'"))
+        .expect("edge_label_overlap");
+    assert!(lbl.fix.params.contains_key("axis"));
+    assert!(
+        lbl.fix.params.contains_key("recommended_rank_spacing")
+            || lbl.fix.params.contains_key("recommended_node_spacing")
+    );
+}
+
+#[test]
+fn parser_rejects_unquoted_shape_label_swallowing_arrow() {
+    let bad = "flowchart TD\nA[/Input details/] --> B[/Process options\\]\nB --> C[Done]";
+    let err = parse(bad).expect_err("mismatched delimiter swallowing --> must fail");
+    assert!(err.message.contains("mismatched shape delimiters"), "{}", err.message);
+    // Quoted labels containing arrows remain valid.
+    let ok = parse("flowchart TD\nA[\"x --> y\"] --> B[Done]").unwrap();
+    assert_eq!(ok.nodes[0].label, "x --> y");
+}
+
+#[test]
 fn benchmark_corpus_charts_parse_layout_and_render_cleanly() {
     let corpus_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("benches/corpus");
     let manifest = corpus_dir.join("manifest.json");

@@ -27,14 +27,11 @@ struct EdgePlan {
 struct GapRun {
     edge_k: usize,
     leg: usize,
-    lo: f64,
-    hi: f64,
     c1: f64,
     c2: f64,
     port_mag: f64,
 }
 
-#[inline(never)]
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn route_local_edges(
     engine: &LayoutEngine<'_>,
@@ -76,7 +73,7 @@ pub(crate) fn route_local_edges(
             .filter(|(&vid, _)| layered.dummy_of[vid] == Some(k))
             .map(|(&vid, &pt)| (layered.rank_of[vid], pt))
             .collect();
-        dummies.sort_by_key(|&(r, _)| r);
+        dummies.sort_unstable_by_key(|&(r, _)| r);
         plans.push(EdgePlan {
             edge_id,
             k,
@@ -158,15 +155,15 @@ pub(crate) fn route_local_edges(
             }
             // Monotonic port order in (neighbor_cross, edge_id) so multi-edges between
             // the same participant pair never braid.
-            left.sort_by(|a, b| {
+            left.sort_unstable_by(|a, b| {
                 a.1.total_cmp(&b.1)
                     .then_with(|| plans[a.0].edge_id.cmp(&plans[b.0].edge_id))
             });
-            right.sort_by(|a, b| {
+            right.sort_unstable_by(|a, b| {
                 a.1.total_cmp(&b.1)
                     .then_with(|| plans[a.0].edge_id.cmp(&plans[b.0].edge_id))
             });
-            center.sort_by(|a, b| {
+            center.sort_unstable_by(|a, b| {
                 let key_for = |pi: usize| {
                     let plan = &plans[pi];
                     let neighbor = if outgoing { participants[plan.b] } else { participants[plan.a] };
@@ -251,8 +248,6 @@ pub(crate) fn route_local_edges(
             if (c1 - c2).abs() < 1.0 || r >= gaps.len() {
                 continue;
             }
-            let lo = c1.min(c2);
-            let hi = c1.max(c2);
             let port_mag = if is_first {
                 plan.out_offset.abs()
             } else if is_last {
@@ -263,8 +258,6 @@ pub(crate) fn route_local_edges(
             gap_runs[r].push(GapRun {
                 edge_k: plan.k,
                 leg,
-                lo,
-                hi,
                 c1,
                 c2,
                 port_mag,
@@ -282,6 +275,9 @@ pub(crate) fn route_local_edges(
         // tracks closer to the source rank. Left-going and right-going bends occupy
         // disjoint cross intervals (unless ports already invert), so coloring each
         // direction in its own nested order avoids cross-direction key distortion.
+        // Planar nesting order within each bend direction: assign track indices
+        // directly by target-cross rank rather than greedy interval reuse, so edges
+        // sharing a fan-in/fan-out corridor never invert their nesting order.
         let mut left_runs: Vec<GapRun> = Vec::new();
         let mut right_runs: Vec<GapRun> = Vec::new();
         for r in runs.drain(..) {
@@ -291,47 +287,31 @@ pub(crate) fn route_local_edges(
                 right_runs.push(r);
             }
         }
-        left_runs.sort_by(|a, b| {
+        left_runs.sort_unstable_by(|a, b| {
             b.c2.total_cmp(&a.c2)
                 .then_with(|| a.c1.total_cmp(&b.c1))
                 .then_with(|| a.port_mag.total_cmp(&b.port_mag))
                 .then_with(|| a.edge_k.cmp(&b.edge_k))
+                .then_with(|| a.leg.cmp(&b.leg))
         });
-        right_runs.sort_by(|a, b| {
+        right_runs.sort_unstable_by(|a, b| {
             a.c2.total_cmp(&b.c2)
                 .then_with(|| b.c1.total_cmp(&a.c1))
                 .then_with(|| a.port_mag.total_cmp(&b.port_mag))
                 .then_with(|| a.edge_k.cmp(&b.edge_k))
+                .then_with(|| a.leg.cmp(&b.leg))
         });
-        runs.extend(left_runs);
-        runs.extend(right_runs);
-        let mut tracks: Vec<Vec<(f64, f64)>> = Vec::new();
-        let mut assigned: Vec<(usize, usize, usize)> = Vec::new();
-        for run in runs.iter() {
-            let mut chosen = None;
-            for (ti, occupied) in tracks.iter().enumerate() {
-                let conflicts = occupied.iter().any(|&(lo, hi)| run.lo < hi + 2.0 && run.hi > lo - 2.0);
-                if !conflicts {
-                    chosen = Some(ti);
-                    break;
-                }
-            }
-            let ti = chosen.unwrap_or_else(|| {
-                tracks.push(Vec::new());
-                tracks.len() - 1
-            });
-            tracks[ti].push((run.lo, run.hi));
-            assigned.push((run.edge_k, run.leg, ti));
-        }
-        let n_tracks = tracks.len();
+        let n_tracks = left_runs.len().max(right_runs.len());
         let step = if n_tracks > 1 {
             (32.0 / (n_tracks - 1) as f64).min(5.0)
         } else {
             0.0
         };
-        for (ek, leg, ti) in assigned {
-            let canonical_offset = ((n_tracks - 1 - ti) as f64 - (n_tracks as f64 - 1.0) * 0.5) * step;
-            track_y.insert((g, ek, leg), gaps[g] + canonical_offset * d.sign());
+        for group in [&left_runs, &right_runs] {
+            for (ti, run) in group.iter().enumerate() {
+                let canonical_offset = ((n_tracks - 1 - ti) as f64 - (n_tracks as f64 - 1.0) * 0.5) * step;
+                track_y.insert((g, run.edge_k, run.leg), gaps[g] + canonical_offset * d.sign());
+            }
         }
     }
 
@@ -418,7 +398,7 @@ pub(crate) fn route_local_edges(
             reversed: false,
         });
     }
-    out.sort_by_key(|e| e.edge_id);
+    out.sort_unstable_by_key(|e| e.edge_id);
     out
 }
 
@@ -791,7 +771,7 @@ fn spread_cluster_ports(
         if items.is_empty() {
             continue;
         }
-        items.sort_by(|a, b| {
+        items.sort_unstable_by(|a, b| {
             a.1.total_cmp(&b.1)
                 .then_with(|| a.2.main_key.total_cmp(&b.2.main_key))
                 .then_with(|| a.2.cross_key.total_cmp(&b.2.cross_key))
@@ -1289,13 +1269,13 @@ fn precompute_cluster_channels(
 
     let mut ranks: BTreeMap<(usize, usize), ChannelInfo> = BTreeMap::new();
     for ((_si, _side), mut items) in border_groups {
-        items.sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+        items.sort_unstable_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
         for (idx, &(_, edge_id, sg_idx)) in items.iter().enumerate() {
             ranks.entry((edge_id, sg_idx)).or_default().border_rank = idx;
         }
     }
     for ((si, _gap, _entering), mut items) in gap_groups {
-        items.sort_by(|a, b| {
+        items.sort_unstable_by(|a, b| {
             a.0.0.total_cmp(&b.0.0)
                 .then_with(|| a.0.1.total_cmp(&b.0.1))
                 .then_with(|| a.1.cmp(&b.1))
@@ -1307,7 +1287,7 @@ fn precompute_cluster_channels(
         }
     }
     for ((_part, _entering), mut items) in port_groups {
-        items.sort_by(|a, b| {
+        items.sort_unstable_by(|a, b| {
             a.1.total_cmp(&b.1)
                 .then_with(|| a.0.0.total_cmp(&b.0.0))
                 .then_with(|| a.0.1.total_cmp(&b.0.1))
@@ -1335,7 +1315,6 @@ fn precompute_cluster_channels(
     ranks
 }
 
-#[inline(never)]
 #[allow(clippy::too_many_arguments)]
 fn connect_inside(
     engine: &LayoutEngine<'_>,
@@ -1409,31 +1388,51 @@ fn connect_inside(
 
     let mut pts = vec![border_pt];
     if direct && attach_is_main {
-        let traveling_positive = if horiz {
-            port.y > border_pt.y
+        let title_l = cluster.title_origin.x - 5.0;
+        let title_r = cluster.title_origin.x + cluster.title_text.width + 5.0;
+        let hits_title = !horiz
+            && side == 0
+            && cluster.title_text.width > 0.5
+            && ((border_pt.x > title_l && border_pt.x < title_r)
+                || (port.x > title_l && port.x < title_r));
+        if hits_title {
+            let entry_x = if border_pt.x <= title_l || border_pt.x >= title_r {
+                border_pt.x
+            } else if border_pt.x - title_l < title_r - border_pt.x {
+                (title_l - 4.0).max(r.x + 6.0)
+            } else {
+                (title_r + 4.0).min(r.right() - 6.0)
+            };
+            pts.push(Point::new(entry_x, border_pt.y));
+            pts.push(Point::new(entry_x, upstream_band));
+            pts.push(Point::new(port.x, upstream_band));
         } else {
-            port.x > border_pt.x
-        };
-        let elbow_inset = if traveling_positive {
-            4.0 + (5 - info.port_rank % 6) as f64 * 3.0
-        } else {
-            4.0 + (info.border_rank % 6) as f64 * 3.0
-        };
-        if horiz {
-            let span = (port.x - border_pt.x).abs();
-            if span > 1.0 {
-                let sign = if port.x > border_pt.x { 1.0 } else { -1.0 };
-                let ex = border_pt.x + sign * elbow_inset.min(span * 0.5);
-                pts.push(Point::new(ex, border_pt.y));
-                pts.push(Point::new(ex, port.y));
-            }
-        } else {
-            let span = (port.y - border_pt.y).abs();
-            if span > 1.0 {
-                let sign = if port.y > border_pt.y { 1.0 } else { -1.0 };
-                let ey = border_pt.y + sign * elbow_inset.min(span * 0.5);
-                pts.push(Point::new(border_pt.x, ey));
-                pts.push(Point::new(port.x, ey));
+            let traveling_positive = if horiz {
+                port.y > border_pt.y
+            } else {
+                port.x > border_pt.x
+            };
+            let elbow_inset = if traveling_positive {
+                4.0 + (5 - info.port_rank % 6) as f64 * 3.0
+            } else {
+                4.0 + (info.border_rank % 6) as f64 * 3.0
+            };
+            if horiz {
+                let span = (port.x - border_pt.x).abs();
+                if span > 1.0 {
+                    let sign = if port.x > border_pt.x { 1.0 } else { -1.0 };
+                    let ex = border_pt.x + sign * elbow_inset.min(span * 0.5);
+                    pts.push(Point::new(ex, border_pt.y));
+                    pts.push(Point::new(ex, port.y));
+                }
+            } else {
+                let span = (port.y - border_pt.y).abs();
+                if span > 1.0 {
+                    let sign = if port.y > border_pt.y { 1.0 } else { -1.0 };
+                    let ey = border_pt.y + sign * elbow_inset.min(span * 0.5);
+                    pts.push(Point::new(border_pt.x, ey));
+                    pts.push(Point::new(port.x, ey));
+                }
             }
         }
     } else if !attach_is_main {
