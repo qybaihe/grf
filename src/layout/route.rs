@@ -277,17 +277,34 @@ pub(crate) fn route_local_edges(
         if runs.is_empty() {
             continue;
         }
-        // Planar nesting order: innermost bends get the track closest to the target
-        // rank (canonical +main), outermost bends get tracks closer to the source rank.
-        let dominant: f64 = runs.iter().map(|r| r.c2 - r.c1).sum();
-        let bend_key = |r: &GapRun| if dominant >= 0.0 { r.c2 } else { -r.c2 };
-        runs.sort_by(|a, b| {
-            bend_key(a)
-                .total_cmp(&bend_key(b))
-                .then_with(|| a.lo.total_cmp(&b.lo))
+        // Planar nesting order within each bend direction: innermost bends get the
+        // track closest to the target rank (canonical +main), outermost bends get
+        // tracks closer to the source rank. Left-going and right-going bends occupy
+        // disjoint cross intervals (unless ports already invert), so coloring each
+        // direction in its own nested order avoids cross-direction key distortion.
+        let mut left_runs: Vec<GapRun> = Vec::new();
+        let mut right_runs: Vec<GapRun> = Vec::new();
+        for r in runs.drain(..) {
+            if r.c2 < r.c1 {
+                left_runs.push(r);
+            } else {
+                right_runs.push(r);
+            }
+        }
+        left_runs.sort_by(|a, b| {
+            b.c2.total_cmp(&a.c2)
+                .then_with(|| a.c1.total_cmp(&b.c1))
                 .then_with(|| a.port_mag.total_cmp(&b.port_mag))
                 .then_with(|| a.edge_k.cmp(&b.edge_k))
         });
+        right_runs.sort_by(|a, b| {
+            a.c2.total_cmp(&b.c2)
+                .then_with(|| b.c1.total_cmp(&a.c1))
+                .then_with(|| a.port_mag.total_cmp(&b.port_mag))
+                .then_with(|| a.edge_k.cmp(&b.edge_k))
+        });
+        runs.extend(left_runs);
+        runs.extend(right_runs);
         let mut tracks: Vec<Vec<(f64, f64)>> = Vec::new();
         let mut assigned: Vec<(usize, usize, usize)> = Vec::new();
         for run in runs.iter() {
@@ -786,19 +803,34 @@ fn spread_cluster_ports(
         } else {
             0.0
         };
-        let mut offsets: Vec<f64> = items
-            .iter()
-            .enumerate()
-            .map(|(i, it)| {
-                it.3.unwrap_or_else(|| {
-                    if count == 1 {
-                        0.0
+        let mut offsets: Vec<f64> = Vec::with_capacity(count);
+        let mut i = 0;
+        while i < count {
+            if let Some(d) = items[i].3 {
+                let mut j = i + 1;
+                while j < count && items[j].3.map(|dj| (dj - d).abs() < 0.5).unwrap_or(false) {
+                    j += 1;
+                }
+                let m = j - i;
+                for k in 0..m {
+                    let off = if m > 1 {
+                        d + (k as f64 - (m as f64 - 1.0) * 0.5) * min_step
                     } else {
-                        -usable + 2.0 * usable * (i as f64 / (count - 1) as f64)
-                    }
-                })
-            })
-            .collect();
+                        d
+                    };
+                    offsets.push(off.clamp(-usable, usable));
+                }
+                i = j;
+            } else {
+                let off = if count == 1 {
+                    0.0
+                } else {
+                    -usable + 2.0 * usable * (i as f64 / (count - 1) as f64)
+                };
+                offsets.push(off);
+                i += 1;
+            }
+        }
         // Enforce monotonic minimum separation in planar order while staying in bounds.
         for i in 1..count {
             if offsets[i] < offsets[i - 1] + min_step {
@@ -1178,6 +1210,7 @@ fn border_side(r: &Rect, border_pt: Point) -> u8 {
 #[derive(Debug, Clone, Copy, Default)]
 struct ChannelInfo {
     border_rank: usize,
+    port_rank: usize,
     gap_offset: f64,
     port_offset: f64,
 }
@@ -1293,8 +1326,10 @@ fn precompute_cluster_channels(
                 *off = (*off - mid).clamp(-36.0, 36.0);
             }
         }
-        for (&(_, _, edge_id, sg_idx), off) in items.iter().zip(offsets) {
-            ranks.entry((edge_id, sg_idx)).or_default().port_offset = off;
+        for (idx, (&(_, _, edge_id, sg_idx), off)) in items.iter().zip(offsets).enumerate() {
+            let entry = ranks.entry((edge_id, sg_idx)).or_default();
+            entry.port_offset = off;
+            entry.port_rank = idx;
         }
     }
     ranks
@@ -1374,10 +1409,32 @@ fn connect_inside(
 
     let mut pts = vec![border_pt];
     if direct && attach_is_main {
-        if horiz {
-            pts.push(Point::new(border_pt.x, port.y));
+        let traveling_positive = if horiz {
+            port.y > border_pt.y
         } else {
-            pts.push(Point::new(port.x, border_pt.y));
+            port.x > border_pt.x
+        };
+        let elbow_inset = if traveling_positive {
+            4.0 + (5 - info.port_rank % 6) as f64 * 3.0
+        } else {
+            4.0 + (info.border_rank % 6) as f64 * 3.0
+        };
+        if horiz {
+            let span = (port.x - border_pt.x).abs();
+            if span > 1.0 {
+                let sign = if port.x > border_pt.x { 1.0 } else { -1.0 };
+                let ex = border_pt.x + sign * elbow_inset.min(span * 0.5);
+                pts.push(Point::new(ex, border_pt.y));
+                pts.push(Point::new(ex, port.y));
+            }
+        } else {
+            let span = (port.y - border_pt.y).abs();
+            if span > 1.0 {
+                let sign = if port.y > border_pt.y { 1.0 } else { -1.0 };
+                let ey = border_pt.y + sign * elbow_inset.min(span * 0.5);
+                pts.push(Point::new(border_pt.x, ey));
+                pts.push(Point::new(port.x, ey));
+            }
         }
     } else if !attach_is_main {
         // Orthogonal parent/child orientation: border_pt's cross coordinate already
