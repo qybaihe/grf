@@ -110,61 +110,106 @@ pub fn render_png(scene: &Scene, fonts: &FontSet, scale: f64) -> Result<Vec<u8>,
         }
     }
 
-    Ok(encode_pixmap_png(&pixmap))
+    let width = pixmap.width();
+    let height = pixmap.height();
+    let mut rgba = Vec::with_capacity(pixmap.data().len());
+    for px in pixmap.pixels() {
+        let c = px.demultiply();
+        rgba.extend_from_slice(&[c.red(), c.green(), c.blue(), c.alpha()]);
+    }
+    encode_rgba_png(width, height, &rgba)
 }
 
-pub(crate) fn encode_pixmap_png(pixmap: &Pixmap) -> Vec<u8> {
-    let w = pixmap.width();
-    let h = pixmap.height();
-    let src = pixmap.data();
-    let stride = w as usize * 4;
-    let mut raw = Vec::with_capacity((stride + 1) * h as usize);
-    for row in 0..h as usize {
-        raw.push(0u8);
-        let line = &src[row * stride..(row + 1) * stride];
-        for px in line.as_chunks::<4>().0 {
-            let a = px[3] as u32;
-            if a == 255 || a == 0 {
-                if a == 255 {
-                    raw.extend_from_slice(px);
-                } else {
-                    raw.extend_from_slice(&[0, 0, 0, 0]);
-                }
-            } else {
-                raw.push(((px[0] as u32 * 255 + a / 2) / a) as u8);
-                raw.push(((px[1] as u32 * 255 + a / 2) / a) as u8);
-                raw.push(((px[2] as u32 * 255 + a / 2) / a) as u8);
-                raw.push(px[3]);
-            }
+const CRC_TABLE: [u32; 256] = {
+    let mut table = [0u32; 256];
+    let mut n = 0usize;
+    while n < 256 {
+        let mut c = n as u32;
+        let mut k = 0;
+        while k < 8 {
+            c = if c & 1 != 0 { 0xedb8_8320 ^ (c >> 1) } else { c >> 1 };
+            k += 1;
         }
+        table[n] = c;
+        n += 1;
     }
-    let compressed = miniz_oxide::deflate::compress_to_vec_zlib(&raw, 6);
-    let mut out = Vec::with_capacity(compressed.len() + 64);
+    table
+};
+
+fn crc32_update(mut crc: u32, bytes: &[u8]) -> u32 {
+    for &b in bytes {
+        crc = CRC_TABLE[((crc ^ b as u32) & 0xff) as usize] ^ (crc >> 8);
+    }
+    crc
+}
+
+fn write_png_chunk(out: &mut Vec<u8>, kind: &[u8; 4], data: &[u8]) {
+    out.extend_from_slice(&(data.len() as u32).to_be_bytes());
+    out.extend_from_slice(kind);
+    out.extend_from_slice(data);
+    let crc = !crc32_update(crc32_update(!0u32, kind), data);
+    out.extend_from_slice(&crc.to_be_bytes());
+}
+
+fn encode_rgba_png(width: u32, height: u32, rgba: &[u8]) -> Result<Vec<u8>, RenderError> {
+    let stride = width as usize * 4;
+    if rgba.len() != stride.saturating_mul(height as usize) {
+        return Err(RenderError("invalid RGBA buffer length".to_string()));
+    }
+    let mut raw = Vec::with_capacity(rgba.len() + height as usize);
+    let zero_row = vec![0u8; stride];
+    let mut prev: &[u8] = &zero_row;
+    let mut sub_buf = vec![0u8; stride];
+    let mut up_buf = vec![0u8; stride];
+    for row in rgba.chunks_exact(stride) {
+        let (mut sum_none, mut sum_sub, mut sum_up) = (0u64, 0u64, 0u64);
+        for i in 0..stride {
+            let v = row[i];
+            let left = if i >= 4 { row[i - 4] } else { 0 };
+            let s = v.wrapping_sub(left);
+            let u = v.wrapping_sub(prev[i]);
+            sub_buf[i] = s;
+            up_buf[i] = u;
+            sum_none += (v as i8).unsigned_abs() as u64;
+            sum_sub += (s as i8).unsigned_abs() as u64;
+            sum_up += (u as i8).unsigned_abs() as u64;
+        }
+        if sum_none <= sum_sub && sum_none <= sum_up {
+            raw.push(0);
+            raw.extend_from_slice(row);
+        } else if sum_sub <= sum_up {
+            raw.push(1);
+            raw.extend_from_slice(&sub_buf);
+        } else {
+            raw.push(2);
+            raw.extend_from_slice(&up_buf);
+        }
+        prev = row;
+    }
+
+    let mut idat = fdeflate::compress_to_vec(&raw);
+    if idat.len() > fdeflate::StoredOnlyCompressor::<std::io::Cursor<Vec<u8>>>::compressed_size(raw.len()) {
+        let mut sc = fdeflate::StoredOnlyCompressor::new(std::io::Cursor::new(Vec::new()))
+            .map_err(|e| RenderError(format!("PNG encoder init failed: {e}")))?;
+        sc.write_data(&raw)
+            .map_err(|e| RenderError(format!("PNG encode failed: {e}")))?;
+        idat = sc
+            .finish()
+            .map_err(|e| RenderError(format!("PNG finish failed: {e}")))?
+            .into_inner();
+    }
+
+    let mut out = Vec::with_capacity(idat.len() + 64);
     out.extend_from_slice(b"\x89PNG\r\n\x1a\n");
     let mut ihdr = [0u8; 13];
-    ihdr[0..4].copy_from_slice(&w.to_be_bytes());
-    ihdr[4..8].copy_from_slice(&h.to_be_bytes());
+    ihdr[0..4].copy_from_slice(&width.to_be_bytes());
+    ihdr[4..8].copy_from_slice(&height.to_be_bytes());
     ihdr[8] = 8;
     ihdr[9] = 6;
-    write_png_chunk(&mut out, *b"IHDR", &ihdr);
-    write_png_chunk(&mut out, *b"IDAT", &compressed);
-    write_png_chunk(&mut out, *b"IEND", &[]);
-    out
-}
-
-fn write_png_chunk(out: &mut Vec<u8>, kind: [u8; 4], data: &[u8]) {
-    out.extend_from_slice(&(data.len() as u32).to_be_bytes());
-    out.extend_from_slice(&kind);
-    out.extend_from_slice(data);
-    let mut crc = 0xffff_ffffu32;
-    for &b in kind.iter().chain(data.iter()) {
-        crc ^= b as u32;
-        for _ in 0..8 {
-            let mask = (crc & 1).wrapping_neg();
-            crc = (crc >> 1) ^ (0xedb8_8320u32 & mask);
-        }
-    }
-    out.extend_from_slice(&(!crc).to_be_bytes());
+    write_png_chunk(&mut out, b"IHDR", &ihdr);
+    write_png_chunk(&mut out, b"IDAT", &idat);
+    write_png_chunk(&mut out, b"IEND", &[]);
+    Ok(out)
 }
 
 struct GlyphPathBuilder {

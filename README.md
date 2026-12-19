@@ -7,10 +7,10 @@ Deterministic, zero-GPU, pure-Rust Mermaid flowchart layout, SVG/PNG rendering, 
 ## Status: Phase 2A (Compound Crossing Minimization & Verified `--autofix`)
 
 - **Tests**: 71 passing (`cargo test`, including the 20-repo real-world corpus suite, compound-ordering / perimeter-port regressions, `--autofix` transforms, semantic-guard anti-cheating checks, and lint blind-spot rules), `cargo clippy --all-targets -- -D warnings` clean.
-- **Stripped release binary (`arm64-apple-darwin`)**: **1,992,656 bytes (1.993 MB / 1.900 MiB)** with embedded Latin + CJK fonts (`< 2,000,000` bytes budget).
-- **Phase 2A Benchmark**: 20 complex real-world Mermaid flowcharts vs `@mermaid-js/mermaid-cli` (Chromium): **58 lint / 60 SVG edge crossings** (down from **302 / 298** in Phase 1B, **−80%**, vs Dagre's **54**), **0 geometry lint errors**, **9.25 ms** median cold-start SVG render (**146.3×** faster than Chromium) — see [`benches/RESULTS.md`](benches/RESULTS.md) and [`benches/gallery.html`](benches/gallery.html).
+- **Stripped release binary (`arm64-apple-darwin`)**: **1,827,456 bytes (1.827 MB / 1.743 MiB)** with embedded Latin + CJK fonts (`< 2,000,000` bytes budget).
+- **Phase 2A Benchmark**: 20 complex real-world Mermaid flowcharts vs `@mermaid-js/mermaid-cli` (Chromium): **58 lint / 60 SVG edge crossings** (down from **302 / 298** in Phase 1B, **−80%**, vs Dagre's **54**), **0 geometry lint errors**, **7.08 ms** median cold-start SVG render (**183.3×** faster than Chromium) — see [`benches/RESULTS.md`](benches/RESULTS.md) and [`benches/gallery.html`](benches/gallery.html).
 - **Verified `grf lint --autofix`**: in-memory re-layout + re-lint + semantic-equivalence guard on every candidate transform; **15 / 15** dogfood cases preserve exact semantics (`14 / 15` reach **0 issues** natively or after `--autofix`, and non-planar `K3,3` drops from **10 → 2** crossings).
-- **Pure-Rust dependency tree**: `ttf-parser`, `tiny-skia`, `miniz_oxide` (built-in zlib PNG encoder), `serde`, `serde_json`. No C libraries, no GPU, no headless browser.
+- **Pure-Rust dependency tree**: `ttf-parser`, `tiny-skia`, `fdeflate` (built-in PNG encoder with const-CRC32), `serde`, `serde_json`. No C libraries, no GPU, no headless browser.
 - **Dual-licensed**: `MIT OR Apache-2.0` (`LICENSE-MIT`, `LICENSE-APACHE`).
 - **WASM-friendly library**: `grf` library uses zero OS/filesystem/network/wall-clock APIs; all file I/O lives in the CLI binary.
 
@@ -98,7 +98,7 @@ cargo build --release
 # 校验手工/Agent 修改后的图是否严格保持语义等价（防止删边、`~~~` 隐形边作弊、标签篡改）
 ./target/release/grf lint fixed.mmd --check-semantics diagram.mmd
 
-# 单进程批量渲染（复用字体解析，20 张图约 50 ms）
+# 单进程批量渲染（复用字体解析，20 张 SVG 约 115 ms）
 ./target/release/grf batch out_svgs/ benches/corpus/*.mmd --format svg
 
 # 运行全部测试与静态检查
@@ -212,7 +212,7 @@ src/
   render/
     mod.rs          Diagram + LayoutResult -> Scene; rounded/smooth/step curve builder
     svg.rs          XML-escaped standalone SVG with styled markers and label halos
-    png.rs          tiny-skia rasterizer + built-in miniz_oxide zlib PNG encoder
+    png.rs          tiny-skia rasterizer + built-in fdeflate + const-CRC32 PNG encoder
   lint/
     mod.rs          13 deterministic geometry & readability rules
     report.rs       Stable JSON schema + lightweight deterministic JSON/text formatters
@@ -220,10 +220,10 @@ src/
 
 ## Font Strategy & Native == WASM Determinism
 
-- **Measurement**: `ttf-parser` reads real horizontal glyph advances and `kern` pairs from two bundled SIL OFL 1.1 fonts: Liberation Sans 2.1.5 (subset, ~73 KB) and Noto Sans SC Common-3000 (subset, ~971 KB including enclosed numerals `①–⑩` and benchmark-uncovered CJK glyphs; see `assets/fonts/README.md`).
-- **CJK coverage & size trade-off**: a full CJK font is 7–16 MB, which alone would exceed the 2 MB budget. The embedded 3,000-character subset covers >99% of everyday Chinese labels plus CJK punctuation, kana, fullwidth forms, and symbols. Any uncovered codepoint deterministically falls back to East Asian Width (`1.0 em` for Wide/Fullwidth, `0.0 em` for zero-width marks, `0.6 em` otherwise) and renders a subtle fallback box in PNG unless an external font is supplied via `--font` / `FontSet::add_font_bytes`.
-- **Native == WASM**: host OS font lookup is never performed implicitly, no randomness or `HashMap` iteration order affects output (`BTreeMap` everywhere), layout coordinates are rounded to 0.01 px, and SVG/PNG both consume the exact same `Scene` and `FontSet`. Compiling with `--no-default-features` drops the CJK subset for a **968 KB** binary while keeping identical fallback metrics.
-- **PNG rasterization**: `tiny-skia` (BSD-3-Clause, pure Rust CPU anti-aliasing) rasterizes shared `Scene` paths and `ttf-parser` glyph outlines, encoding PNG via `tiny-skia`'s pure-Rust `png` backend.
+- **Measurement**: `ttf-parser` reads real horizontal glyph advances and `kern` pairs from two bundled SIL OFL 1.1 fonts: Liberation Sans 2.1.5 (subset, ~73 KB) and Noto Sans SC Common-2500 (subset, ~812 KB: 2,525 Han ideographs + 794 symbols/kana/punctuation, including enclosed numerals `①–⑩` and every glyph used across `benches/`, `examples/`, and `tests/`; see `assets/fonts/README.md`).
+- **CJK coverage & size trade-off**: a full CJK font is 7–16 MB, which alone would exceed the 2 MB budget. The embedded top-2,500 Simplified Chinese + benchmark-coverage subset covers >98% of everyday Chinese labels plus CJK punctuation, kana, fullwidth forms, and symbols. Any uncovered codepoint deterministically falls back to East Asian Width (`1.0 em` for Wide/Fullwidth, `0.0 em` for zero-width marks, `0.6 em` otherwise) and renders a subtle fallback box in PNG unless an external font is supplied via `--font` / `FontSet::add_font_bytes`.
+- **Native == WASM**: host OS font lookup is never performed implicitly, no randomness or `HashMap` iteration order affects output (`BTreeMap` / deterministic `SortedMap`), layout coordinates are rounded to 0.01 px, and SVG/PNG both consume the exact same `Scene` and `FontSet`. Compiling with `--no-default-features` drops the CJK subset for a **1,018,368-byte (~1.02 MB)** binary while keeping identical fallback metrics.
+- **PNG rasterization**: `tiny-skia` (BSD-3-Clause, pure Rust CPU anti-aliasing) rasterizes shared `Scene` paths and `ttf-parser` glyph outlines, encoding RGBA8 PNG via `fdeflate` + a const-CRC32 chunk writer.
 
 ## Known Gaps & Roadmap
 

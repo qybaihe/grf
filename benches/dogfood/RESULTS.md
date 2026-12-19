@@ -2,7 +2,7 @@
 
 ## Phase 2A Update: Standalone `grf lint --autofix` + Fresh Blind Sub-Agent Sample
 
-**Branch:** `phase-2-compound-autofix` · **Binary:** `target/release/grf` (**1,992,656 bytes**, 71/71 tests passing, clippy clean)
+**Branch:** `phase-2-compound-autofix` · **Binary:** `target/release/grf` (**1,827,456 bytes**, 71/71 tests passing, clippy clean)
 **Artifacts:** `/tmp/grf-phase2-dogfood/standalone/<case>.fixed.mmd` (+ `audit/<case>/{before,after}.png`) and `/tmp/grf-phase2-dogfood/results/summary.json`.
 
 ### Standalone `grf lint --autofix` (Zero Agent Calls, Single CLI Run per Case)

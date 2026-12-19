@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 const LATIN_FONT: &[u8] = include_bytes!("../assets/fonts/LiberationSans-Regular.ttf");
 #[cfg(feature = "cjk-font")]
-const CJK_FONT: &[u8] = include_bytes!("../assets/fonts/NotoSansSC-Common3000.ttf");
+const CJK_FONT: &[u8] = include_bytes!("../assets/fonts/NotoSansSC-Common2500.ttf");
 
 #[derive(Debug, Clone)]
 pub struct FontError(pub String);
@@ -28,7 +28,7 @@ struct FontFace {
 /// Resolution order:
 /// 1. User-supplied fonts (in registration order, optional)
 /// 2. Bundled Liberation Sans (Latin, Greek, Cyrillic, arrows, math)
-/// 3. Bundled Noto Sans SC common-3000 subset (when `cjk-font` feature is enabled)
+/// 3. Bundled Noto Sans SC common-2500 subset (when `cjk-font` feature is enabled)
 /// 4. Deterministic East Asian Width advance fallback for uncovered glyphs
 #[derive(Clone)]
 pub struct FontSet {

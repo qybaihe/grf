@@ -24,11 +24,11 @@
 <h1>grf vs mermaid-cli &mdash; 20 Real-World Mermaid Flowcharts</h1>
 <div class="lead">Left: <b>grf</b> (pure Rust, zero-GPU, deterministic Sugiyama + geometry lint). Right: <b>mermaid-cli 12.2.0</b> (Mermaid 12.4.1 on Google Chrome 159.0.8154.108). All SVGs are embedded inline; click zoom in browser to inspect full vector detail.</div>
 <div class="kpis">
-  <div class="kpi"><span>grf stripped binary</span><b>1.993 MB</b></div>
+  <div class="kpi"><span>grf stripped binary</span><b>1.827 MB</b></div>
   <div class="kpi"><span>mmdc install + Chrome bin</span><b>379.4 MB</b></div>
-  <div class="kpi"><span>Median cold-start (sum of 20)</span><b>241.0 ms vs 25573 ms</b></div>
-  <div class="kpi"><span>Speedup (per-chart medians)</span><b>146.3&times;</b></div>
-  <div class="kpi"><span>Peak RSS median (grf vs mmdc)</span><b>5.3 MB vs 246 MB</b></div>
+  <div class="kpi"><span>Median cold-start (sum of 20)</span><b>197.9 ms vs 25573 ms</b></div>
+  <div class="kpi"><span>Speedup (per-chart medians)</span><b>183.3&times;</b></div>
+  <div class="kpi"><span>Peak RSS median (grf vs mmdc)</span><b>5.0 MB vs 246 MB</b></div>
   <div class="kpi"><span>SVG edge crossings (20 charts)</span><b>60 vs 54</b></div>
 </div>
 <section class="card" id="01_otel_demo_ja">
@@ -39,7 +39,7 @@
     </div>
     <div class="chips">
       <span>25 nodes</span><span>27 edges</span><span>9 subgraphs</span>
-      <span>grf: 9.34 ms</span><span>mmdc: 1350.7 ms</span>
+      <span>grf: 7.86 ms</span><span>mmdc: 1350.7 ms</span>
     </div>
   </header>
   <div class="pair">
@@ -320,7 +320,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="chips">
       <span>17 nodes</span><span>22 edges</span><span>0 subgraphs</span>
-      <span>grf: 12.19 ms</span><span>mmdc: 1401.4 ms</span>
+      <span>grf: 10.70 ms</span><span>mmdc: 1401.4 ms</span>
     </div>
   </header>
   <div class="pair">
@@ -562,7 +562,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="chips">
       <span>32 nodes</span><span>31 edges</span><span>4 subgraphs</span>
-      <span>grf: 7.44 ms</span><span>mmdc: 1182.2 ms</span>
+      <span>grf: 6.17 ms</span><span>mmdc: 1182.2 ms</span>
     </div>
   </header>
   <div class="pair">
@@ -827,7 +827,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="chips">
       <span>18 nodes</span><span>27 edges</span><span>5 subgraphs</span>
-      <span>grf: 19.61 ms</span><span>mmdc: 1225.4 ms</span>
+      <span>grf: 16.71 ms</span><span>mmdc: 1225.4 ms</span>
     </div>
   </header>
   <div class="pair">
@@ -1095,7 +1095,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="chips">
       <span>10 nodes</span><span>8 edges</span><span>2 subgraphs</span>
-      <span>grf: 7.09 ms</span><span>mmdc: 1377.1 ms</span>
+      <span>grf: 5.55 ms</span><span>mmdc: 1377.1 ms</span>
     </div>
   </header>
   <div class="pair">
@@ -1277,7 +1277,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="chips">
       <span>11 nodes</span><span>11 edges</span><span>0 subgraphs</span>
-      <span>grf: 8.68 ms</span><span>mmdc: 1429.7 ms</span>
+      <span>grf: 6.29 ms</span><span>mmdc: 1429.7 ms</span>
     </div>
   </header>
   <div class="pair">
@@ -1465,7 +1465,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="chips">
       <span>9 nodes</span><span>11 edges</span><span>0 subgraphs</span>
-      <span>grf: 7.04 ms</span><span>mmdc: 1312.1 ms</span>
+      <span>grf: 5.13 ms</span><span>mmdc: 1312.1 ms</span>
     </div>
   </header>
   <div class="pair">
@@ -1653,7 +1653,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="chips">
       <span>31 nodes</span><span>43 edges</span><span>0 subgraphs</span>
-      <span>grf: 9.25 ms</span><span>mmdc: 1368.8 ms</span>
+      <span>grf: 7.29 ms</span><span>mmdc: 1368.8 ms</span>
     </div>
   </header>
   <div class="pair">
@@ -1929,7 +1929,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="chips">
       <span>17 nodes</span><span>18 edges</span><span>1 subgraphs</span>
-      <span>grf: 7.19 ms</span><span>mmdc: 1379.3 ms</span>
+      <span>grf: 6.43 ms</span><span>mmdc: 1379.3 ms</span>
     </div>
   </header>
   <div class="pair">
@@ -2135,7 +2135,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="chips">
       <span>10 nodes</span><span>7 edges</span><span>5 subgraphs</span>
-      <span>grf: 6.44 ms</span><span>mmdc: 1254.1 ms</span>
+      <span>grf: 5.25 ms</span><span>mmdc: 1254.1 ms</span>
     </div>
   </header>
   <div class="pair">
@@ -2316,7 +2316,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="chips">
       <span>7 nodes</span><span>6 edges</span><span>2 subgraphs</span>
-      <span>grf: 6.06 ms</span><span>mmdc: 1185.5 ms</span>
+      <span>grf: 4.68 ms</span><span>mmdc: 1185.5 ms</span>
     </div>
   </header>
   <div class="pair">
@@ -2490,7 +2490,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="chips">
       <span>6 nodes</span><span>18 edges</span><span>4 subgraphs</span>
-      <span>grf: 12.17 ms</span><span>mmdc: 1330.7 ms</span>
+      <span>grf: 9.77 ms</span><span>mmdc: 1330.7 ms</span>
     </div>
   </header>
   <div class="pair">
@@ -2708,7 +2708,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="chips">
       <span>21 nodes</span><span>18 edges</span><span>6 subgraphs</span>
-      <span>grf: 6.51 ms</span><span>mmdc: 1235.8 ms</span>
+      <span>grf: 5.27 ms</span><span>mmdc: 1235.8 ms</span>
     </div>
   </header>
   <div class="pair">
@@ -2928,7 +2928,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="chips">
       <span>17 nodes</span><span>21 edges</span><span>6 subgraphs</span>
-      <span>grf: 10.92 ms</span><span>mmdc: 1228.3 ms</span>
+      <span>grf: 8.91 ms</span><span>mmdc: 1228.3 ms</span>
     </div>
   </header>
   <div class="pair">
@@ -3170,7 +3170,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="chips">
       <span>13 nodes</span><span>19 edges</span><span>6 subgraphs</span>
-      <span>grf: 24.75 ms</span><span>mmdc: 1318.3 ms</span>
+      <span>grf: 22.59 ms</span><span>mmdc: 1318.3 ms</span>
     </div>
   </header>
   <div class="pair">
@@ -3407,7 +3407,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="chips">
       <span>23 nodes</span><span>28 edges</span><span>2 subgraphs</span>
-      <span>grf: 22.85 ms</span><span>mmdc: 1314.0 ms</span>
+      <span>grf: 18.40 ms</span><span>mmdc: 1314.0 ms</span>
     </div>
   </header>
   <div class="pair">
@@ -3670,7 +3670,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="chips">
       <span>20 nodes</span><span>26 edges</span><span>2 subgraphs</span>
-      <span>grf: 22.25 ms</span><span>mmdc: 1022.2 ms</span>
+      <span>grf: 17.66 ms</span><span>mmdc: 1022.2 ms</span>
     </div>
   </header>
   <div class="pair">
@@ -3948,7 +3948,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="chips">
       <span>15 nodes</span><span>14 edges</span><span>3 subgraphs</span>
-      <span>grf: 9.25 ms</span><span>mmdc: 1230.2 ms</span>
+      <span>grf: 6.88 ms</span><span>mmdc: 1230.2 ms</span>
     </div>
   </header>
   <div class="pair">
@@ -4062,7 +4062,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="chips">
       <span>18 nodes</span><span>25 edges</span><span>3 subgraphs</span>
-      <span>grf: 25.37 ms</span><span>mmdc: 1246.0 ms</span>
+      <span>grf: 21.20 ms</span><span>mmdc: 1246.0 ms</span>
     </div>
   </header>
   <div class="pair">
@@ -4294,7 +4294,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="chips">
       <span>9 nodes</span><span>9 edges</span><span>6 subgraphs</span>
-      <span>grf: 6.60 ms</span><span>mmdc: 1181.2 ms</span>
+      <span>grf: 5.15 ms</span><span>mmdc: 1181.2 ms</span>
     </div>
   </header>
   <div class="pair">
