@@ -720,6 +720,47 @@ pub fn sketch_open_path(
     out
 }
 
+/// Double-border outer frame commands (used by the `terminal` theme), inset 5px and 10px.
+pub fn outer_frame_cmds(width: f64, height: f64) -> Vec<PathCmd> {
+    let mut out = Vec::with_capacity(10);
+    if width < 32.0 || height < 32.0 {
+        return out;
+    }
+    for inset in [5.0, 10.0] {
+        out.push(PathCmd::MoveTo(Point::new(inset, inset)));
+        out.push(PathCmd::LineTo(Point::new(width - inset, inset)));
+        out.push(PathCmd::LineTo(Point::new(width - inset, height - inset)));
+        out.push(PathCmd::LineTo(Point::new(inset, height - inset)));
+        out.push(PathCmd::Close);
+    }
+    out
+}
+
+/// Dotted cluster fill commands (used by the `terminal` theme). Each dot is a
+/// tiny round-capped segment so SVG and tiny-skia rasterize identical circles.
+pub fn dot_grid_cmds(rect: &Rect, spacing: f64) -> Vec<PathCmd> {
+    let mut out = Vec::new();
+    let l = rect.x + 10.0;
+    let r = rect.right() - 10.0;
+    let t = rect.y + 10.0;
+    let b = rect.bottom() - 10.0;
+    if r <= l || b <= t {
+        return out;
+    }
+    let step = spacing.max(6.0);
+    let mut y = t;
+    while y <= b {
+        let mut x = l;
+        while x <= r {
+            out.push(PathCmd::MoveTo(Point::new(x, y)));
+            out.push(PathCmd::LineTo(Point::new(x + 0.01, y)));
+            x += step;
+        }
+        y += step;
+    }
+    out
+}
+
 /// Builds minor and major drafting-grid paths shared by SVG and PNG renderers.
 pub fn grid_path_cmds(
     width: f64,

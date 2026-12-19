@@ -6,9 +6,9 @@ Deterministic, zero-GPU, pure-Rust Mermaid flowchart layout, SVG/PNG rendering, 
 
 ## Status: Phase 2B (Built-in Themes & Hand-Drawn Sketch Engine)
 
-- **Tests**: 67 passing (`cargo test`, including a 20-repo real-world corpus regression suite, `--lint` accuracy regressions, and `tests/theme_tests.rs` covering presets, `%%{init}%%` theme variables, sketch determinism, SVG/PNG validity, and the `< 2 MB` binary guard), `cargo clippy --all-targets -- -D warnings` clean.
-- **Stripped release binary (`arm64-apple-darwin`)**: **1,959,184 bytes (1.959 MB / 1.868 MiB)** with embedded Latin + CJK fonts, 8 theme presets, and the hand-drawn sketch renderer (`< 2 MB` budget).
-- **Themes & Hand-Drawn Showcase**: 8 built-in themes (including pure-Rust deterministic Excalidraw-style `sketch` and Chinese ink `cjk-ink`) — see [`benches/themes_gallery.html`](benches/themes_gallery.html), [`benches/results/theme_overview.png`](benches/results/theme_overview.png), and `python3 benches/render_themes_gallery.py`.
+- **Tests**: 70 passing (`cargo test`, including a 20-repo real-world corpus regression suite, `--lint` accuracy regressions, and `tests/theme_tests.rs` covering all 22 presets + aliases, `Theme::from_bg_fg` derivation, WCAG 2.x contrast contract across every preset, `sketch`/`sketch-dark` determinism, SVG/PNG validity, and the `< 2 MB` binary guard), `cargo clippy --all-targets -- -D warnings` clean.
+- **Stripped release binary (`arm64-apple-darwin`)**: **1,975,872 bytes (1.976 MB / 1.884 MiB)** with embedded Latin + CJK fonts, 22 canonical theme presets, two-color derivation, WCAG contrast checks, and the hand-drawn sketch renderer (`< 2 MB` budget).
+- **Themes & Hand-Drawn Showcase**: 22 canonical presets across 4 families (Editorial & Minimal, Developer IDE, Material & Sketch, CJK / Chinese), all clearing WCAG AA — see [`benches/themes_gallery.html`](benches/themes_gallery.html), [`benches/results/theme_families_editorial.png`](benches/results/theme_families_editorial.png), [`benches/results/theme_families_ide.png`](benches/results/theme_families_ide.png), [`benches/results/theme_families_material.png`](benches/results/theme_families_material.png), [`benches/results/theme_families_cjk.png`](benches/results/theme_families_cjk.png), and `python3 benches/render_themes_gallery.py`.
 - **Phase 1B Benchmark**: 20 complex real-world Mermaid flowcharts benchmarked side-by-side against `@mermaid-js/mermaid-cli` (Chromium) — see [`benches/RESULTS.md`](benches/RESULTS.md), [`benches/gallery.html`](benches/gallery.html), and `python3 benches/run_benchmark.py`.
 - **Pure-Rust dependency tree**: `ttf-parser`, `tiny-skia`, `fdeflate` (direct PNG encoding), `serde`, `serde_json`. No C libraries, no GPU, no headless browser.
 - **WASM-friendly library**: `grf` library uses zero OS/filesystem/network/wall-clock APIs; all file I/O lives in the CLI binary. Hand-drawn strokes use a pure-Rust SplitMix64 + FNV-1a seed hash, so native and `wasm32-unknown-unknown` outputs are byte-identical.
@@ -82,20 +82,63 @@ let png = render_png_with_theme(&diagram, &laid_out, &theme, 2.0)?;
 
 ## Themes & Hand-Drawn Sketch Engine (`--theme`)
 
-`grf` ships 8 distinct built-in presets, including a deterministic pure-Rust hand-drawn (Excalidraw/roughjs-inspired) renderer and first-class Chinese (CJK) typography themes.
+`grf` ships **22 canonical presets across 4 families**, inspired by `diagram-design`, `beautiful-mermaid`, `D2`, `Archify`, and Mermaid 13 `redux`. Every preset passes a built-in **WCAG 2.x contrast contract** (primary node text & edge-label text **≥ 4.5:1**, node borders & connectors **≥ 3.0:1**); run `grf themes` to see each theme's family, aliases, `light`/`dark` badge, and exact contrast ratios. All previous names (`minimal`, `dark`, `notion`, `midnight`, etc.) continue to work as aliases.
 
-| Theme | Aliases | Style | Design highlights |
+### Editorial & Minimal (`编辑部与极简`)
+
+| Theme | Aliases | Mode | Design highlights |
 | --- | --- | --- | --- |
-| `default` | `mermaid` | crisp | Mermaid-compatible lavender (`#ececff` / `#9370db`), byte-identical to previous `render_svg` / `render_png` output |
-| `sketch` | `hand-drawn`, `excalidraw`, `rough` | hand-drawn | Warm white paper (`#fffdf8`), `#1e1e1e` ink, smooth quadratic double-pass strokes, subtle corner overshoot, pastel marker fills, open V arrows |
-| `minimal` | `notion`, `linear`, `neutral`, `base` | crisp | Notion/Linear off-white (`#fafafa`), white cards with zinc borders, rounded corners, understated blue decisions |
-| `dark` | `midnight`, `github-dark` | crisp | GitHub-dark canvas (`#0d1117`), high-contrast slate borders, muted indigo/teal/emerald role fills, bordered edge-label halos |
-| `blueprint` | `engineering`, `schematic` | crisp | Deep blueprint navy (`#0f2a43`), subtle cyan minor/major drafting grid, dash-dot cluster frames, amber decision accents |
-| `enterprise` | `colorful`, `semantic`, `forest` | crisp | Colorblind-safe semantic pastels per node role (process blue, decision amber, datastore green, start/end indigo, subroutine violet) |
-| `cjk-editorial` | `zh-clean`, `feishu`, `lark` | crisp | Modern Chinese documentation look (飞书/Notion 风): warm white, slate ink, `1.52x` line height, generous `17px` node padding |
-| `cjk-ink` | `shuimo`, `ink`, `rice-paper` | hand-drawn | Chinese ink & rice paper (`#faf6ee`), brush-like `#2b2a26` strokes, cinnabar seal-red (`#b83b2e`) terminals/decisions, `1.58x` line height |
+| `default` | `mermaid`, `classic` | light · crisp | Classic Mermaid lavender (`#ececff` / `#9370db`), byte-identical legacy `render_svg` / `render_png` output |
+| `editorial` | `swiss` | light · crisp | Swiss paper `#f5f5f5` + ink `#2d3142`, secondary paper `#ececec`, muted `#4f5d75`, hairline borders, zero shadows, **1-accent rule** with burnt tangerine `#bf4520` on focal/decision nodes only |
+| `zinc-light` | `minimal`, `notion`, `linear`, `base` | light · crisp | Notion/Linear neutral off-white (`#fafafa`), white cards with WCAG-tuned zinc borders, understated blue decisions |
+| `zinc-dark` | `notion-dark`, `linear-dark` | dark · crisp | Matching neutral zinc dark (`#18181b` bg, `#fafafa` ink) |
+| `graphite` | `mono-print`, `neutral` | light · crisp | Pure grayscale monochrome, zero chromatic hues, print/paper friendly |
+| `enterprise` | `colorful`, `redux-color`, `semantic`, `forest` | light · crisp | Colorblind-safe semantic pastels per node role (process blue, decision amber, datastore green, start/end indigo, subroutine violet) |
+
+### Developer IDE (`开发者 IDE 双色派生` — `Theme::from_bg_fg`)
+
+All IDE presets are derived via `Theme::from_bg_fg(bg, fg, opts)` using sRGB/linear color mixing with an automatic WCAG contrast floor:
+
+| Theme | Aliases | Mode | Base colors (`bg` / `fg` / `accent`) |
+| --- | --- | --- | --- |
+| `github-light` | `gh-light` | light · crisp | `#ffffff` / `#1f2328` / `#0969da` |
+| `github-dark` | `dark`, `midnight`, `gh-dark` | dark · crisp | `#0d1117` / `#e6edf3` / `#4493f8` |
+| `tokyo-night` | `tokyonight`, `tn` | dark · crisp | `#1a1b26` / `#a9b1d6` / `#7aa2f7` (line `#3d59a1`, surface `#24283b`) |
+| `tokyo-night-storm` | `tokyo-storm`, `tn-storm` | dark · crisp | `#24283b` / `#a9b1d6` / `#7aa2f7` |
+| `catppuccin-mocha` | `catppuccin`, `mocha`, `ctp-mocha` | dark · crisp | `#1e1e2e` / `#cdd6f4` / `#cba6f7` (surface `#313244`) |
+| `catppuccin-latte` | `latte`, `ctp-latte` | light · crisp | `#eff1f5` / `#4c4f69` / `#8839ef` (surface `#ffffff`) |
+| `nord` | `nordic` | dark · crisp | `#2e3440` / `#d8dee9` / `#88c0d0` (surface `#3b4252`) |
+| `dracula` | — | dark · crisp | `#282a36` / `#f8f8f2` / `#bd93f9` (surface `#343746`) |
+| `solarized-light` | `solarized` | light · crisp | `#fdf6e3` / `#586e75` / `#268bd2` (surface `#eee8d5`) |
+| `solarized-dark` | — | dark · crisp | `#002b36` / `#93a1a1` / `#268bd2` (surface `#073642`) |
+
+### Material & Sketch (`材质与手绘`)
+
+| Theme | Aliases | Mode | Design highlights |
+| --- | --- | --- | --- |
+| `sketch` | `hand-drawn`, `excalidraw`, `rough` | light · hand-drawn | Warm paper (`#fffdf8`), `#1e1e1e` ink, smooth quadratic double-pass strokes, corner overshoot, pastel marker fills |
+| `sketch-dark` | `chalkboard`, `blackboard` | dark · hand-drawn | Dark slate (`#1e2028`) chalkboard with hand-drawn chalk-white strokes & soft pastel chalk accents |
+| `blueprint` | `engineering`, `schematic` | dark · crisp | Deep blueprint navy (`#0f2a43`), cyan minor/major drafting grid, dash-dot cluster frames, amber decisions |
+| `terminal` | `cli`, `tty`, `d2-terminal` | dark · crisp | D2/CLI skin: `#0a0a0a` bg, `#141414` nodes, zero corner radius, dotted cluster fill, double-border outer frame, monospace hint, single phosphor accent `#ff5a36` |
+
+### CJK / Chinese (`中文专属`)
+
+| Theme | Aliases | Mode | Design highlights |
+| --- | --- | --- | --- |
+| `cjk-editorial` | `zh-clean`, `chinese-editorial`, `feishu`, `lark` | light · crisp | Modern Chinese doc look: warm white, slate ink, `1.52x` line height, generous `17px` node padding |
+| `cjk-ink` | `shuimo`, `ink-wash`, `ink`, `rice-paper` | light · hand-drawn | Rice paper (`#faf6ee`), brush-like `#2b2a26` strokes, cinnabar seal-red (`#b83b2e`) accents, `1.58x` line height |
 
 Semantic roles (`default`, `terminal`, `decision`, `datastore`, `subroutine`) are inferred automatically from node shapes (`([stadium])`/`((circle))`, `{diamond}`, `[(cylinder)]`, `[[subroutine]]`) or explicit class names (`:::start`, `:::decision`, `:::db`, `:::subroutine`, `:::process`).
+
+### Two-Color Derivation (`Theme::from_bg_fg`) & WCAG Contract
+
+`grf::theme::{relative_luminance, contrast_ratio, mix_srgb, mix_linear, ThemeDerivation, ContrastReport}` expose the pure-Rust color engine. Given `bg` + `fg` (+ optional `accent`, `line`, `muted`, `surface`, `border`), `Theme::from_bg_fg` derives:
+- Primary text `fg` 100%, muted text `fg` 60% into `bg`, edge-label text `fg` 45% into `bg`
+- Connectors `line` or `fg` 50% into `bg`, arrowheads `accent` or `fg` 85% into `bg`
+- Node fill `surface` or `fg` 4% into `bg`, cluster fill `fg` 5% into `bg`
+- Subtle strokes `fg` 12% into `bg`, node border `border` or `fg` 24% into `bg`
+
+If a mix would fall below WCAG AA (4.5:1 text / 3.0:1 strokes), the mix weight is minimally adjusted along the same `fg ↔ bg` hue line so even arbitrary custom palettes stay legible (`theme.contrast_report().passes_wcag()`).
 
 ### Mermaid `%%{init}%%` & `grf`-Extended Variables
 
@@ -114,16 +157,16 @@ Precedence: `--seed` > `--theme` / `--theme-file` (CLI) > diagram `%%{init}%%` `
 
 ```json
 {
-  "extends": "sketch",
-  "background": "#fdf8f2",
-  "primaryColor": "#e0f2fe",
-  "lineColor": "#334155",
-  "roughness": 0.9,
-  "fillStyle": "hachure",
-  "lineHeight": 1.5,
-  "padding": 16
+  "bg": "#1a1b26",
+  "fg": "#a9b1d6",
+  "accent": "#7aa2f7",
+  "surface": "#24283b",
+  "lineHeight": 1.45,
+  "padding": 15
 }
 ```
+
+Or extend any preset (`"extends": "sketch", "roughness": 0.9, "fillStyle": "hachure"`).
 
 ```sh
 ./target/release/grf render diagram.mmd --theme-file my-theme.json -o out.svg
@@ -140,13 +183,13 @@ No new fonts are embedded in the binary; all themes work with the bundled Libera
 
 ### Visual Showcase & Ready-to-Use Templates
 
-- **Self-contained HTML gallery (6 templates × 8 themes, inline SVG)**: [`benches/themes_gallery.html`](benches/themes_gallery.html)
-- **Composite PNG cards**:
-  - [`benches/results/theme_overview.png`](benches/results/theme_overview.png) — same mixed CJK/English shape showcase across all 8 themes
-  - [`benches/results/theme_cjk_approval.png`](benches/results/theme_cjk_approval.png) — 中文报销审批流 across all 8 themes
-  - [`benches/results/theme_architecture.png`](benches/results/theme_architecture.png) — 电商订单微服务架构 on `enterprise`, `dark`, `blueprint`, `cjk-editorial`
-  - [`benches/results/theme_sketch_fills.png`](benches/results/theme_sketch_fills.png) — `solid` vs `hachure` vs `zigzag` fills + `cjk-ink`
-  - [`benches/results/theme_templates.png`](benches/results/theme_templates.png) — all 6 templates in their signature themes
+- **Self-contained HTML gallery (4 families, 22 presets + 6 templates, inline SVG)**: [`benches/themes_gallery.html`](benches/themes_gallery.html)
+- **Family composite PNG cards**:
+  - [`benches/results/theme_families_editorial.png`](benches/results/theme_families_editorial.png) — `default` vs `editorial` vs `zinc-light` vs `graphite`
+  - [`benches/results/theme_families_ide.png`](benches/results/theme_families_ide.png) — `tokyo-night`, `catppuccin-mocha`, `catppuccin-latte`, `nord`, `dracula`, `github-dark`, `solarized-light`, `zinc-dark`
+  - [`benches/results/theme_families_material.png`](benches/results/theme_families_material.png) — `sketch`, `sketch-dark`, `blueprint`, `terminal`
+  - [`benches/results/theme_families_cjk.png`](benches/results/theme_families_cjk.png) — `cjk-editorial`, `cjk-ink`, `editorial`, `sketch` on 中文报销审批流
+- **Additional showcase cards**: [`theme_overview.png`](benches/results/theme_overview.png), [`theme_cjk_approval.png`](benches/results/theme_cjk_approval.png), [`theme_architecture.png`](benches/results/theme_architecture.png), [`theme_sketch_fills.png`](benches/results/theme_sketch_fills.png), [`theme_templates.png`](benches/results/theme_templates.png)
 - **Templates in `examples/themes/`**: `shape_showcase.mmd`, `cjk_approval_flow.mmd` (报销审批流), `cjk_order_architecture.mmd` (电商订单微服务架构), `cicd_pipeline.mmd`, `user_auth_flow.mmd` (登录鉴权), `decision_tree.mmd` (故障应急决策树).
 - Regenerate everything with `python3 benches/render_themes_gallery.py` (requires `Pillow`).
 
@@ -178,10 +221,15 @@ cargo clippy --all-targets -- -D warnings
 
 ### 内置主题与水墨手绘引擎简介
 
-- **8 套精心调校主题**：`default`（Mermaid 兼容）、`sketch` / `hand-drawn`（Excalidraw 手绘风）、`minimal` / `notion`（极简中性）、`dark` / `midnight`（GitHub 深色）、`blueprint`（工程蓝图网格）、`enterprise` / `colorful`（色盲友好语义配色）、`cjk-editorial` / `zh-clean`（飞书/Notion 中文文档风，1.52 倍行高 + 宽裕内边距）、`cjk-ink` / `shuimo`（水墨宣纸 + 朱砂印章红）。
+- **4 大流派 22 套规范命名主题（旧名称全部保留为别名）**：
+  - **编辑部与极简**：`default`（`mermaid`/`classic`）、`editorial`（`swiss`，瑞士纸墨 + 焦橙 `#bf4520` 单强调法则）、`zinc-light`（`minimal`/`notion`）、`zinc-dark`、`graphite`（`mono-print`/`neutral`，纯灰度打印友好）、`enterprise`（`colorful`/`redux-color` 色盲友好语义配色）。
+  - **开发者 IDE 双色派生**：`github-light`、`github-dark`（`dark`/`midnight`）、`tokyo-night`、`tokyo-night-storm`、`catppuccin-mocha`（`catppuccin`/`mocha`）、`catppuccin-latte`（`latte`）、`nord`、`dracula`、`solarized-light`、`solarized-dark`。
+  - **材质与手绘**：`sketch`（`hand-drawn`/`excalidraw`）、`sketch-dark`（`chalkboard` 黑板粉笔手绘）、`blueprint`（工程蓝图网格）、`terminal`（D2 终端风：零圆角 + 点阵容器 + 双线外框 + 磷光橙单强调）。
+  - **中文专属**：`cjk-editorial`（`zh-clean`/`chinese-editorial`，1.52 倍行高 + 宽裕内边距）、`cjk-ink`（`shuimo`/`ink-wash`，水墨宣纸 + 朱砂印章红）。
+- **双色派生与 WCAG 对比度契约**：`Theme::from_bg_fg(bg, fg, opts)` 仅需背景色与前景墨色（可选 `accent`/`line`/`surface`/`border`）即可自动混色派生全图配色，并沿同一色相自动保证文字 **≥ 4.5:1**、描边与连线 **≥ 3.0:1**；`grf themes` 按流派分组展示明暗标签与实测对比度。
 - **纯 Rust 确定性手绘**：基于 SplitMix64 + 元素 ID 稳定哈希生成平滑二次贝塞尔双笔触、轻微转角出头与可选 `hachure` / `zigzag` 排线填充；同一 `--seed` 在 Native 与 WASM 上输出逐字节一致，SVG 与 PNG 共用同一套几何路径。
-- **Mermaid 配置兼容**：直接支持 `%%{init: {"theme": "cjk-ink", "themeVariables": {...}}}%%`，并扩展 `style: "hand-drawn"`、`roughness`、`fillStyle`、`lineHeight`、`padding` 等参数；也可通过 `--theme-file custom.json` 覆写任意主题。
-- **视觉画廊与模板**：打开 [`benches/themes_gallery.html`](benches/themes_gallery.html) 查看 6 套中文/架构模板在全部 8 套主题下的内联 SVG 效果，或查看 [`benches/results/theme_overview.png`](benches/results/theme_overview.png) 等合成对比图。
+- **Mermaid 配置兼容**：直接支持 `%%{init: {"theme": "tokyo-night", "themeVariables": {...}}}%%`，并扩展 `bg`/`fg`/`accent`、`style: "hand-drawn"`、`roughness`、`fillStyle`、`lineHeight`、`padding` 等参数；也可通过 `--theme-file custom.json` 自定义双色主题。
+- **视觉画廊与模板**：打开 [`benches/themes_gallery.html`](benches/themes_gallery.html) 查看 4 大流派全部 22 套主题的内联 SVG 效果，或查看 [`theme_families_editorial.png`](benches/results/theme_families_editorial.png)、[`theme_families_ide.png`](benches/results/theme_families_ide.png)、[`theme_families_material.png`](benches/results/theme_families_material.png)、[`theme_families_cjk.png`](benches/results/theme_families_cjk.png) 合成对比图。
 
 ---
 
@@ -267,7 +315,7 @@ src/
     order.rs        Dummy-node expansion, barycenter/median sweeps, adjacent transpose
     coord.rs        Size-aware rank/cross coordinates with neighbor-median relaxation
     route.rs        Planar port spreading, gap track channel routing, cluster ring stitching, labels
-  theme.rs          Built-in Theme presets, semantic NodeRoles, Mermaid themeVariables, custom JSON
+  theme.rs          22 canonical Theme presets in 4 families, Theme::from_bg_fg, WCAG contrast, NodeRoles, themeVariables
   scene.rs          Shared Scene graph (shapes, paths, markers, positioned text, grid, sketch config)
   render/
     mod.rs          Diagram + LayoutResult + Theme -> Scene; rounded/smooth/step curve builder

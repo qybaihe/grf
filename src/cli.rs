@@ -26,9 +26,11 @@ OPTIONS:
         --scale <N>       PNG raster scale factor (default: 2.0)
         --lint            Also run geometry lint during `render` (report on stderr)
         --font <PATH>     Load an extra .ttf/.otf/.ttc font (e.g. full CJK or LXGW WenKai)
-        --theme <NAME>    Built-in theme preset (default, sketch, minimal, dark, blueprint,
-                          enterprise, cjk-editorial, cjk-ink). Overrides %%{init}%% theme.
-        --theme-file <P>  Custom theme JSON overrides (extends a preset or themeVariables)
+        --theme <NAME>    Built-in theme preset (editorial, zinc-light, tokyo-night,
+                          catppuccin-mocha, github-dark, sketch, sketch-dark, terminal,
+                          cjk-editorial, cjk-ink, ...; run `grf themes` for all 22).
+                          Overrides %%{init}%% theme; legacy names work as aliases.
+        --theme-file <P>  Custom theme JSON (bg+fg two-color derivation, or extends a preset)
         --seed <U64>      Deterministic seed for hand-drawn sketch strokes
     -h, --help            Print help
     -V, --version         Print version
@@ -320,20 +322,37 @@ fn build_engine(args: &Args) -> Result<Engine, String> {
 }
 
 fn print_themes() {
-    println!("Built-in grf themes / 内置主题 (use `grf render <file> --theme <name>`):\n");
-    for t in builtin_themes() {
-        let kind = match t.style {
-            ThemeStyle::HandDrawn(_) => "hand-drawn",
-            ThemeStyle::Crisp => "crisp",
-        };
-        let aliases = if t.aliases.is_empty() {
-            String::new()
-        } else {
-            format!(" (aliases: {})", t.aliases.join(", "))
-        };
-        println!("  {:<15} [{kind}]{aliases}", t.name);
-        println!("      EN: {}", t.description_en);
-        println!("      中文: {}\n", t.description_zh);
+    use grf::theme::ThemeFamily;
+    println!("Built-in grf themes / 内置主题 (use `grf render <file> --theme <name>`):");
+    let themes = builtin_themes();
+    for family in ThemeFamily::ALL {
+        println!("\n{} / {}", family.title_en(), family.title_zh());
+        for t in themes.iter().filter(|t| t.family == family) {
+            let kind = match t.style {
+                ThemeStyle::HandDrawn(_) => "hand-drawn",
+                ThemeStyle::Crisp => "crisp",
+            };
+            let aliases = if t.aliases.is_empty() {
+                String::new()
+            } else {
+                format!(" (aliases: {})", t.aliases.join(", "))
+            };
+            let c = t.contrast_report();
+            let badge = if c.passes_wcag() { "WCAG AA" } else { "legacy" };
+            println!(
+                "  {:<18} [{}, {}]{}",
+                t.name,
+                t.mode_badge(),
+                kind,
+                aliases
+            );
+            println!("      EN: {}", t.description_en);
+            println!("      中文: {}", t.description_zh);
+            println!(
+                "      {} · text {:.1}:1 · edge-label {:.1}:1 · border {:.1}:1 · line {:.1}:1",
+                badge, c.node_text, c.edge_text, c.node_border, c.connector
+            );
+        }
     }
 }
 

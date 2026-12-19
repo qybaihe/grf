@@ -1,7 +1,8 @@
 use grf::scene::Color;
 use grf::theme::{
-    builtin_themes, get_theme, parse_theme_file, resolve_theme, NodeRole, SketchConfig, SketchFill,
-    ThemeStyle,
+    builtin_themes, contrast_ratio, get_theme, mix_linear, mix_srgb, parse_theme_file,
+    relative_luminance, resolve_theme, NodeRole, SketchConfig, SketchFill, Theme, ThemeDerivation,
+    ThemeFamily, ThemeStyle,
 };
 use grf::{
     layout_with_theme, parse, render_png_with_theme, render_svg, render_svg_with_theme, Engine,
@@ -28,14 +29,32 @@ fn scratch_dir(tag: &str) -> PathBuf {
 #[test]
 fn all_builtin_themes_and_aliases_resolve() {
     let themes = builtin_themes();
-    assert!(themes.len() >= 8, "expected at least 8 built-in themes");
+    assert!(
+        themes.len() >= 22,
+        "expected at least 22 built-in themes, got {}",
+        themes.len()
+    );
     let expected = [
         "default",
-        "sketch",
-        "minimal",
-        "dark",
-        "blueprint",
+        "editorial",
+        "zinc-light",
+        "zinc-dark",
+        "graphite",
         "enterprise",
+        "github-light",
+        "github-dark",
+        "tokyo-night",
+        "tokyo-night-storm",
+        "catppuccin-mocha",
+        "catppuccin-latte",
+        "nord",
+        "dracula",
+        "solarized-light",
+        "solarized-dark",
+        "sketch",
+        "sketch-dark",
+        "blueprint",
+        "terminal",
         "cjk-editorial",
         "cjk-ink",
     ];
@@ -47,11 +66,27 @@ fn all_builtin_themes_and_aliases_resolve() {
     }
     for (alias, canonical) in [
         ("hand-drawn", "sketch"),
-        ("notion", "minimal"),
-        ("midnight", "dark"),
+        ("excalidraw", "sketch"),
+        ("minimal", "zinc-light"),
+        ("notion", "zinc-light"),
+        ("swiss", "editorial"),
+        ("mono-print", "graphite"),
+        ("neutral", "graphite"),
+        ("dark", "github-dark"),
+        ("midnight", "github-dark"),
+        ("catppuccin", "catppuccin-mocha"),
+        ("mocha", "catppuccin-mocha"),
+        ("latte", "catppuccin-latte"),
+        ("chalkboard", "sketch-dark"),
+        ("redux-color", "enterprise"),
         ("colorful", "enterprise"),
+        ("classic", "default"),
+        ("mermaid", "default"),
         ("zh-clean", "cjk-editorial"),
+        ("chinese-editorial", "cjk-editorial"),
         ("shuimo", "cjk-ink"),
+        ("ink-wash", "cjk-ink"),
+        ("Tokyo-Night", "tokyo-night"),
         ("SKETCH", "sketch"),
         ("CJK-Ink", "cjk-ink"),
     ] {
@@ -63,10 +98,154 @@ fn all_builtin_themes_and_aliases_resolve() {
     }
     assert!(get_theme("does-not-exist").is_none());
     assert!(get_theme("sketch").unwrap().style.is_hand_drawn());
+    assert!(get_theme("sketch-dark").unwrap().style.is_hand_drawn());
+    assert!(get_theme("sketch-dark").unwrap().is_dark());
     assert!(get_theme("cjk-ink").unwrap().style.is_hand_drawn());
     assert!(get_theme("blueprint").unwrap().grid.is_some());
+    let term = get_theme("terminal").unwrap();
+    assert_eq!(term.corner_radius, 0.0);
+    assert!(term.outer_frame.is_some());
+    assert!(term.cluster_dots.is_some());
+    assert_eq!(term.family, ThemeFamily::MaterialSketch);
     assert!((get_theme("cjk-editorial").unwrap().line_height - 1.52).abs() < 1e-6);
     assert!(get_theme("cjk-ink").unwrap().padding >= 17.0);
+}
+
+#[test]
+fn wcag_contrast_contract_holds_for_every_builtin_theme() {
+    assert!((relative_luminance(Color::rgb(0, 0, 0))).abs() < 1e-9);
+    assert!((relative_luminance(Color::rgb(255, 255, 255)) - 1.0).abs() < 1e-9);
+    assert!((contrast_ratio(Color::rgb(0, 0, 0), Color::rgb(255, 255, 255)) - 21.0).abs() < 1e-9);
+    assert!(
+        (contrast_ratio(Color::rgb(0x77, 0x88, 0x99), Color::rgb(0x77, 0x88, 0x99)) - 1.0).abs()
+            < 1e-9
+    );
+
+    for t in builtin_themes() {
+        let c = t.contrast_report();
+        assert!(
+            c.node_text >= 4.5,
+            "{}: node text contrast {:.2}:1 < 4.5:1",
+            t.name,
+            c.node_text
+        );
+        assert!(
+            c.edge_text >= 4.5,
+            "{}: edge-label text contrast {:.2}:1 < 4.5:1",
+            t.name,
+            c.edge_text
+        );
+        assert!(
+            c.cluster_text >= 4.5,
+            "{}: cluster title contrast {:.2}:1 < 4.5:1",
+            t.name,
+            c.cluster_text
+        );
+        assert!(
+            c.node_border >= 3.0,
+            "{}: node border contrast {:.2}:1 < 3.0:1",
+            t.name,
+            c.node_border
+        );
+        assert!(
+            c.connector >= 3.0,
+            "{}: connector contrast {:.2}:1 < 3.0:1",
+            t.name,
+            c.connector
+        );
+        assert!(c.passes_wcag(), "{} failed WCAG contract: {:?}", t.name, c);
+    }
+}
+
+#[test]
+fn two_color_derivation_from_bg_fg_and_custom_json() {
+    let bg = Color::rgb(0x1a, 0x1b, 0x26);
+    let fg = Color::rgb(0xa9, 0xb1, 0xd6);
+    let accent = Color::rgb(0x7a, 0xa2, 0xf7);
+    let surface = Color::rgb(0x24, 0x28, 0x3b);
+    let t = Theme::from_bg_fg(
+        bg,
+        fg,
+        ThemeDerivation {
+            accent: Some(accent),
+            surface: Some(surface),
+            ..ThemeDerivation::default()
+        },
+    );
+    assert_eq!(t.background, bg);
+    assert_eq!(t.node_text(), fg);
+    assert_eq!(t.node_fill(), surface);
+    assert_eq!(t.arrow_color, Some(accent));
+    assert_eq!(t.cluster_fill, mix_srgb(bg, fg, 0.05));
+    assert!(t.contrast_report().passes_wcag());
+
+    // Pure bg+fg derivation without optional overrides.
+    let minimal = Theme::from_bg_fg(
+        Color::rgb(255, 255, 255),
+        Color::rgb(20, 24, 32),
+        ThemeDerivation::default(),
+    );
+    assert_eq!(
+        minimal.node_fill(),
+        mix_srgb(Color::rgb(255, 255, 255), Color::rgb(20, 24, 32), 0.04)
+    );
+    assert!(minimal.contrast_report().passes_wcag());
+
+    // Linear-light mixing differs from gamma sRGB mixing at midpoint.
+    assert_ne!(
+        mix_srgb(Color::rgb(0, 0, 0), Color::rgb(255, 255, 255), 0.5),
+        mix_linear(Color::rgb(0, 0, 0), Color::rgb(255, 255, 255), 0.5)
+    );
+
+    // Two-color custom theme via --theme-file JSON.
+    let parsed = parse_theme_file(
+        r##"{"bg": "#fdf6e3", "fg": "#586e75", "accent": "#268bd2", "line": "#268bd2"}"##,
+        None,
+    )
+    .unwrap();
+    assert_eq!(parsed.background, Color::rgb(0xfd, 0xf6, 0xe3));
+    assert_eq!(parsed.node_text(), Color::rgb(0x58, 0x6e, 0x75));
+    assert!(parsed.contrast_report().passes_wcag());
+
+    // Two-color custom theme via %%{init}%% themeVariables.
+    let d = parse(
+        r##"%%{init: {"themeVariables": {"bg": "#1e1e2e", "fg": "#cdd6f4", "accent": "#cba6f7"}}}%%
+flowchart LR
+  A[Hello] -->|go| B{OK?}
+"##,
+    )
+    .unwrap();
+    let resolved = resolve_theme(None, &d.config.theme_variables, None);
+    assert_eq!(resolved.background, Color::rgb(0x1e, 0x1e, 0x2e));
+    assert!(resolved.contrast_report().passes_wcag());
+}
+
+#[test]
+fn sketch_dark_determinism_and_terminal_frame_rendering() {
+    let src =
+        std::fs::read_to_string(manifest_dir().join("examples/themes/shape_showcase.mmd")).unwrap();
+    let d = parse(&src).unwrap();
+    let fonts = FontSet::embedded();
+    let sk = get_theme("sketch-dark").unwrap();
+    let l = layout_with_theme(&d, &fonts, &sk);
+    let svg1 = render_svg_with_theme(&d, &l, &sk);
+    let svg2 = render_svg_with_theme(&d, &l, &sk);
+    let png1 = render_png_with_theme(&d, &l, &sk, 1.0).unwrap();
+    let png2 = render_png_with_theme(&d, &l, &sk, 1.0).unwrap();
+    assert_eq!(svg1, svg2);
+    assert_eq!(png1, png2);
+    let sk_other = sk.clone().with_seed(987);
+    assert_ne!(svg1, render_svg_with_theme(&d, &l, &sk_other));
+    assert_ne!(png1, render_png_with_theme(&d, &l, &sk_other, 1.0).unwrap());
+
+    let term = get_theme("terminal").unwrap();
+    let lt = layout_with_theme(&d, &fonts, &term);
+    let tsvg = render_svg_with_theme(&d, &lt, &term);
+    assert!(tsvg.contains("class=\"outer-frame\""));
+    assert!(tsvg.contains("class=\"cluster-dots\""));
+    assert!(tsvg.contains("monospace"));
+    let tpng = render_png_with_theme(&d, &lt, &term, 1.0).unwrap();
+    assert!(tiny_skia::Pixmap::decode_png(&tpng).is_ok());
 }
 
 #[test]
@@ -137,7 +316,7 @@ flowchart LR
         &d.config.theme_variables,
         Some(&override_theme),
     );
-    assert_eq!(resolved.name, "minimal");
+    assert_eq!(resolved.name, "zinc-light");
     assert_eq!(resolved.background, Color::rgb(0x10, 0x14, 0x18));
 }
 
@@ -299,15 +478,40 @@ fn cli_themes_list_theme_flag_seed_and_custom_theme_file() {
     let out = Command::new(bin()).args(["themes"]).output().unwrap();
     assert!(out.status.success());
     let list_stdout = String::from_utf8_lossy(&out.stdout);
+    for family_header in [
+        "Editorial & Minimal",
+        "Developer IDE",
+        "Material & Sketch",
+        "CJK / Chinese",
+    ] {
+        assert!(
+            list_stdout.contains(family_header),
+            "grf themes missing family {family_header}"
+        );
+    }
     for name in [
         "default",
+        "editorial",
+        "zinc-light",
+        "zinc-dark",
+        "graphite",
+        "tokyo-night",
+        "catppuccin-mocha",
+        "catppuccin-latte",
+        "nord",
+        "dracula",
+        "solarized-light",
+        "solarized-dark",
+        "github-light",
+        "github-dark",
         "sketch",
-        "minimal",
-        "dark",
+        "sketch-dark",
         "blueprint",
+        "terminal",
         "enterprise",
         "cjk-editorial",
         "cjk-ink",
+        "WCAG AA",
     ] {
         assert!(list_stdout.contains(name), "grf themes missing {name}");
     }

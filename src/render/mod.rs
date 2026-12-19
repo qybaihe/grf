@@ -34,6 +34,8 @@ pub fn build_scene_with_theme(diagram: &Diagram, layout: &LayoutResult, theme: &
         font_family: theme.font_family.clone(),
         grid: theme.grid,
         sketch: sketch_cfg,
+        cluster_dots: theme.cluster_dots,
+        outer_frame: theme.outer_frame,
         clusters: Vec::new(),
         edges: Vec::new(),
         nodes: Vec::new(),
@@ -75,7 +77,7 @@ pub fn build_scene_with_theme(diagram: &Diagram, layout: &LayoutResult, theme: &
                 rect: cl.rect,
                 rx: theme.cluster_radius,
             },
-            fill: Some(fill),
+            fill: if theme.cluster_dots.is_some() { None } else { Some(fill) },
             stroke: Some(StrokeStyle {
                 color: stroke_color,
                 width: style.stroke_width.unwrap_or(theme.cluster_stroke_width),
@@ -148,11 +150,16 @@ pub fn build_scene_with_theme(diagram: &Diagram, layout: &LayoutResult, theme: &
             width,
             dash,
         };
+        let marker_stroke = StrokeStyle {
+            color: theme.arrow_color.unwrap_or(stroke.color),
+            dash: None,
+            ..stroke.clone()
+        };
         let (start_marker, start_trim) = build_edge_marker_styled(
             edge.head_start,
             el.points[0],
             Point::new(-el.start_tangent.x, -el.start_tangent.y),
-            &stroke,
+            &marker_stroke,
             theme.background,
             theme.arrowhead,
         );
@@ -160,7 +167,7 @@ pub fn build_scene_with_theme(diagram: &Diagram, layout: &LayoutResult, theme: &
             edge.head_end,
             *el.points.last().unwrap(),
             el.end_tangent,
-            &stroke,
+            &marker_stroke,
             theme.background,
             theme.arrowhead,
         );

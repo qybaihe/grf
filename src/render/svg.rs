@@ -37,6 +37,15 @@ pub fn render_svg(scene: &Scene) -> String {
     if !scene.clusters.is_empty() {
         s.push_str("  <g class=\"clusters\">\n");
         for (i, c) in scene.clusters.iter().enumerate() {
+            if let (Some(col), DrawGeometry::Rect { rect, .. }) = (scene.cluster_dots, &c.geometry) {
+                let dots = crate::render::sketch::dot_grid_cmds(rect, 10.0);
+                let _ = writeln!(
+                    s,
+                    r##"    <path class="cluster-dots" d="{}" fill="none"{}/>"##,
+                    path_to_svg(&dots),
+                    stroke_attrs(&StrokeStyle { color: col, width: 1.6, dash: None }),
+                );
+            }
             if let Some(cfg) = &scene.sketch {
                 write_sketch_shape(&mut s, c, i, cfg, "cluster", true);
             } else {
@@ -149,6 +158,17 @@ pub fn render_svg(scene: &Scene) -> String {
             s.push_str("</text>\n");
         }
         s.push_str("  </g>\n");
+    }
+    if let Some(col) = scene.outer_frame {
+        let cmds = crate::render::sketch::outer_frame_cmds(scene.width, scene.height);
+        if !cmds.is_empty() {
+            let _ = writeln!(
+                s,
+                r##"  <path class="outer-frame" d="{}" fill="none"{}/>"##,
+                path_to_svg(&cmds),
+                stroke_attrs(&StrokeStyle { color: col, width: 1.0, dash: None }),
+            );
+        }
     }
     s.push_str("</svg>\n");
     s

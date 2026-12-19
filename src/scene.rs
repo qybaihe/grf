@@ -232,6 +232,8 @@ pub struct Scene {
     pub font_family: String,
     pub grid: Option<GridStyle>,
     pub sketch: Option<SketchConfig>,
+    pub cluster_dots: Option<Color>,
+    pub outer_frame: Option<Color>,
     /// Cluster rectangles back-to-front (outer clusters first).
     pub clusters: Vec<ShapePrimitive>,
     pub edges: Vec<EdgePrimitive>,

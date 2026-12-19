@@ -45,6 +45,12 @@ pub fn render_png(scene: &Scene, fonts: &FontSet, scale: f64) -> Result<Vec<u8>,
     }
 
     for (i, shape) in scene.clusters.iter().enumerate() {
+        if let (Some(col), DrawGeometry::Rect { rect, .. }) = (scene.cluster_dots, &shape.geometry) {
+            let dots = crate::render::sketch::dot_grid_cmds(rect, 10.0);
+            if let Some(path) = cmds_to_path(&dots) {
+                stroke_path(&mut pixmap, &path, &StrokeStyle { color: col, width: 1.6, dash: None }, xf);
+            }
+        }
         if let Some(cfg) = &scene.sketch {
             draw_sketch_shape(&mut pixmap, shape, i, cfg, "cluster", true, xf);
         } else {
@@ -160,6 +166,13 @@ pub fn render_png(scene: &Scene, fonts: &FontSet, scale: f64) -> Result<Vec<u8>,
                     prev = None;
                 }
             }
+        }
+    }
+
+    if let Some(col) = scene.outer_frame {
+        let cmds = crate::render::sketch::outer_frame_cmds(scene.width, scene.height);
+        if let Some(path) = cmds_to_path(&cmds) {
+            stroke_path(&mut pixmap, &path, &StrokeStyle { color: col, width: 1.0, dash: None }, xf);
         }
     }
 
