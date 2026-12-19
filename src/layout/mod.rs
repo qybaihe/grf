@@ -1,3 +1,4 @@
+pub mod compound;
 pub mod coord;
 pub mod dag;
 pub mod order;
@@ -10,6 +11,7 @@ use crate::geom::{round2, Point, Rect, Size};
 use crate::layout::coord::assign_coordinates;
 use crate::layout::order::LayeredGraph;
 use crate::shape::{shape_size, text_offset};
+use crate::sorted_map::SortedMap;
 use std::collections::BTreeMap;
 
 #[derive(Debug, Clone)]
@@ -81,14 +83,15 @@ pub(crate) struct ScopeGeom {
     pub size: Size,
     pub dir: Direction,
     /// Node index -> local center + rank.
-    pub node_centers: BTreeMap<usize, (Point, usize)>,
+    pub node_centers: SortedMap<usize, (Point, usize)>,
     /// Child subgraph index -> local top-left + rank.
-    pub cluster_origins: BTreeMap<usize, (Point, Option<usize>)>,
+    pub cluster_origins: SortedMap<usize, (Point, Option<usize>)>,
     pub local_edges: Vec<LocalEdgeGeom>,
     pub rank_spans: Vec<(f64, f64)>,
     pub gaps: Vec<f64>,
     pub children_rect: Rect,
     pub external_channels: usize,
+    pub flat_clusters: Vec<ClusterLayout>,
 }
 
 pub(crate) struct LayoutEngine<'a> {
@@ -97,16 +100,19 @@ pub(crate) struct LayoutEngine<'a> {
     pub node_sizes: Vec<Size>,
     pub node_texts: Vec<TextLayout>,
     pub cluster_titles: Vec<TextLayout>,
-    pub node_idx: BTreeMap<String, usize>,
-    pub sg_idx: BTreeMap<String, usize>,
-    pub scopes: BTreeMap<Option<usize>, ScopeGeom>,
+    pub node_idx: SortedMap<String, usize>,
+    pub sg_idx: SortedMap<String, usize>,
+    pub scopes: SortedMap<Option<usize>, ScopeGeom>,
     /// Number of edges crossing each cluster's border (for padding channels).
     pub external_counts: Vec<usize>,
+    /// Scope that actually routed each edge (flattened edges belong to their
+    /// compound root scope rather than their syntactic LCA subgraph).
+    pub edge_scope: Vec<Option<usize>>,
 }
 
 pub fn layout(diagram: &Diagram, fonts: &FontSet) -> LayoutResult {
     let cfg = &diagram.config;
-    let mut node_idx = BTreeMap::new();
+    let mut node_idx = SortedMap::new();
     let mut node_sizes = Vec::with_capacity(diagram.nodes.len());
     let mut node_texts = Vec::with_capacity(diagram.nodes.len());
     for (i, node) in diagram.nodes.iter().enumerate() {
@@ -116,7 +122,7 @@ pub fn layout(diagram: &Diagram, fonts: &FontSet) -> LayoutResult {
         node_texts.push(text);
         node_sizes.push(size);
     }
-    let mut sg_idx = BTreeMap::new();
+    let mut sg_idx = SortedMap::new();
     let mut cluster_titles = Vec::with_capacity(diagram.subgraphs.len());
     for (i, sg) in diagram.subgraphs.iter().enumerate() {
         sg_idx.insert(sg.id.clone(), i);
@@ -131,8 +137,9 @@ pub fn layout(diagram: &Diagram, fonts: &FontSet) -> LayoutResult {
         cluster_titles,
         node_idx,
         sg_idx,
-        scopes: BTreeMap::new(),
+        scopes: SortedMap::new(),
         external_counts: vec![0; diagram.subgraphs.len()],
+        edge_scope: vec![None; diagram.edges.len()],
     };
 
     engine.compute_external_counts();
@@ -246,7 +253,11 @@ impl<'a> LayoutEngine<'a> {
         self.diagram.effective_direction(id)
     }
 
-        fn layout_scope(&mut self, scope: Option<usize>) {
+    
+    fn layout_scope(&mut self, scope: Option<usize>) {
+        if compound::try_layout_compound(self, scope) {
+            return;
+        }
         let dir = self.scope_dir(scope);
         let cfg = &self.diagram.config;
 
@@ -286,7 +297,7 @@ impl<'a> LayoutEngine<'a> {
         }
 
         let n = participants.len();
-        let part_to_v: BTreeMap<Participant, usize> = participants
+        let part_to_v: SortedMap<Participant, usize> = participants
             .iter()
             .enumerate()
             .map(|(i, p)| (*p, i))
@@ -364,7 +375,7 @@ impl<'a> LayoutEngine<'a> {
             max_y = max_y.max(pt.y + h * 0.5);
         }
         // Also include dummy waypoints in bounds.
-        let mut dummy_pts: BTreeMap<usize, Point> = BTreeMap::new();
+        let mut dummy_pts: SortedMap<usize, Point> = SortedMap::new();
         for (v, &(cross, main)) in coords.coords.iter().enumerate().skip(n) {
             let pt = canonical_to_xy(cross, main, dir);
             dummy_pts.insert(v, pt);
@@ -453,9 +464,9 @@ impl<'a> LayoutEngine<'a> {
         let (rank_spans, gaps) = transform_rank_geometry(&coords.rank_spans, &coords.gaps, dir, shift_x, shift_y);
 
         // Build participant boxes for local routing.
-        let mut boxes: BTreeMap<usize, Rect> = BTreeMap::new();
-        let mut node_centers = BTreeMap::new();
-        let mut cluster_origins = BTreeMap::new();
+        let mut boxes: SortedMap<usize, Rect> = SortedMap::new();
+        let mut node_centers = SortedMap::new();
+        let mut cluster_origins = SortedMap::new();
         for (v, p) in participants.iter().enumerate() {
             let sz = full_sizes[v];
             let c = centers[v];
@@ -481,11 +492,16 @@ impl<'a> LayoutEngine<'a> {
             &layered,
             &dummy_pts,
             &edge_ids,
+            None,
             &reversed,
             &self_loops,
             &gaps,
             size,
+            &[],
         );
+        for le in &local_edges {
+            self.edge_scope[le.edge_id] = scope;
+        }
 
         self.scopes.insert(
             scope,
@@ -499,10 +515,12 @@ impl<'a> LayoutEngine<'a> {
                 gaps,
                 children_rect,
                 external_channels: ext_channels,
+                flat_clusters: Vec::new(),
             },
         );
     }
 
+    
     fn assemble(&self) -> LayoutResult {
         let cfg = &self.diagram.config;
         let mut nodes = BTreeMap::new();
@@ -621,6 +639,7 @@ impl<'a> LayoutEngine<'a> {
         }
     }
 
+    
     fn place_scope(
         &self,
         scope: Option<usize>,
@@ -631,7 +650,7 @@ impl<'a> LayoutEngine<'a> {
         let Some(sg) = self.scopes.get(&scope) else {
             return;
         };
-        for (&ni, &(c, rank)) in &sg.node_centers {
+        for (&ni, &(c, rank)) in sg.node_centers.iter() {
             let node = &self.diagram.nodes[ni];
             let center = Point::new(c.x + origin.x, c.y + origin.y);
             let rect = Rect::from_center(center, self.node_sizes[ni]);
@@ -650,7 +669,7 @@ impl<'a> LayoutEngine<'a> {
                 },
             );
         }
-        for (&si, &(tl, child_rank)) in &sg.cluster_origins {
+        for (&si, &(tl, child_rank)) in sg.cluster_origins.iter() {
             let sub = &self.diagram.subgraphs[si];
             let child = &self.scopes[&Some(si)];
             let top_left = Point::new(tl.x + origin.x, tl.y + origin.y);
@@ -702,6 +721,16 @@ impl<'a> LayoutEngine<'a> {
             );
             self.place_scope(Some(si), top_left, nodes, clusters);
         }
+        for cl in &sg.flat_clusters {
+            let mut placed = cl.clone();
+            placed.rect.x += origin.x;
+            placed.rect.y += origin.y;
+            placed.title_origin.x += origin.x;
+            placed.title_origin.y += origin.y;
+            placed.children_rect.x += origin.x;
+            placed.children_rect.y += origin.y;
+            clusters.insert(placed.id.clone(), placed);
+        }
     }
 }
 
@@ -714,7 +743,7 @@ pub(crate) fn canonical_to_xy(cross: f64, main: f64, dir: Direction) -> Point {
     }
 }
 
-fn transform_rank_geometry(
+pub(crate) fn transform_rank_geometry(
     spans: &[(f64, f64)],
     gaps: &[f64],
     dir: Direction,

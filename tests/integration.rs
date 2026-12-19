@@ -251,6 +251,7 @@ fn svg_and_png_outputs_valid_for_all_fixtures() {
         assert_eq!(h, (scene.height * scale).ceil() as u32);
         let decoded = tiny_skia::Pixmap::decode_png(&png).expect("PNG should decode");
         assert_eq!(decoded.width(), w);
+        assert_eq!(decoded.height(), h);
         assert!(decoded.pixels().iter().any(|p| p.red() < 200 || p.green() < 200));
     }
 }

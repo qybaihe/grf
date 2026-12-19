@@ -1,15 +1,15 @@
 {
   "summary": {
     "environment": {
-      "date_utc": "2026-12-18T10:54:32Z",
+      "date_utc": "2026-12-19T13:33:14Z",
       "platform": "macOS-27.2.1-arm64-arm-64bit",
       "cpu": "Apple M5 Pro",
       "logical_cpus": 15,
       "ram_bytes": 25769803776,
       "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25) (Homebrew)",
       "cargo_version": "cargo 1.100.1 (3acc79c0c 2026-11-05) (Homebrew)",
-      "grf_binary_bytes": 1992256,
-      "grf_git_sha": "b4dd444",
+      "grf_binary_bytes": 1894032,
+      "grf_git_sha": "0f9110a",
       "mmdc": {
         "mermaid_cli_version": "12.2.0",
         "mermaid_version": "12.4.1",
@@ -22,15 +22,13 @@
         "chrome_app_bundle_bytes": 1574502772,
         "puppeteer_cache_bytes": 62056496,
         "install_footprint_bytes": 379395065
-      }
+      },
+      "phase": "2A"
     },
     "methodology": {
       "grf_runs_per_chart": 7,
-      "mmdc_runs_per_chart": 5,
-      "schedule": "1 warmup per tool, then interleaved shuffled per-process SVG renders (time.perf_counter)",
-      "peak_rss": "macOS /usr/bin/time -l 'maximum resident set size' (bytes) per process tree (mmdc includes Node + Chrome helpers)",
-      "rusage_children_maxrss_bytes": 417300480,
-      "crossings": "grf: `grf lint --format json` summary.total_edge_crossings AND svg_geometry.py on grf SVG; mmdc: svg_geometry.py Bezier-sampled SVG path intersections"
+      "mmdc_runs_per_chart": "reused from Phase 1B (5 interleaved runs/chart)",
+      "crossings": "grf: `grf lint` + svg_geometry.py on grf SVG; mmdc: cached Phase 1B svg_geometry.py"
     },
     "compatibility": {
       "grf_svg_pass": 20,
@@ -40,11 +38,11 @@
       "total": 20
     },
     "grf_cold_start": {
-      "median_of_chart_medians_ms": 8.194,
-      "mean_of_chart_medians_ms": 8.3,
-      "min_chart_median_ms": 5.522,
-      "max_chart_median_ms": 11.76,
-      "sum_of_chart_medians_ms": 166.003
+      "median_of_chart_medians_ms": 6.64,
+      "mean_of_chart_medians_ms": 9.458,
+      "min_chart_median_ms": 4.501,
+      "max_chart_median_ms": 20.633,
+      "sum_of_chart_medians_ms": 189.157
     },
     "mmdc_cold_start": {
       "median_of_chart_medians_ms": 1283.121,
@@ -53,40 +51,42 @@
       "max_chart_median_ms": 1429.681,
       "sum_of_chart_medians_ms": 25572.937
     },
-    "speedup_median_of_ratios": 159.84,
-    "speedup_ratio_of_sums": 154.05,
-    "grf_peak_rss_median_mb": 5.21,
-    "grf_peak_rss_max_mb": 5.42,
+    "speedup_median_of_ratios": 188.46,
+    "speedup_ratio_of_sums": 135.19,
+    "grf_peak_rss_median_mb": 5.08,
+    "grf_peak_rss_max_mb": 5.26,
     "mmdc_peak_rss_median_mb": 245.72,
     "mmdc_peak_rss_max_mb": 253.43,
-    "grf_total_lint_crossings": 302,
-    "grf_total_svg_crossings": 298,
+    "grf_total_lint_crossings": 58,
+    "grf_total_svg_crossings": 60,
     "mmdc_total_svg_crossings": 54,
     "grf_total_lint_errors": 0,
+    "phase1b_grf_total_lint_crossings": 302,
+    "phase1b_grf_total_svg_crossings": 298,
     "batch_20_charts": {
       "grf_sequential_processes_svg": {
         "runs": 2,
-        "median_ms": 177.346,
-        "p95_ms": 189.762,
-        "min_ms": 164.93,
-        "max_ms": 189.762,
-        "mean_ms": 177.346
+        "median_ms": 190.031,
+        "p95_ms": 191.655,
+        "min_ms": 188.406,
+        "max_ms": 191.655,
+        "mean_ms": 190.031
       },
       "grf_single_process_batch_svg": {
         "runs": 3,
-        "median_ms": 52.725,
-        "p95_ms": 52.744,
-        "min_ms": 50.272,
-        "max_ms": 52.744,
-        "mean_ms": 51.914
+        "median_ms": 109.1,
+        "p95_ms": 110.059,
+        "min_ms": 102.842,
+        "max_ms": 110.059,
+        "mean_ms": 107.334
       },
       "grf_single_process_batch_svg_and_png2x": {
         "runs": 2,
-        "median_ms": 1669.724,
-        "p95_ms": 1727.041,
-        "min_ms": 1612.408,
-        "max_ms": 1727.041,
-        "mean_ms": 1669.724
+        "median_ms": 2606.691,
+        "p95_ms": 2623.981,
+        "min_ms": 2589.4,
+        "max_ms": 2623.981,
+        "mean_ms": 2606.691
       },
       "mmdc_sequential_processes_svg": {
         "runs": 2,
@@ -138,23 +138,23 @@
         "png_ok": true,
         "timed_failures": 0,
         "svg_samples_ms": [
-          27.101,
-          8.394,
-          11.271,
-          8.997,
-          8.277,
-          7.762,
-          8.196
+          6.974,
+          14.98,
+          7.489,
+          7.137,
+          6.686,
+          6.601,
+          12.284
         ],
         "svg_stats": {
           "runs": 7,
-          "median_ms": 8.394,
-          "p95_ms": 27.101,
-          "min_ms": 7.762,
-          "max_ms": 27.101,
-          "mean_ms": 11.428
+          "median_ms": 7.137,
+          "p95_ms": 14.98,
+          "min_ms": 6.601,
+          "max_ms": 14.98,
+          "mean_ms": 8.879
         },
-        "peak_rss_bytes": 5341184
+        "peak_rss_bytes": 5259264
       },
       "mmdc": {
         "svg_ok": true,
@@ -178,63 +178,24 @@
         "peak_rss_bytes": 253427712
       },
       "grf_lint_errors": 0,
-      "grf_lint_warnings": 8,
-      "grf_crossings_lint": 12,
-      "grf_crossings_svg": 18,
+      "grf_lint_warnings": 3,
+      "grf_lint_infos": 0,
+      "grf_crossings_lint": 2,
+      "grf_crossings_svg": 2,
       "grf_svg_geom": {
-        "width": 1910.43,
-        "height": 2074.8,
-        "canvas_area": 3963760.2,
-        "aspect_ratio": 0.921,
+        "width": 3374.72,
+        "height": 1757.56,
+        "canvas_area": 5931272.9,
+        "aspect_ratio": 1.92,
         "nodes": 25,
         "edges": 27,
-        "edge_crossings": 18,
+        "edge_crossings": 2,
         "collinear_overlap_pairs": 0,
         "crossing_pairs": [
           {
-            "a": "edge-4",
-            "b": "edge-11",
-            "points": 1
-          },
-          {
-            "a": "edge-8",
-            "b": "edge-10",
-            "points": 1
-          },
-          {
-            "a": "edge-9",
-            "b": "edge-10",
-            "points": 1
-          },
-          {
-            "a": "edge-9",
-            "b": "edge-13",
-            "points": 1
-          },
-          {
-            "a": "edge-10",
-            "b": "edge-11",
-            "points": 1
-          },
-          {
-            "a": "edge-10",
-            "b": "edge-13",
-            "points": 1
-          },
-          {
-            "a": "edge-11",
-            "b": "edge-13",
-            "points": 1
-          },
-          {
-            "a": "edge-20",
-            "b": "edge-24",
-            "points": 1
-          },
-          {
             "a": "edge-23",
             "b": "edge-24",
-            "points": 10
+            "points": 2
           }
         ]
       },
@@ -250,7 +211,9 @@
         "collinear_overlap_pairs": 0,
         "crossing_pairs": []
       },
-      "speedup": 160.91
+      "phase1b_grf_crossings_lint": 12,
+      "phase1b_grf_crossings_svg": 18,
+      "speedup": 189.26
     },
     {
       "id": "02_airflow_retry_policies",
@@ -280,23 +243,23 @@
         "png_ok": true,
         "timed_failures": 0,
         "svg_samples_ms": [
-          8.484,
-          12.639,
-          8.802,
-          8.955,
-          10.208,
-          11.375,
-          8.246
+          11.921,
+          10.028,
+          9.613,
+          9.519,
+          10.328,
+          10.946,
+          10.674
         ],
         "svg_stats": {
           "runs": 7,
-          "median_ms": 8.955,
-          "p95_ms": 12.639,
-          "min_ms": 8.246,
-          "max_ms": 12.639,
-          "mean_ms": 9.815
+          "median_ms": 10.328,
+          "p95_ms": 11.921,
+          "min_ms": 9.519,
+          "max_ms": 11.921,
+          "mean_ms": 10.433
         },
-        "peak_rss_bytes": 5259264
+        "peak_rss_bytes": 5128192
       },
       "mmdc": {
         "svg_ok": true,
@@ -320,39 +283,20 @@
         "peak_rss_bytes": 246710272
       },
       "grf_lint_errors": 0,
-      "grf_lint_warnings": 7,
-      "grf_crossings_lint": 7,
-      "grf_crossings_svg": 7,
+      "grf_lint_warnings": 3,
+      "grf_lint_infos": 0,
+      "grf_crossings_lint": 3,
+      "grf_crossings_svg": 3,
       "grf_svg_geom": {
-        "width": 1994.74,
-        "height": 1503.0,
-        "canvas_area": 2998094.2,
-        "aspect_ratio": 1.327,
+        "width": 2074.56,
+        "height": 1377.0,
+        "canvas_area": 2856669.1,
+        "aspect_ratio": 1.507,
         "nodes": 17,
         "edges": 22,
-        "edge_crossings": 7,
+        "edge_crossings": 3,
         "collinear_overlap_pairs": 0,
         "crossing_pairs": [
-          {
-            "a": "edge-3",
-            "b": "edge-10",
-            "points": 1
-          },
-          {
-            "a": "edge-3",
-            "b": "edge-11",
-            "points": 1
-          },
-          {
-            "a": "edge-3",
-            "b": "edge-14",
-            "points": 1
-          },
-          {
-            "a": "edge-7",
-            "b": "edge-8",
-            "points": 1
-          },
           {
             "a": "edge-10",
             "b": "edge-17",
@@ -388,7 +332,9 @@
           }
         ]
       },
-      "speedup": 156.49
+      "phase1b_grf_crossings_lint": 7,
+      "phase1b_grf_crossings_svg": 7,
+      "speedup": 135.68
     },
     {
       "id": "03_fluidframework_tree",
@@ -420,23 +366,23 @@
         "png_ok": true,
         "timed_failures": 0,
         "svg_samples_ms": [
-          7.599,
-          6.272,
-          6.57,
-          22.847,
-          6.509,
-          7.017,
-          9.672
+          6.052,
+          5.506,
+          5.621,
+          7.454,
+          5.125,
+          5.008,
+          4.952
         ],
         "svg_stats": {
           "runs": 7,
-          "median_ms": 7.017,
-          "p95_ms": 22.847,
-          "min_ms": 6.272,
-          "max_ms": 22.847,
-          "mean_ms": 9.498
+          "median_ms": 5.506,
+          "p95_ms": 7.454,
+          "min_ms": 4.952,
+          "max_ms": 7.454,
+          "mean_ms": 5.674
         },
-        "peak_rss_bytes": 5242880
+        "peak_rss_bytes": 5046272
       },
       "mmdc": {
         "svg_ok": true,
@@ -461,6 +407,7 @@
       },
       "grf_lint_errors": 0,
       "grf_lint_warnings": 0,
+      "grf_lint_infos": 0,
       "grf_crossings_lint": 0,
       "grf_crossings_svg": 0,
       "grf_svg_geom": {
@@ -486,7 +433,9 @@
         "collinear_overlap_pairs": 0,
         "crossing_pairs": []
       },
-      "speedup": 168.46
+      "phase1b_grf_crossings_lint": 0,
+      "phase1b_grf_crossings_svg": 0,
+      "speedup": 214.72
     },
     {
       "id": "04_ragflow_syncer",
@@ -519,23 +468,23 @@
         "png_ok": true,
         "timed_failures": 0,
         "svg_samples_ms": [
-          7.832,
-          7.713,
-          6.839,
-          8.183,
-          11.783,
-          7.251,
-          7.65
+          15.673,
+          15.153,
+          15.5,
+          16.85,
+          15.608,
+          16.54,
+          16.23
         ],
         "svg_stats": {
           "runs": 7,
-          "median_ms": 7.713,
-          "p95_ms": 11.783,
-          "min_ms": 6.839,
-          "max_ms": 11.783,
-          "mean_ms": 8.179
+          "median_ms": 15.673,
+          "p95_ms": 16.85,
+          "min_ms": 15.153,
+          "max_ms": 16.85,
+          "mean_ms": 15.936
         },
-        "peak_rss_bytes": 5341184
+        "peak_rss_bytes": 5111808
       },
       "mmdc": {
         "svg_ok": true,
@@ -559,356 +508,22 @@
         "peak_rss_bytes": 245956608
       },
       "grf_lint_errors": 0,
-      "grf_lint_warnings": 61,
-      "grf_crossings_lint": 111,
-      "grf_crossings_svg": 102,
+      "grf_lint_warnings": 1,
+      "grf_lint_infos": 0,
+      "grf_crossings_lint": 1,
+      "grf_crossings_svg": 1,
       "grf_svg_geom": {
-        "width": 3825.0,
-        "height": 1035.98,
-        "canvas_area": 3962623.5,
-        "aspect_ratio": 3.692,
+        "width": 1842.0,
+        "height": 3401.93,
+        "canvas_area": 6266355.1,
+        "aspect_ratio": 0.541,
         "nodes": 18,
         "edges": 27,
-        "edge_crossings": 102,
-        "collinear_overlap_pairs": 1,
+        "edge_crossings": 1,
+        "collinear_overlap_pairs": 0,
         "crossing_pairs": [
           {
-            "a": "edge-0",
-            "b": "edge-1",
-            "points": 5
-          },
-          {
-            "a": "edge-0",
-            "b": "edge-2",
-            "points": 2
-          },
-          {
-            "a": "edge-0",
-            "b": "edge-4",
-            "points": 2
-          },
-          {
-            "a": "edge-0",
-            "b": "edge-7",
-            "points": 1
-          },
-          {
-            "a": "edge-0",
-            "b": "edge-8",
-            "points": 1
-          },
-          {
-            "a": "edge-0",
-            "b": "edge-9",
-            "points": 1
-          },
-          {
-            "a": "edge-0",
-            "b": "edge-12",
-            "points": 1
-          },
-          {
-            "a": "edge-0",
-            "b": "edge-13",
-            "points": 1
-          },
-          {
-            "a": "edge-0",
-            "b": "edge-16",
-            "points": 1
-          },
-          {
-            "a": "edge-0",
-            "b": "edge-17",
-            "points": 1
-          },
-          {
-            "a": "edge-1",
-            "b": "edge-2",
-            "points": 2
-          },
-          {
-            "a": "edge-1",
-            "b": "edge-4",
-            "points": 2
-          },
-          {
-            "a": "edge-1",
-            "b": "edge-7",
-            "points": 1
-          },
-          {
-            "a": "edge-1",
-            "b": "edge-8",
-            "points": 1
-          },
-          {
-            "a": "edge-1",
-            "b": "edge-9",
-            "points": 1
-          },
-          {
-            "a": "edge-1",
-            "b": "edge-12",
-            "points": 1
-          },
-          {
-            "a": "edge-1",
-            "b": "edge-13",
-            "points": 1
-          },
-          {
-            "a": "edge-1",
-            "b": "edge-16",
-            "points": 1
-          },
-          {
-            "a": "edge-1",
-            "b": "edge-17",
-            "points": 1
-          },
-          {
-            "a": "edge-2",
-            "b": "edge-3",
-            "points": 1
-          },
-          {
-            "a": "edge-2",
-            "b": "edge-4",
-            "points": 3
-          },
-          {
-            "a": "edge-2",
-            "b": "edge-5",
-            "points": 1
-          },
-          {
-            "a": "edge-2",
-            "b": "edge-7",
-            "points": 2
-          },
-          {
-            "a": "edge-2",
-            "b": "edge-8",
-            "points": 3
-          },
-          {
-            "a": "edge-2",
-            "b": "edge-9",
-            "points": 3
-          },
-          {
-            "a": "edge-2",
-            "b": "edge-12",
-            "points": 3
-          },
-          {
-            "a": "edge-2",
-            "b": "edge-13",
-            "points": 1
-          },
-          {
-            "a": "edge-2",
-            "b": "edge-16",
-            "points": 1
-          },
-          {
-            "a": "edge-2",
-            "b": "edge-17",
-            "points": 1
-          },
-          {
-            "a": "edge-3",
-            "b": "edge-8",
-            "points": 1
-          },
-          {
-            "a": "edge-4",
-            "b": "edge-7",
-            "points": 2
-          },
-          {
-            "a": "edge-4",
-            "b": "edge-8",
-            "points": 2
-          },
-          {
-            "a": "edge-4",
-            "b": "edge-9",
-            "points": 3
-          },
-          {
-            "a": "edge-4",
-            "b": "edge-12",
-            "points": 2
-          },
-          {
-            "a": "edge-4",
-            "b": "edge-13",
-            "points": 1
-          },
-          {
-            "a": "edge-4",
-            "b": "edge-16",
-            "points": 1
-          },
-          {
-            "a": "edge-4",
-            "b": "edge-17",
-            "points": 1
-          },
-          {
-            "a": "edge-7",
-            "b": "edge-8",
-            "points": 2
-          },
-          {
-            "a": "edge-7",
-            "b": "edge-9",
-            "points": 2
-          },
-          {
-            "a": "edge-7",
-            "b": "edge-10",
-            "points": 1
-          },
-          {
-            "a": "edge-7",
-            "b": "edge-12",
-            "points": 2
-          },
-          {
-            "a": "edge-7",
-            "b": "edge-13",
-            "points": 1
-          },
-          {
-            "a": "edge-7",
-            "b": "edge-16",
-            "points": 1
-          },
-          {
-            "a": "edge-7",
-            "b": "edge-17",
-            "points": 1
-          },
-          {
-            "a": "edge-8",
-            "b": "edge-9",
-            "points": 5
-          },
-          {
-            "a": "edge-8",
-            "b": "edge-10",
-            "points": 1
-          },
-          {
-            "a": "edge-8",
-            "b": "edge-12",
-            "points": 3
-          },
-          {
-            "a": "edge-8",
-            "b": "edge-13",
-            "points": 1
-          },
-          {
-            "a": "edge-8",
-            "b": "edge-16",
-            "points": 1
-          },
-          {
-            "a": "edge-8",
-            "b": "edge-17",
-            "points": 1
-          },
-          {
-            "a": "edge-9",
-            "b": "edge-12",
-            "points": 3
-          },
-          {
-            "a": "edge-9",
-            "b": "edge-13",
-            "points": 1
-          },
-          {
-            "a": "edge-9",
-            "b": "edge-16",
-            "points": 1
-          },
-          {
-            "a": "edge-9",
-            "b": "edge-17",
-            "points": 1
-          },
-          {
-            "a": "edge-12",
-            "b": "edge-13",
-            "points": 1
-          },
-          {
-            "a": "edge-12",
-            "b": "edge-16",
-            "points": 1
-          },
-          {
-            "a": "edge-12",
-            "b": "edge-17",
-            "points": 1
-          },
-          {
-            "a": "edge-13",
-            "b": "edge-16",
-            "points": 1
-          },
-          {
-            "a": "edge-13",
-            "b": "edge-17",
-            "points": 1
-          },
-          {
-            "a": "edge-13",
-            "b": "edge-19",
-            "points": 1
-          },
-          {
-            "a": "edge-13",
-            "b": "edge-24",
-            "points": 1
-          },
-          {
-            "a": "edge-14",
-            "b": "edge-19",
-            "points": 1
-          },
-          {
             "a": "edge-19",
-            "b": "edge-20",
-            "points": 1
-          },
-          {
-            "a": "edge-19",
-            "b": "edge-23",
-            "points": 1
-          },
-          {
-            "a": "edge-19",
-            "b": "edge-24",
-            "points": 2
-          },
-          {
-            "a": "edge-19",
-            "b": "edge-26",
-            "points": 1
-          },
-          {
-            "a": "edge-22",
-            "b": "edge-26",
-            "points": 1
-          },
-          {
-            "a": "edge-24",
             "b": "edge-25",
             "points": 1
           }
@@ -926,7 +541,9 @@
         "collinear_overlap_pairs": 0,
         "crossing_pairs": []
       },
-      "speedup": 158.87
+      "phase1b_grf_crossings_lint": 111,
+      "phase1b_grf_crossings_svg": 102,
+      "speedup": 78.18
     },
     {
       "id": "05_rustc_opaque_types",
@@ -957,23 +574,23 @@
         "png_ok": true,
         "timed_failures": 0,
         "svg_samples_ms": [
-          10.657,
-          8.564,
-          7.74,
-          11.638,
-          16.232,
-          7.897,
-          8.061
+          6.146,
+          5.729,
+          5.368,
+          5.047,
+          8.236,
+          4.783,
+          4.756
         ],
         "svg_stats": {
           "runs": 7,
-          "median_ms": 8.564,
-          "p95_ms": 16.232,
-          "min_ms": 7.74,
-          "max_ms": 16.232,
-          "mean_ms": 10.113
+          "median_ms": 5.368,
+          "p95_ms": 8.236,
+          "min_ms": 4.756,
+          "max_ms": 8.236,
+          "mean_ms": 5.724
         },
-        "peak_rss_bytes": 5029888
+        "peak_rss_bytes": 4800512
       },
       "mmdc": {
         "svg_ok": true,
@@ -998,13 +615,14 @@
       },
       "grf_lint_errors": 0,
       "grf_lint_warnings": 0,
+      "grf_lint_infos": 0,
       "grf_crossings_lint": 0,
       "grf_crossings_svg": 0,
       "grf_svg_geom": {
-        "width": 753.54,
-        "height": 838.52,
-        "canvas_area": 631858.4,
-        "aspect_ratio": 0.899,
+        "width": 836.34,
+        "height": 771.52,
+        "canvas_area": 645253.0,
+        "aspect_ratio": 1.084,
         "nodes": 10,
         "edges": 8,
         "edge_crossings": 0,
@@ -1023,7 +641,9 @@
         "collinear_overlap_pairs": 0,
         "crossing_pairs": []
       },
-      "speedup": 160.81
+      "phase1b_grf_crossings_lint": 0,
+      "phase1b_grf_crossings_svg": 0,
+      "speedup": 256.53
     },
     {
       "id": "06_doris_parquet_scan",
@@ -1052,23 +672,23 @@
         "png_ok": true,
         "timed_failures": 0,
         "svg_samples_ms": [
-          9.301,
-          9.602,
-          8.583,
-          9.148,
-          23.814,
-          8.953,
-          9.936
+          6.454,
+          5.87,
+          5.959,
+          7.448,
+          6.277,
+          5.919,
+          6.057
         ],
         "svg_stats": {
           "runs": 7,
-          "median_ms": 9.301,
-          "p95_ms": 23.814,
-          "min_ms": 8.583,
-          "max_ms": 23.814,
-          "mean_ms": 11.334
+          "median_ms": 6.057,
+          "p95_ms": 7.448,
+          "min_ms": 5.87,
+          "max_ms": 7.448,
+          "mean_ms": 6.283
         },
-        "peak_rss_bytes": 5111808
+        "peak_rss_bytes": 4898816
       },
       "mmdc": {
         "svg_ok": true,
@@ -1093,13 +713,14 @@
       },
       "grf_lint_errors": 0,
       "grf_lint_warnings": 0,
+      "grf_lint_infos": 0,
       "grf_crossings_lint": 0,
       "grf_crossings_svg": 0,
       "grf_svg_geom": {
-        "width": 1575.43,
-        "height": 1512.0,
-        "canvas_area": 2382050.2,
-        "aspect_ratio": 1.042,
+        "width": 1483.12,
+        "height": 1299.0,
+        "canvas_area": 1926572.9,
+        "aspect_ratio": 1.142,
         "nodes": 11,
         "edges": 11,
         "edge_crossings": 0,
@@ -1118,7 +739,9 @@
         "collinear_overlap_pairs": 0,
         "crossing_pairs": []
       },
-      "speedup": 153.72
+      "phase1b_grf_crossings_lint": 0,
+      "phase1b_grf_crossings_svg": 0,
+      "speedup": 236.05
     },
     {
       "id": "07_k8s_authorization",
@@ -1148,23 +771,23 @@
         "png_ok": true,
         "timed_failures": 0,
         "svg_samples_ms": [
-          7.239,
-          6.904,
-          14.102,
-          7.119,
-          7.303,
-          18.655,
-          9.482
+          4.835,
+          4.189,
+          4.501,
+          7.147,
+          4.28,
+          4.177,
+          4.726
         ],
         "svg_stats": {
           "runs": 7,
-          "median_ms": 7.303,
-          "p95_ms": 18.655,
-          "min_ms": 6.904,
-          "max_ms": 18.655,
-          "mean_ms": 10.115
+          "median_ms": 4.501,
+          "p95_ms": 7.147,
+          "min_ms": 4.177,
+          "max_ms": 7.147,
+          "mean_ms": 4.836
         },
-        "peak_rss_bytes": 5079040
+        "peak_rss_bytes": 4898816
       },
       "mmdc": {
         "svg_ok": true,
@@ -1188,25 +811,20 @@
         "peak_rss_bytes": 248152064
       },
       "grf_lint_errors": 0,
-      "grf_lint_warnings": 1,
-      "grf_crossings_lint": 1,
-      "grf_crossings_svg": 1,
+      "grf_lint_warnings": 0,
+      "grf_lint_infos": 1,
+      "grf_crossings_lint": 0,
+      "grf_crossings_svg": 0,
       "grf_svg_geom": {
-        "width": 2701.0,
-        "height": 675.5,
-        "canvas_area": 1824525.5,
-        "aspect_ratio": 3.999,
+        "width": 2327.0,
+        "height": 547.66,
+        "canvas_area": 1274404.8,
+        "aspect_ratio": 4.249,
         "nodes": 9,
         "edges": 11,
-        "edge_crossings": 1,
+        "edge_crossings": 0,
         "collinear_overlap_pairs": 0,
-        "crossing_pairs": [
-          {
-            "a": "edge-5",
-            "b": "edge-9",
-            "points": 1
-          }
-        ]
+        "crossing_pairs": []
       },
       "mmdc_crossings_svg": 0,
       "mmdc_svg_geom": {
@@ -1220,7 +838,9 @@
         "collinear_overlap_pairs": 0,
         "crossing_pairs": []
       },
-      "speedup": 179.68
+      "phase1b_grf_crossings_lint": 1,
+      "phase1b_grf_crossings_svg": 1,
+      "speedup": 291.52
     },
     {
       "id": "08_argo_workflows_tracing",
@@ -1249,23 +869,23 @@
         "png_ok": true,
         "timed_failures": 0,
         "svg_samples_ms": [
-          7.6,
-          7.738,
-          23.038,
-          21.373,
-          8.669,
-          8.669,
-          9.214
+          6.739,
+          6.707,
+          6.175,
+          5.714,
+          5.703,
+          6.167,
+          6.16
         ],
         "svg_stats": {
           "runs": 7,
-          "median_ms": 8.669,
-          "p95_ms": 23.038,
-          "min_ms": 7.6,
-          "max_ms": 23.038,
-          "mean_ms": 12.328
+          "median_ms": 6.167,
+          "p95_ms": 6.739,
+          "min_ms": 5.703,
+          "max_ms": 6.739,
+          "mean_ms": 6.195
         },
-        "peak_rss_bytes": 5275648
+        "peak_rss_bytes": 5160960
       },
       "mmdc": {
         "svg_ok": true,
@@ -1290,6 +910,7 @@
       },
       "grf_lint_errors": 0,
       "grf_lint_warnings": 37,
+      "grf_lint_infos": 1,
       "grf_crossings_lint": 39,
       "grf_crossings_svg": 39,
       "grf_svg_geom": {
@@ -1682,7 +1303,9 @@
           }
         ]
       },
-      "speedup": 157.9
+      "phase1b_grf_crossings_lint": 39,
+      "phase1b_grf_crossings_svg": 39,
+      "speedup": 221.97
     },
     {
       "id": "09_llama_synthetic_data",
@@ -1711,23 +1334,23 @@
         "png_ok": true,
         "timed_failures": 0,
         "svg_samples_ms": [
-          7.994,
-          7.518,
-          10.01,
-          7.612,
-          12.426,
-          8.382,
-          7.207
+          5.792,
+          4.893,
+          4.85,
+          7.534,
+          4.961,
+          5.173,
+          5.421
         ],
         "svg_stats": {
           "runs": 7,
-          "median_ms": 7.994,
-          "p95_ms": 12.426,
-          "min_ms": 7.207,
-          "max_ms": 12.426,
-          "mean_ms": 8.736
+          "median_ms": 5.173,
+          "p95_ms": 7.534,
+          "min_ms": 4.85,
+          "max_ms": 7.534,
+          "mean_ms": 5.518
         },
-        "peak_rss_bytes": 5210112
+        "peak_rss_bytes": 4980736
       },
       "mmdc": {
         "svg_ok": true,
@@ -1751,45 +1374,20 @@
         "peak_rss_bytes": 245366784
       },
       "grf_lint_errors": 0,
-      "grf_lint_warnings": 2,
-      "grf_crossings_lint": 2,
-      "grf_crossings_svg": 5,
+      "grf_lint_warnings": 0,
+      "grf_lint_infos": 0,
+      "grf_crossings_lint": 0,
+      "grf_crossings_svg": 0,
       "grf_svg_geom": {
-        "width": 1542.02,
-        "height": 1373.76,
-        "canvas_area": 2118365.4,
-        "aspect_ratio": 1.122,
+        "width": 2012.17,
+        "height": 1173.76,
+        "canvas_area": 2361804.7,
+        "aspect_ratio": 1.714,
         "nodes": 17,
         "edges": 18,
-        "edge_crossings": 5,
+        "edge_crossings": 0,
         "collinear_overlap_pairs": 0,
-        "crossing_pairs": [
-          {
-            "a": "edge-5",
-            "b": "edge-6",
-            "points": 1
-          },
-          {
-            "a": "edge-5",
-            "b": "edge-13",
-            "points": 1
-          },
-          {
-            "a": "edge-5",
-            "b": "edge-14",
-            "points": 1
-          },
-          {
-            "a": "edge-6",
-            "b": "edge-13",
-            "points": 1
-          },
-          {
-            "a": "edge-6",
-            "b": "edge-14",
-            "points": 1
-          }
-        ]
+        "crossing_pairs": []
       },
       "mmdc_crossings_svg": 0,
       "mmdc_svg_geom": {
@@ -1803,7 +1401,9 @@
         "collinear_overlap_pairs": 0,
         "crossing_pairs": []
       },
-      "speedup": 172.55
+      "phase1b_grf_crossings_lint": 2,
+      "phase1b_grf_crossings_svg": 5,
+      "speedup": 266.65
     },
     {
       "id": "10_roslyn_language_server",
@@ -1836,23 +1436,23 @@
         "png_ok": true,
         "timed_failures": 0,
         "svg_samples_ms": [
-          11.04,
-          11.767,
-          6.762,
-          6.701,
-          7.243,
-          19.884,
-          7.793
+          5.618,
+          4.577,
+          4.935,
+          4.901,
+          7.366,
+          4.587,
+          4.918
         ],
         "svg_stats": {
           "runs": 7,
-          "median_ms": 7.793,
-          "p95_ms": 19.884,
-          "min_ms": 6.701,
-          "max_ms": 19.884,
-          "mean_ms": 10.17
+          "median_ms": 4.918,
+          "p95_ms": 7.366,
+          "min_ms": 4.577,
+          "max_ms": 7.366,
+          "mean_ms": 5.272
         },
-        "peak_rss_bytes": 5013504
+        "peak_rss_bytes": 4734976
       },
       "mmdc": {
         "svg_ok": true,
@@ -1876,30 +1476,20 @@
         "peak_rss_bytes": 247562240
       },
       "grf_lint_errors": 0,
-      "grf_lint_warnings": 2,
-      "grf_crossings_lint": 2,
-      "grf_crossings_svg": 2,
+      "grf_lint_warnings": 0,
+      "grf_lint_infos": 1,
+      "grf_crossings_lint": 0,
+      "grf_crossings_svg": 0,
       "grf_svg_geom": {
-        "width": 764.56,
-        "height": 1062.8,
-        "canvas_area": 812574.4,
-        "aspect_ratio": 0.719,
+        "width": 2772.04,
+        "height": 826.8,
+        "canvas_area": 2291922.7,
+        "aspect_ratio": 3.353,
         "nodes": 10,
         "edges": 7,
-        "edge_crossings": 2,
+        "edge_crossings": 0,
         "collinear_overlap_pairs": 0,
-        "crossing_pairs": [
-          {
-            "a": "edge-4",
-            "b": "edge-5",
-            "points": 1
-          },
-          {
-            "a": "edge-5",
-            "b": "edge-6",
-            "points": 1
-          }
-        ]
+        "crossing_pairs": []
       },
       "mmdc_crossings_svg": 1,
       "mmdc_svg_geom": {
@@ -1919,7 +1509,9 @@
           }
         ]
       },
-      "speedup": 160.93
+      "phase1b_grf_crossings_lint": 2,
+      "phase1b_grf_crossings_svg": 2,
+      "speedup": 255.01
     },
     {
       "id": "11_shifu_deviceshifu_bt",
@@ -1950,23 +1542,23 @@
         "png_ok": true,
         "timed_failures": 0,
         "svg_samples_ms": [
-          6.314,
-          5.522,
-          5.038,
-          5.358,
-          4.758,
-          6.611,
-          19.498
+          4.606,
+          4.157,
+          4.485,
+          4.54,
+          4.674,
+          4.287,
+          8.072
         ],
         "svg_stats": {
           "runs": 7,
-          "median_ms": 5.522,
-          "p95_ms": 19.498,
-          "min_ms": 4.758,
-          "max_ms": 19.498,
-          "mean_ms": 7.586
+          "median_ms": 4.54,
+          "p95_ms": 8.072,
+          "min_ms": 4.157,
+          "max_ms": 8.072,
+          "mean_ms": 4.974
         },
-        "peak_rss_bytes": 4931584
+        "peak_rss_bytes": 4751360
       },
       "mmdc": {
         "svg_ok": true,
@@ -1990,9 +1582,10 @@
         "peak_rss_bytes": 245907456
       },
       "grf_lint_errors": 0,
-      "grf_lint_warnings": 6,
-      "grf_crossings_lint": 4,
-      "grf_crossings_svg": 4,
+      "grf_lint_warnings": 0,
+      "grf_lint_infos": 0,
+      "grf_crossings_lint": 0,
+      "grf_crossings_svg": 0,
       "grf_svg_geom": {
         "width": 992.0,
         "height": 375.76,
@@ -2000,30 +1593,9 @@
         "aspect_ratio": 2.64,
         "nodes": 7,
         "edges": 6,
-        "edge_crossings": 4,
+        "edge_crossings": 0,
         "collinear_overlap_pairs": 0,
-        "crossing_pairs": [
-          {
-            "a": "edge-0",
-            "b": "edge-2",
-            "points": 1
-          },
-          {
-            "a": "edge-0",
-            "b": "edge-4",
-            "points": 1
-          },
-          {
-            "a": "edge-1",
-            "b": "edge-3",
-            "points": 1
-          },
-          {
-            "a": "edge-1",
-            "b": "edge-5",
-            "points": 1
-          }
-        ]
+        "crossing_pairs": []
       },
       "mmdc_crossings_svg": 0,
       "mmdc_svg_geom": {
@@ -2037,7 +1609,9 @@
         "collinear_overlap_pairs": 0,
         "crossing_pairs": []
       },
-      "speedup": 214.68
+      "phase1b_grf_crossings_lint": 4,
+      "phase1b_grf_crossings_svg": 4,
+      "speedup": 261.12
     },
     {
       "id": "12_riscv32i_core",
@@ -2069,23 +1643,23 @@
         "png_ok": true,
         "timed_failures": 0,
         "svg_samples_ms": [
-          9.12,
-          7.94,
-          7.972,
-          13.975,
-          7.382,
-          8.498,
-          7.13
+          9.602,
+          8.988,
+          9.431,
+          9.362,
+          9.448,
+          9.064,
+          9.547
         ],
         "svg_stats": {
           "runs": 7,
-          "median_ms": 7.972,
-          "p95_ms": 13.975,
-          "min_ms": 7.13,
-          "max_ms": 13.975,
-          "mean_ms": 8.86
+          "median_ms": 9.431,
+          "p95_ms": 9.602,
+          "min_ms": 8.988,
+          "max_ms": 9.602,
+          "mean_ms": 9.349
         },
-        "peak_rss_bytes": 5160960
+        "peak_rss_bytes": 5029888
       },
       "mmdc": {
         "svg_ok": true,
@@ -2109,183 +1683,39 @@
         "peak_rss_bytes": 249610240
       },
       "grf_lint_errors": 0,
-      "grf_lint_warnings": 31,
-      "grf_crossings_lint": 47,
-      "grf_crossings_svg": 45,
+      "grf_lint_warnings": 3,
+      "grf_lint_infos": 0,
+      "grf_crossings_lint": 4,
+      "grf_crossings_svg": 5,
       "grf_svg_geom": {
-        "width": 1335.21,
-        "height": 368.41,
-        "canvas_area": 491904.7,
-        "aspect_ratio": 3.624,
+        "width": 824.87,
+        "height": 574.21,
+        "canvas_area": 473648.6,
+        "aspect_ratio": 1.437,
         "nodes": 6,
         "edges": 18,
-        "edge_crossings": 45,
-        "collinear_overlap_pairs": 2,
+        "edge_crossings": 5,
+        "collinear_overlap_pairs": 0,
         "crossing_pairs": [
           {
-            "a": "edge-0",
-            "b": "edge-2",
-            "points": 1
-          },
-          {
-            "a": "edge-2",
-            "b": "edge-3",
-            "points": 1
-          },
-          {
-            "a": "edge-2",
-            "b": "edge-4",
-            "points": 1
-          },
-          {
-            "a": "edge-2",
-            "b": "edge-5",
-            "points": 2
-          },
-          {
-            "a": "edge-2",
-            "b": "edge-13",
-            "points": 1
-          },
-          {
-            "a": "edge-3",
-            "b": "edge-5",
-            "points": 2
-          },
-          {
-            "a": "edge-4",
-            "b": "edge-5",
-            "points": 2
-          },
-          {
-            "a": "edge-5",
-            "b": "edge-7",
-            "points": 1
-          },
-          {
-            "a": "edge-5",
-            "b": "edge-10",
-            "points": 1
-          },
-          {
-            "a": "edge-5",
-            "b": "edge-13",
-            "points": 2
-          },
-          {
-            "a": "edge-6",
-            "b": "edge-7",
-            "points": 2
-          },
-          {
-            "a": "edge-6",
-            "b": "edge-9",
-            "points": 1
-          },
-          {
-            "a": "edge-6",
-            "b": "edge-11",
-            "points": 1
-          },
-          {
-            "a": "edge-6",
-            "b": "edge-12",
-            "points": 1
-          },
-          {
-            "a": "edge-6",
-            "b": "edge-13",
-            "points": 2
-          },
-          {
-            "a": "edge-6",
-            "b": "edge-14",
-            "points": 1
-          },
-          {
             "a": "edge-6",
             "b": "edge-15",
             "points": 1
           },
           {
-            "a": "edge-6",
-            "b": "edge-16",
-            "points": 1
-          },
-          {
-            "a": "edge-6",
-            "b": "edge-17",
-            "points": 1
-          },
-          {
             "a": "edge-7",
             "b": "edge-11",
-            "points": 1
-          },
-          {
-            "a": "edge-7",
-            "b": "edge-12",
-            "points": 1
-          },
-          {
-            "a": "edge-7",
-            "b": "edge-13",
-            "points": 2
-          },
-          {
-            "a": "edge-7",
-            "b": "edge-14",
-            "points": 1
-          },
-          {
-            "a": "edge-9",
-            "b": "edge-12",
-            "points": 1
-          },
-          {
-            "a": "edge-10",
-            "b": "edge-11",
-            "points": 1
-          },
-          {
-            "a": "edge-10",
-            "b": "edge-12",
-            "points": 1
-          },
-          {
-            "a": "edge-11",
-            "b": "edge-12",
             "points": 2
           },
           {
             "a": "edge-11",
             "b": "edge-13",
-            "points": 2
+            "points": 1
           },
           {
             "a": "edge-12",
             "b": "edge-13",
             "points": 1
-          },
-          {
-            "a": "edge-12",
-            "b": "edge-14",
-            "points": 1
-          },
-          {
-            "a": "edge-13",
-            "b": "edge-15",
-            "points": 2
-          },
-          {
-            "a": "edge-13",
-            "b": "edge-16",
-            "points": 2
-          },
-          {
-            "a": "edge-13",
-            "b": "edge-17",
-            "points": 2
           }
         ]
       },
@@ -2312,7 +1742,9 @@
           }
         ]
       },
-      "speedup": 166.91
+      "phase1b_grf_crossings_lint": 47,
+      "phase1b_grf_crossings_svg": 45,
+      "speedup": 141.09
     },
     {
       "id": "13_phaser3_rex_layers",
@@ -2343,23 +1775,23 @@
         "png_ok": true,
         "timed_failures": 0,
         "svg_samples_ms": [
-          12.089,
-          7.82,
-          12.072,
-          11.76,
-          9.12,
-          12.252,
-          6.977
+          5.766,
+          4.819,
+          4.685,
+          7.507,
+          5.243,
+          5.301,
+          5.631
         ],
         "svg_stats": {
           "runs": 7,
-          "median_ms": 11.76,
-          "p95_ms": 12.252,
-          "min_ms": 6.977,
-          "max_ms": 12.252,
-          "mean_ms": 10.298
+          "median_ms": 5.301,
+          "p95_ms": 7.507,
+          "min_ms": 4.685,
+          "max_ms": 7.507,
+          "mean_ms": 5.565
         },
-        "peak_rss_bytes": 5210112
+        "peak_rss_bytes": 4964352
       },
       "mmdc": {
         "svg_ok": true,
@@ -2383,25 +1815,20 @@
         "peak_rss_bytes": 245694464
       },
       "grf_lint_errors": 0,
-      "grf_lint_warnings": 2,
-      "grf_crossings_lint": 3,
-      "grf_crossings_svg": 2,
+      "grf_lint_warnings": 0,
+      "grf_lint_infos": 1,
+      "grf_crossings_lint": 0,
+      "grf_crossings_svg": 0,
       "grf_svg_geom": {
-        "width": 976.66,
-        "height": 1401.04,
-        "canvas_area": 1368339.7,
-        "aspect_ratio": 0.697,
+        "width": 590.45,
+        "height": 2003.85,
+        "canvas_area": 1183173.2,
+        "aspect_ratio": 0.295,
         "nodes": 21,
         "edges": 18,
-        "edge_crossings": 2,
+        "edge_crossings": 0,
         "collinear_overlap_pairs": 0,
-        "crossing_pairs": [
-          {
-            "a": "edge-16",
-            "b": "edge-17",
-            "points": 2
-          }
-        ]
+        "crossing_pairs": []
       },
       "mmdc_crossings_svg": 0,
       "mmdc_svg_geom": {
@@ -2415,7 +1842,9 @@
         "collinear_overlap_pairs": 0,
         "crossing_pairs": []
       },
-      "speedup": 105.09
+      "phase1b_grf_crossings_lint": 3,
+      "phase1b_grf_crossings_svg": 2,
+      "speedup": 233.11
     },
     {
       "id": "14_kestrel_monitoring",
@@ -2446,23 +1875,23 @@
         "png_ok": true,
         "timed_failures": 0,
         "svg_samples_ms": [
-          7.614,
-          10.814,
-          7.856,
-          8.284,
-          6.928,
-          6.778,
-          6.659
+          8.262,
+          8.89,
+          8.446,
+          8.416,
+          8.137,
+          8.042,
+          8.28
         ],
         "svg_stats": {
           "runs": 7,
-          "median_ms": 7.614,
-          "p95_ms": 10.814,
-          "min_ms": 6.659,
-          "max_ms": 10.814,
-          "mean_ms": 7.848
+          "median_ms": 8.28,
+          "p95_ms": 8.89,
+          "min_ms": 8.042,
+          "max_ms": 8.89,
+          "mean_ms": 8.353
         },
-        "peak_rss_bytes": 5324800
+        "peak_rss_bytes": 5144576
       },
       "mmdc": {
         "svg_ok": true,
@@ -2486,60 +1915,20 @@
         "peak_rss_bytes": 245350400
       },
       "grf_lint_errors": 0,
-      "grf_lint_warnings": 7,
-      "grf_crossings_lint": 15,
-      "grf_crossings_svg": 15,
+      "grf_lint_warnings": 0,
+      "grf_lint_infos": 0,
+      "grf_crossings_lint": 0,
+      "grf_crossings_svg": 0,
       "grf_svg_geom": {
-        "width": 2586.0,
-        "height": 777.28,
-        "canvas_area": 2010046.1,
-        "aspect_ratio": 3.327,
+        "width": 1529.0,
+        "height": 1249.11,
+        "canvas_area": 1909889.2,
+        "aspect_ratio": 1.224,
         "nodes": 17,
         "edges": 21,
-        "edge_crossings": 15,
-        "collinear_overlap_pairs": 3,
-        "crossing_pairs": [
-          {
-            "a": "edge-6",
-            "b": "edge-7",
-            "points": 3
-          },
-          {
-            "a": "edge-6",
-            "b": "edge-9",
-            "points": 2
-          },
-          {
-            "a": "edge-6",
-            "b": "edge-13",
-            "points": 1
-          },
-          {
-            "a": "edge-6",
-            "b": "edge-16",
-            "points": 3
-          },
-          {
-            "a": "edge-7",
-            "b": "edge-9",
-            "points": 1
-          },
-          {
-            "a": "edge-7",
-            "b": "edge-16",
-            "points": 3
-          },
-          {
-            "a": "edge-8",
-            "b": "edge-16",
-            "points": 1
-          },
-          {
-            "a": "edge-9",
-            "b": "edge-13",
-            "points": 1
-          }
-        ]
+        "edge_crossings": 0,
+        "collinear_overlap_pairs": 0,
+        "crossing_pairs": []
       },
       "mmdc_crossings_svg": 0,
       "mmdc_svg_geom": {
@@ -2553,7 +1942,9 @@
         "collinear_overlap_pairs": 0,
         "crossing_pairs": []
       },
-      "speedup": 161.33
+      "phase1b_grf_crossings_lint": 15,
+      "phase1b_grf_crossings_svg": 15,
+      "speedup": 148.34
     },
     {
       "id": "15_databus_transit",
@@ -2585,23 +1976,23 @@
         "png_ok": true,
         "timed_failures": 0,
         "svg_samples_ms": [
-          8.488,
-          11.411,
-          8.295,
-          7.667,
-          21.937,
-          8.973,
-          13.486
+          20.633,
+          20.75,
+          20.397,
+          23.513,
+          22.468,
+          20.424,
+          19.69
         ],
         "svg_stats": {
           "runs": 7,
-          "median_ms": 8.973,
-          "p95_ms": 21.937,
-          "min_ms": 7.667,
-          "max_ms": 21.937,
-          "mean_ms": 11.465
+          "median_ms": 20.633,
+          "p95_ms": 23.513,
+          "min_ms": 19.69,
+          "max_ms": 23.513,
+          "mean_ms": 21.125
         },
-        "peak_rss_bytes": 5423104
+        "peak_rss_bytes": 5193728
       },
       "mmdc": {
         "svg_ok": true,
@@ -2625,66 +2016,22 @@
         "peak_rss_bytes": 245678080
       },
       "grf_lint_errors": 0,
-      "grf_lint_warnings": 8,
-      "grf_crossings_lint": 11,
-      "grf_crossings_svg": 13,
+      "grf_lint_warnings": 3,
+      "grf_lint_infos": 0,
+      "grf_crossings_lint": 1,
+      "grf_crossings_svg": 1,
       "grf_svg_geom": {
-        "width": 830.44,
-        "height": 2061.56,
-        "canvas_area": 1712001.9,
-        "aspect_ratio": 0.403,
+        "width": 1004.02,
+        "height": 1417.8,
+        "canvas_area": 1423499.6,
+        "aspect_ratio": 0.708,
         "nodes": 13,
         "edges": 19,
-        "edge_crossings": 13,
+        "edge_crossings": 1,
         "collinear_overlap_pairs": 0,
         "crossing_pairs": [
           {
-            "a": "edge-0",
-            "b": "edge-12",
-            "points": 1
-          },
-          {
-            "a": "edge-2",
-            "b": "edge-6",
-            "points": 2
-          },
-          {
-            "a": "edge-2",
-            "b": "edge-12",
-            "points": 1
-          },
-          {
-            "a": "edge-3",
-            "b": "edge-13",
-            "points": 2
-          },
-          {
-            "a": "edge-6",
-            "b": "edge-7",
-            "points": 1
-          },
-          {
-            "a": "edge-6",
-            "b": "edge-11",
-            "points": 1
-          },
-          {
-            "a": "edge-6",
-            "b": "edge-17",
-            "points": 1
-          },
-          {
-            "a": "edge-9",
-            "b": "edge-16",
-            "points": 2
-          },
-          {
-            "a": "edge-10",
-            "b": "edge-12",
-            "points": 1
-          },
-          {
-            "a": "edge-11",
+            "a": "edge-7",
             "b": "edge-12",
             "points": 1
           }
@@ -2708,7 +2055,9 @@
           }
         ]
       },
-      "speedup": 146.93
+      "phase1b_grf_crossings_lint": 11,
+      "phase1b_grf_crossings_svg": 13,
+      "speedup": 63.89
     },
     {
       "id": "16_velora_order_fulfillment",
@@ -2742,23 +2091,23 @@
         "png_ok": true,
         "timed_failures": 0,
         "svg_samples_ms": [
-          12.593,
-          6.896,
-          7.804,
-          9.752,
-          7.429,
-          6.669,
-          5.336
+          19.544,
+          19.027,
+          18.605,
+          18.233,
+          19.356,
+          18.037,
+          17.577
         ],
         "svg_stats": {
           "runs": 7,
-          "median_ms": 7.429,
-          "p95_ms": 12.593,
-          "min_ms": 5.336,
-          "max_ms": 12.593,
-          "mean_ms": 8.069
+          "median_ms": 18.605,
+          "p95_ms": 19.544,
+          "min_ms": 17.577,
+          "max_ms": 19.544,
+          "mean_ms": 18.626
         },
-        "peak_rss_bytes": 5292032
+        "peak_rss_bytes": 5111808
       },
       "mmdc": {
         "svg_ok": true,
@@ -2782,55 +2131,20 @@
         "peak_rss_bytes": 245366784
       },
       "grf_lint_errors": 0,
-      "grf_lint_warnings": 7,
-      "grf_crossings_lint": 9,
-      "grf_crossings_svg": 10,
+      "grf_lint_warnings": 6,
+      "grf_lint_infos": 0,
+      "grf_crossings_lint": 0,
+      "grf_crossings_svg": 0,
       "grf_svg_geom": {
-        "width": 1469.65,
-        "height": 2892.52,
-        "canvas_area": 4250992.0,
-        "aspect_ratio": 0.508,
+        "width": 1862.22,
+        "height": 2133.02,
+        "canvas_area": 3972152.5,
+        "aspect_ratio": 0.873,
         "nodes": 23,
         "edges": 28,
-        "edge_crossings": 10,
-        "collinear_overlap_pairs": 1,
-        "crossing_pairs": [
-          {
-            "a": "edge-6",
-            "b": "edge-15",
-            "points": 1
-          },
-          {
-            "a": "edge-6",
-            "b": "edge-25",
-            "points": 1
-          },
-          {
-            "a": "edge-13",
-            "b": "edge-15",
-            "points": 1
-          },
-          {
-            "a": "edge-13",
-            "b": "edge-25",
-            "points": 1
-          },
-          {
-            "a": "edge-15",
-            "b": "edge-25",
-            "points": 3
-          },
-          {
-            "a": "edge-23",
-            "b": "edge-27",
-            "points": 1
-          },
-          {
-            "a": "edge-26",
-            "b": "edge-27",
-            "points": 2
-          }
-        ]
+        "edge_crossings": 0,
+        "collinear_overlap_pairs": 0,
+        "crossing_pairs": []
       },
       "mmdc_crossings_svg": 1,
       "mmdc_svg_geom": {
@@ -2850,7 +2164,9 @@
           }
         ]
       },
-      "speedup": 176.88
+      "phase1b_grf_crossings_lint": 9,
+      "phase1b_grf_crossings_svg": 10,
+      "speedup": 70.63
     },
     {
       "id": "17_nacos_agent_endpoints",
@@ -2881,23 +2197,23 @@
         "png_ok": true,
         "timed_failures": 0,
         "svg_samples_ms": [
-          11.174,
-          7.433,
-          12.151,
-          8.035,
-          9.602,
-          11.361,
-          10.16
+          18.233,
+          17.151,
+          19.612,
+          17.356,
+          17.693,
+          17.209,
+          17.721
         ],
         "svg_stats": {
           "runs": 7,
-          "median_ms": 10.16,
-          "p95_ms": 12.151,
-          "min_ms": 7.433,
-          "max_ms": 12.151,
-          "mean_ms": 9.988
+          "median_ms": 17.693,
+          "p95_ms": 19.612,
+          "min_ms": 17.151,
+          "max_ms": 19.612,
+          "mean_ms": 17.854
         },
-        "peak_rss_bytes": 5357568
+        "peak_rss_bytes": 5193728
       },
       "mmdc": {
         "svg_ok": true,
@@ -2921,82 +2237,53 @@
         "peak_rss_bytes": 245710848
       },
       "grf_lint_errors": 0,
-      "grf_lint_warnings": 12,
-      "grf_crossings_lint": 15,
-      "grf_crossings_svg": 13,
+      "grf_lint_warnings": 7,
+      "grf_lint_infos": 0,
+      "grf_crossings_lint": 7,
+      "grf_crossings_svg": 7,
       "grf_svg_geom": {
-        "width": 1276.83,
-        "height": 1871.52,
-        "canvas_area": 2389612.9,
-        "aspect_ratio": 0.682,
+        "width": 2309.97,
+        "height": 1231.06,
+        "canvas_area": 2843711.7,
+        "aspect_ratio": 1.876,
         "nodes": 20,
         "edges": 26,
-        "edge_crossings": 13,
+        "edge_crossings": 7,
         "collinear_overlap_pairs": 0,
         "crossing_pairs": [
           {
             "a": "edge-4",
-            "b": "edge-19",
+            "b": "edge-20",
+            "points": 1
+          },
+          {
+            "a": "edge-6",
+            "b": "edge-20",
             "points": 1
           },
           {
             "a": "edge-9",
-            "b": "edge-20",
+            "b": "edge-19",
             "points": 1
           },
           {
-            "a": "edge-12",
-            "b": "edge-15",
-            "points": 1
-          },
-          {
-            "a": "edge-14",
-            "b": "edge-18",
+            "a": "edge-11",
+            "b": "edge-25",
             "points": 1
           },
           {
             "a": "edge-14",
-            "b": "edge-21",
-            "points": 1
-          },
-          {
-            "a": "edge-15",
-            "b": "edge-17",
-            "points": 1
-          },
-          {
-            "a": "edge-15",
-            "b": "edge-22",
-            "points": 1
-          },
-          {
-            "a": "edge-15",
-            "b": "edge-23",
-            "points": 1
-          },
-          {
-            "a": "edge-16",
-            "b": "edge-20",
-            "points": 1
-          },
-          {
-            "a": "edge-16",
-            "b": "edge-23",
-            "points": 1
-          },
-          {
-            "a": "edge-17",
-            "b": "edge-18",
-            "points": 1
-          },
-          {
-            "a": "edge-20",
-            "b": "edge-21",
-            "points": 1
-          },
-          {
-            "a": "edge-23",
             "b": "edge-24",
+            "points": 1
+          },
+          {
+            "a": "edge-16",
+            "b": "edge-24",
+            "points": 1
+          },
+          {
+            "a": "edge-19",
+            "b": "edge-20",
             "points": 1
           }
         ]
@@ -3064,7 +2351,9 @@
           }
         ]
       },
-      "speedup": 100.61
+      "phase1b_grf_crossings_lint": 15,
+      "phase1b_grf_crossings_svg": 13,
+      "speedup": 57.77
     },
     {
       "id": "18_scanseq2_pipeline",
@@ -3096,23 +2385,23 @@
         "png_ok": true,
         "timed_failures": 0,
         "svg_samples_ms": [
-          8.296,
-          8.146,
-          7.733,
-          15.978,
-          9.039,
-          8.515,
-          9.111
+          8.727,
+          6.92,
+          7.288,
+          7.468,
+          6.987,
+          6.357,
+          6.424
         ],
         "svg_stats": {
           "runs": 7,
-          "median_ms": 8.515,
-          "p95_ms": 15.978,
-          "min_ms": 7.733,
-          "max_ms": 15.978,
-          "mean_ms": 9.546
+          "median_ms": 6.987,
+          "p95_ms": 8.727,
+          "min_ms": 6.357,
+          "max_ms": 8.727,
+          "mean_ms": 7.167
         },
-        "peak_rss_bytes": 5160960
+        "peak_rss_bytes": 5128192
       },
       "mmdc": {
         "svg_ok": true,
@@ -3136,53 +2425,24 @@
         "peak_rss_bytes": 245596160
       },
       "grf_lint_errors": 0,
-      "grf_lint_warnings": 14,
-      "grf_crossings_lint": 6,
-      "grf_crossings_svg": 7,
+      "grf_lint_warnings": 6,
+      "grf_lint_infos": 0,
+      "grf_crossings_lint": 1,
+      "grf_crossings_svg": 2,
       "grf_svg_geom": {
-        "width": 1495.0,
-        "height": 2310.1,
-        "canvas_area": 3453599.5,
-        "aspect_ratio": 0.647,
+        "width": 2238.9,
+        "height": 2287.66,
+        "canvas_area": 5121842.0,
+        "aspect_ratio": 0.979,
         "nodes": 15,
         "edges": 14,
-        "edge_crossings": 7,
+        "edge_crossings": 2,
         "collinear_overlap_pairs": 0,
         "crossing_pairs": [
           {
-            "a": "edge-4",
-            "b": "edge-9",
-            "points": 1
-          },
-          {
-            "a": "edge-9",
-            "b": "edge-11",
-            "points": 1
-          },
-          {
-            "a": "edge-9",
-            "b": "edge-12",
-            "points": 1
-          },
-          {
-            "a": "edge-9",
+            "a": "edge-12",
             "b": "edge-13",
-            "points": 1
-          },
-          {
-            "a": "edge-10",
-            "b": "edge-11",
-            "points": 1
-          },
-          {
-            "a": "edge-10",
-            "b": "edge-12",
-            "points": 1
-          },
-          {
-            "a": "edge-10",
-            "b": "edge-13",
-            "points": 1
+            "points": 2
           }
         ]
       },
@@ -3198,7 +2458,9 @@
         "collinear_overlap_pairs": 0,
         "crossing_pairs": []
       },
-      "speedup": 144.47
+      "phase1b_grf_crossings_lint": 6,
+      "phase1b_grf_crossings_svg": 7,
+      "speedup": 176.07
     },
     {
       "id": "19_hitcon_badge_menu",
@@ -3228,23 +2490,23 @@
         "png_ok": true,
         "timed_failures": 0,
         "svg_samples_ms": [
-          39.053,
-          11.816,
-          8.765,
-          7.397,
-          47.038,
-          6.782,
-          6.842
+          20.28,
+          20.159,
+          22.398,
+          20.565,
+          22.09,
+          20.327,
+          22.189
         ],
         "svg_stats": {
           "runs": 7,
-          "median_ms": 8.765,
-          "p95_ms": 47.038,
-          "min_ms": 6.782,
-          "max_ms": 47.038,
-          "mean_ms": 18.242
+          "median_ms": 20.565,
+          "p95_ms": 22.398,
+          "min_ms": 20.159,
+          "max_ms": 22.398,
+          "mean_ms": 21.144
         },
-        "peak_rss_bytes": 5210112
+        "peak_rss_bytes": 5111808
       },
       "mmdc": {
         "svg_ok": true,
@@ -3268,55 +2530,20 @@
         "peak_rss_bytes": 245481472
       },
       "grf_lint_errors": 0,
-      "grf_lint_warnings": 7,
-      "grf_crossings_lint": 8,
-      "grf_crossings_svg": 8,
+      "grf_lint_warnings": 2,
+      "grf_lint_infos": 0,
+      "grf_crossings_lint": 0,
+      "grf_crossings_svg": 0,
       "grf_svg_geom": {
-        "width": 1868.57,
-        "height": 658.76,
-        "canvas_area": 1230939.2,
-        "aspect_ratio": 2.836,
+        "width": 1419.43,
+        "height": 507.52,
+        "canvas_area": 720389.1,
+        "aspect_ratio": 2.797,
         "nodes": 18,
         "edges": 25,
-        "edge_crossings": 8,
+        "edge_crossings": 0,
         "collinear_overlap_pairs": 0,
-        "crossing_pairs": [
-          {
-            "a": "edge-7",
-            "b": "edge-10",
-            "points": 1
-          },
-          {
-            "a": "edge-8",
-            "b": "edge-10",
-            "points": 1
-          },
-          {
-            "a": "edge-9",
-            "b": "edge-10",
-            "points": 1
-          },
-          {
-            "a": "edge-11",
-            "b": "edge-18",
-            "points": 2
-          },
-          {
-            "a": "edge-15",
-            "b": "edge-18",
-            "points": 1
-          },
-          {
-            "a": "edge-16",
-            "b": "edge-18",
-            "points": 1
-          },
-          {
-            "a": "edge-17",
-            "b": "edge-18",
-            "points": 1
-          }
-        ]
+        "crossing_pairs": []
       },
       "mmdc_crossings_svg": 2,
       "mmdc_svg_geom": {
@@ -3341,7 +2568,9 @@
           }
         ]
       },
-      "speedup": 142.16
+      "phase1b_grf_crossings_lint": 8,
+      "phase1b_grf_crossings_svg": 8,
+      "speedup": 60.59
     },
     {
       "id": "20_dbt_fuel_prices",
@@ -3372,23 +2601,23 @@
         "png_ok": true,
         "timed_failures": 0,
         "svg_samples_ms": [
-          7.361,
-          10.604,
-          9.789,
-          7.59,
-          7.65,
-          6.545,
-          6.877
+          6.294,
+          5.225,
+          5.0,
+          8.681,
+          4.845,
+          7.633,
+          7.846
         ],
         "svg_stats": {
           "runs": 7,
-          "median_ms": 7.59,
-          "p95_ms": 10.604,
-          "min_ms": 6.545,
-          "max_ms": 10.604,
-          "mean_ms": 8.059
+          "median_ms": 6.294,
+          "p95_ms": 8.681,
+          "min_ms": 4.845,
+          "max_ms": 8.681,
+          "mean_ms": 6.503
         },
-        "peak_rss_bytes": 4980736
+        "peak_rss_bytes": 4800512
       },
       "mmdc": {
         "svg_ok": true,
@@ -3412,45 +2641,20 @@
         "peak_rss_bytes": 245252096
       },
       "grf_lint_errors": 0,
-      "grf_lint_warnings": 5,
-      "grf_crossings_lint": 10,
-      "grf_crossings_svg": 7,
+      "grf_lint_warnings": 0,
+      "grf_lint_infos": 0,
+      "grf_crossings_lint": 0,
+      "grf_crossings_svg": 0,
       "grf_svg_geom": {
-        "width": 1625.0,
-        "height": 529.52,
-        "canvas_area": 860470.0,
-        "aspect_ratio": 3.069,
+        "width": 1261.4,
+        "height": 592.85,
+        "canvas_area": 747821.0,
+        "aspect_ratio": 2.128,
         "nodes": 9,
         "edges": 9,
-        "edge_crossings": 7,
-        "collinear_overlap_pairs": 1,
-        "crossing_pairs": [
-          {
-            "a": "edge-1",
-            "b": "edge-2",
-            "points": 2
-          },
-          {
-            "a": "edge-2",
-            "b": "edge-3",
-            "points": 2
-          },
-          {
-            "a": "edge-4",
-            "b": "edge-5",
-            "points": 1
-          },
-          {
-            "a": "edge-4",
-            "b": "edge-6",
-            "points": 1
-          },
-          {
-            "a": "edge-5",
-            "b": "edge-6",
-            "points": 1
-          }
-        ]
+        "edge_crossings": 0,
+        "collinear_overlap_pairs": 0,
+        "crossing_pairs": []
       },
       "mmdc_crossings_svg": 0,
       "mmdc_svg_geom": {
@@ -3464,7 +2668,9 @@
         "collinear_overlap_pairs": 0,
         "crossing_pairs": []
       },
-      "speedup": 155.61
+      "phase1b_grf_crossings_lint": 10,
+      "phase1b_grf_crossings_svg": 7,
+      "speedup": 187.66
     }
   ]
 }

@@ -200,7 +200,7 @@ impl StyleProps {
                     "stroke" => props.stroke = Some(val),
                     "stroke-width" => {
                         let cleaned = val.trim_end_matches("px").trim();
-                        if let Ok(w) = cleaned.parse::<f64>() {
+                        if let Some(w) = crate::geom::parse_decimal(cleaned) {
                             props.stroke_width = Some(w);
                         }
                     }
@@ -243,6 +243,8 @@ pub struct DiagramConfig {
     pub diagram_padding: f64,
     pub cluster_padding: f64,
     pub max_label_width: f64,
+    pub theme: Option<String>,
+    pub theme_variables: Vec<(String, String)>,
 }
 
 impl Default for DiagramConfig {
@@ -256,6 +258,8 @@ impl Default for DiagramConfig {
             diagram_padding: 16.0,
             cluster_padding: 20.0,
             max_label_width: 240.0,
+            theme: None,
+            theme_variables: Vec::new(),
         }
     }
 }

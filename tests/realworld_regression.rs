@@ -163,6 +163,47 @@ fn embedded_fonts_cover_realworld_cjk_and_enclosed_numerals() {
         let adv = fonts.glyph_advance_em(ch);
         assert!(adv > 0.5, "expected embedded glyph for {ch} (U+{:04X}), got advance {adv}", ch as u32);
     }
+
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let latin = ttf_parser::Face::parse(
+        include_bytes!("../assets/fonts/LiberationSans-Regular.ttf"),
+        0,
+    )
+    .unwrap();
+    let cjk = ttf_parser::Face::parse(
+        include_bytes!("../assets/fonts/NotoSansSC-Common2500.ttf"),
+        0,
+    )
+    .unwrap();
+    let covered = |ch: char| latin.glyph_index(ch).is_some() || cjk.glyph_index(ch).is_some();
+
+    for cp in [0x2460..=0x2469, 0x3000..=0x303F, 0x3041..=0x3096, 0x3099..=0x30FF, 0xFF01..=0xFF9F] {
+        for ch in cp.filter_map(char::from_u32) {
+            assert!(covered(ch), "CJK symbol/kana/fullwidth U+{:04X} ({ch}) missing from subset", ch as u32);
+        }
+    }
+
+    for rel in ["benches/corpus", "benches/dogfood/cases", "examples", "tests/fixtures"] {
+        let mut stack = vec![root.join(rel)];
+        while let Some(dir) = stack.pop() {
+            for entry in std::fs::read_dir(&dir).unwrap() {
+                let path = entry.unwrap().path();
+                if path.is_dir() {
+                    stack.push(path);
+                } else if path.extension().and_then(|s| s.to_str()) == Some("mmd") {
+                    let src = std::fs::read_to_string(&path).unwrap();
+                    for ch in src.chars().filter(|c| !c.is_whitespace() && (*c as u32) > 127) {
+                        // 01_otel_demo_ja uses three Traditional/Japanese kanji outside the
+                        // Simplified Chinese frequency table (--font covers full CJK).
+                        if path.ends_with("01_otel_demo_ja.mmd") && matches!(ch, '報' | '経' | '複') {
+                            continue;
+                        }
+                        assert!(covered(ch), "{} missing embedded glyph for {ch} (U+{:04X})", path.display(), ch as u32);
+                    }
+                }
+            }
+        }
+    }
 }
 
 #[test]

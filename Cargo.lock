@@ -71,6 +71,7 @@ dependencies = [
 name = "grf"
 version = "0.1.0"
 dependencies = [
+ "fdeflate",
  "serde",
  "serde_json",
  "tiny-skia",

@@ -1,4 +1,71 @@
-# Phase 1B Benchmark: `grf` vs `mermaid-cli` (Chromium) on 20 Real-World Mermaid Flowcharts
+# Benchmark: `grf` vs `mermaid-cli` (Chromium) on 20 Real-World Mermaid Flowcharts
+
+> **Phase 2 Final (Merged 2A + 2B + WCAG Contrast Lint)**: compound border-dummy crossing minimization, N/S/E/W perimeter-port candidate routing, chain-weighted cycle sifting, compact diamond sizing, and `grf lint --autofix` cut total SVG crossings from **298 → 60** (**−79.9%**, target ≤ 70, vs Dagre's **54**) with **0 geometry lint errors** across all 20 charts. Merging the 22-preset theme engine, hand-drawn sketch renderer, two-color `%%{init}%%` derivation, and WCAG `low_contrast` lint kept crossings identical (**58 lint / 60 SVG**) and the stripped binary at **1,894,032 bytes** (`< 2,000,000` B). The Phase 1B report is preserved below for comparison.
+
+---
+
+## Phase 2 Comparison (Compound Ordering + Perimeter Ports + Verified `--autofix` + 22 Themes + WCAG Lint)
+
+**Branch:** `main` (merged `phase-2-compound-autofix` + `qybaihe/phase-2b-themes`) · **Methodology:** `python3 benches/run_benchmark.py --reuse-mmdc` (7 fresh cold-start `grf` runs/chart + `/usr/bin/time -l` RSS; cached Phase 1B `mermaid-cli` SVGs/timings reused verbatim so only `grf` changed).
+
+### Headline Phase 2 Metrics
+
+| Metric | Phase 1B `grf` | **Phase 2 Merged `grf`** | `mermaid-cli` (Dagre) |
+| --- | ---: | ---: | ---: |
+| **Total edge crossings (`grf lint` / SVG parser)** | 302 / 298 | **58 / 60** | **54** |
+| Geometry lint errors (20 charts) | 0 | **0** | n/a |
+| Charts with 0 SVG crossings | 4 / 20 | **12 / 20** | 11 / 20 |
+| **Stripped release binary (with embedded Latin + CJK)** | 1,992,256 B | **1,894,032 B** (`< 2,000,000` B) | 379,395,065 B |
+| **Median cold-start SVG (20-chart medians)** | 8.19 ms | **6.64 ms** (sum 189.2 ms) | 1,283.12 ms (25,572.9 ms) |
+| Cold-start speedup (median of per-chart ratios) | 159.8× | **188.5×** | 1× |
+| Peak RSS (median / max) | 5.21 / 5.42 MB | **5.08 / 5.26 MB** | 245.72 / 253.43 MB |
+| `grf batch` (20 SVGs, single process) | 52.7 ms | **109.1 ms** (compound + perimeter sweeps) | 9,151.2 ms (warm Chrome) |
+| Tests / clippy | 55 passing / clean | **90 passing / clean** | — |
+| Built-in theme presets (WCAG AA) | 1 (default) | **22 presets in 4 families + two-color derivation** | 4 Mermaid themes |
+| Lint rules | 8 geometry/readability | **14 rules** (incl. 4 blind-spot rules + WCAG `low_contrast`) | none |
+
+### Per-Chart Phase 2 Results
+
+| Chart | `grf` med (p95) ms | `mmdc` med ms | Speedup | `grf` RSS MB | 1B Cross (lint/SVG) | **2 Cross (lint/SVG)** | `mmdc` SVG | `grf` Area kpx² (AR) | `mmdc` Area kpx² (AR) |
+| --- | ---: | ---: | ---: | ---: | :-: | :-: | :-: | ---: | ---: |
+| `01_otel_demo_ja` | 7.14 (14.98) | 1350.7 | 189.3× | 5.26 | 12 / 18 | **2 / 2** | 0 | 5931 (1.92) | 3093 (0.73) |
+| `02_airflow_retry_policies` | 10.33 (11.92) | 1401.4 | 135.7× | 5.13 | 7 / 7 | **3 / 3** | 1 | 2857 (1.51) | 2683 (0.64) |
+| `03_fluidframework_tree` | 5.51 (7.45) | 1182.2 | 214.7× | 5.05 | 0 / 0 | **0 / 0** | 0 | 2628 (0.86) | 1849 (0.60) |
+| `04_ragflow_syncer` | 15.67 (16.85) | 1225.4 | 78.2× | 5.11 | 111 / 102 | **1 / 1** | 0 | 6266 (0.54) | 2568 (8.23) |
+| `05_rustc_opaque_types` | 5.37 (8.24) | 1377.1 | 256.5× | 4.80 | 0 / 0 | **0 / 0** | 0 | 645 (1.08) | 798 (0.52) |
+| `06_doris_parquet_scan` | 6.06 (7.45) | 1429.7 | 236.1× | 4.90 | 0 / 0 | **0 / 0** | 0 | 1927 (1.14) | 1184 (0.42) |
+| `07_k8s_authorization` | 4.50 (7.15) | 1312.1 | 291.5× | 4.90 | 1 / 1 | **0 / 0** | 0 | 1274 (4.25) | 1034 (4.13) |
+| `08_argo_workflows_tracing` | 6.17 (6.74) | 1368.8 | 222.0× | 5.16 | 39 / 39 | **39 / 39** | 36 | 1614 (3.75) | 1917 (2.31) |
+| `09_llama_synthetic_data` | 5.17 (7.53) | 1379.3 | 266.6× | 4.98 | 2 / 5 | **0 / 0** | 0 | 2362 (1.71) | 1732 (0.76) |
+| `10_roslyn_language_server` | 4.92 (7.37) | 1254.1 | 255.0× | 4.73 | 2 / 2 | **0 / 0** | 1 | 2292 (3.35) | 838 (0.53) |
+| `11_shifu_deviceshifu_bt` | 4.54 (8.07) | 1185.5 | 261.1× | 4.75 | 4 / 4 | **0 / 0** | 0 | 373 (2.64) | 350 (1.00) |
+| `12_riscv32i_core` | 9.43 (9.60) | 1330.7 | 141.1× | 5.03 | 47 / 45 | **4 / 5** | 2 | 474 (1.44) | 806 (6.75) |
+| `13_phaser3_rex_layers` | 5.30 (7.51) | 1235.8 | 233.1× | 4.96 | 3 / 2 | **0 / 0** | 0 | 1183 (0.29) | 1179 (0.95) |
+| `14_kestrel_monitoring` | 8.28 (8.89) | 1228.3 | 148.3× | 5.14 | 15 / 15 | **0 / 0** | 0 | 1910 (1.22) | 1833 (5.59) |
+| `15_databus_transit` | 20.63 (23.51) | 1318.3 | 63.9× | 5.19 | 11 / 13 | **1 / 1** | 1 | 1423 (0.71) | 2415 (0.33) |
+| `16_velora_order_fulfillment` | 18.61 (19.54) | 1314.0 | 70.6× | 5.11 | 9 / 10 | **0 / 0** | 1 | 3972 (0.87) | 2929 (0.30) |
+| `17_nacos_agent_endpoints` | 17.69 (19.61) | 1022.2 | 57.8× | 5.19 | 15 / 13 | **7 / 7** | 10 | 2844 (1.88) | 4658 (0.61) |
+| `18_scanseq2_pipeline` | 6.99 (8.73) | 1230.2 | 176.1× | 5.13 | 6 / 7 | **1 / 2** | 0 | 5122 (0.98) | 4080 (0.25) |
+| `19_hitcon_badge_menu` | 20.57 (22.40) | 1246.0 | 60.6× | 5.11 | 8 / 8 | **0 / 0** | 2 | 720 (2.80) | 1945 (1.23) |
+| `20_dbt_fuel_prices` | 6.29 (8.68) | 1181.2 | 187.7× | 4.80 | 10 / 7 | **0 / 0** | 0 | 748 (2.13) | 643 (4.12) |
+| **Total / Median** | **6.64 med** | **1283.1 med** | **188.5× med** | **5.08 med** | **302 / 298** | **58 / 60** | **54** | — | — |
+
+### Key Engine Changes in Phase 2A
+1. **Flattened compound layout with border/spacer dummies (`src/layout/compound.rs`)**: same-direction subgraph trees are laid out in a single unified Sugiyama graph instead of contracting each subgraph into one opaque vertex. Cluster border/spacer dummies keep each cluster contiguous across its rank span; laminar barycenter/median sweeps + block/dummy-chain sifting (`src/layout/order.rs`) order inter-cluster edges jointly; an exact sibling-disjointness solver guarantees **0 `subgraph_overlap`**.
+2. **N/S/E/W perimeter-port candidate router (`src/layout/route.rs`)**: cycles, long bypasses, dense fan-outs, and self-loops evaluate orthogonal perimeter candidates (direct side-port U-routes + gap-assisted routes with outer terminal bands) scored against node polygons, cluster titles, and committed edges, replacing the blind outer-ring fallback. Cluster-title grazes use tiny local segment jogs rather than full perimeter detours.
+3. **Chain-weighted FAS + vertex-insertion sifting (`src/layout/dag.rs`)**: sole-exit merge/trunk edges and pass-through pipeline links are weighted higher than hub feedback edges, then refined by exact O(passes·n·E) vertex-insertion sifting.
+4. **Compact diamonds & binary-size engineering**: rhombus-exact diamond sizing (`src/shape.rs`) cut `06_doris` area by 19% and `07_k8s` by 30% with zero `text_overflow`. A single built-in `fdeflate` + const-CRC32 PNG encoder, compact `%%{init}%%` JSON reader (now also powering `theme`, `themeVariables`, and two-color `bg`/`fg`/`accent` derivation), `parse_decimal`, `SortedMap`, `compact_sort`, and the Noto Sans SC Common-2500 subset (2,525 Han + 794 symbols/kana/punctuation, covering every corpus/dogfood/example/theme/test glyph, `~812 KB`) kept the merged stripped binary at **1,894,032 bytes** (`< 2,000,000` B) even with 22 themes, the sketch renderer, `--autofix`, `semantics.rs`, and 14 lint rules.
+5. **Verified `grf lint --autofix` + `--check-semantics` + 4 blind-spot rules**: see [`benches/dogfood/RESULTS.md`](dogfood/RESULTS.md) for the 15/15 standalone `--autofix` and 6/6 fresh blind sub-agent results.
+6. **22 built-in themes + hand-drawn sketch engine + WCAG `low_contrast` lint (`src/theme.rs`, `src/render/sketch.rs`, `src/lint/mod.rs`)**: 22 canonical presets across Editorial & Minimal, Developer IDE, Material & Sketch, and CJK families (all aliases preserved), deterministic SplitMix64 hand-drawn strokes, and a theme-aware WCAG 2.x AA `low_contrast` warning rule evaluating active theme + `NodeRole` + inline `style`/`classDef`/`linkStyle` overrides (text `< 4.5:1`, borders/connectors `< 3.0:1`, hue-preserving `suggested_color` + `recommended_theme`). All **132** combinations of `examples/themes/*.mmd` × 22 themes have **0 errors, 0 `text_overflow`, and 0 `low_contrast` warnings**. Across the 20 corpus charts on default settings, 18 have **0** `low_contrast` warnings and the only 2 flagged are genuine upstream WCAG failures in verbatim custom styles: `01_otel_demo_ja`'s OpenSearch cluster title (`#000000` on `#005eb8`, **3.29:1** < 4.5:1) and `16_velora_order_fulfillment`'s 6 decision node borders (`#f9a825` on `#ffffff`, **1.97:1** < 3.0:1). See [`benches/themes_gallery.html`](themes_gallery.html) and `benches/results/theme_families_*.png`.
+
+### Remaining Gaps After Phase 2A
+- **Dense bipartite fan-out (`08_argo_workflows_tracing`)**: 39 SVG crossings vs Dagre's 36 (bipartite optimum ~33); adjacent-rank 5×10 fans still route primarily through shared gap tracks.
+- **Staircase aspect on multi-stage rank-sharing clusters (`04_ragflow_syncer`, `01_otel_demo_ja`)**: enforcing strict sibling-cluster disjointness when sibling rank spans interleave produces a taller/narrower staircase (`0.54:1` on `04_ragflow`) than Dagre's `8.23:1` ribbon, though with only 1–2 crossings and 0 collisions.
+- **Visual audit**: regenerated cards `benches/results/compare_{01_otel_demo_ja,02_airflow_retry_policies,04_ragflow_syncer,08_argo_workflows_tracing,12_riscv32i_core,13_phaser3_rex_layers,16_velora_order_fulfillment}.png` and `benches/gallery.html` were visually inspected (`04`, `12`, `01`, `16`, plus dogfood `05` and `07` audit PNGs).
+
+---
+
+# Phase 1B Baseline Report (Archived)
 
 **Branch:** `phase-1b-bench` · **Final engine commit:** `b4dd444` (benchmarked binary SHA `b4dd444`)
 **Corpus:** 20 complex Mermaid `flowchart` / `graph` diagrams extracted verbatim from 20 distinct permissively licensed open-source repositories (`benches/corpus/*.mmd`, pinned commit SHAs in `benches/corpus/manifest.json`).

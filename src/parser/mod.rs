@@ -1,5 +1,5 @@
-mod edges;
-mod text;
+pub(crate) mod edges;
+pub(crate) mod text;
 
 use crate::ast::{Diagram, Direction, Edge, Node, StyleProps, Subgraph};
 use crate::parser::edges::{parse_link, starts_link};
@@ -447,11 +447,11 @@ impl Parser {
             return;
         }
         let raw = &stmt[start..=end];
-        if let Ok(val) = serde_json::from_str::<serde_json::Value>(raw) {
+        if let Some(val) = parse_json_value(raw) {
             self.apply_init_value(&val);
         } else {
             let normalized = lenient_json(raw);
-            if let Ok(val) = serde_json::from_str::<serde_json::Value>(&normalized) {
+            if let Some(val) = parse_json_value(&normalized) {
                 self.apply_init_value(&val);
             } else {
                 self.diagram
@@ -463,6 +463,18 @@ impl Parser {
 
     fn apply_init_value(&mut self, val: &serde_json::Value) {
         let cfg = val.get("init").unwrap_or(val);
+        if let Some(name) = cfg.get("theme").and_then(|v| v.as_str()) {
+            let name = name.trim();
+            if !name.is_empty() {
+                self.diagram.config.theme = Some(name.to_string());
+            }
+        }
+        if let Some(tv) = cfg.get("themeVariables") {
+            crate::theme::collect_scalar_vars(tv, &mut self.diagram.config.theme_variables);
+        }
+        if let Some(grf_ext) = cfg.get("grf") {
+            crate::theme::collect_scalar_vars(grf_ext, &mut self.diagram.config.theme_variables);
+        }
         if let Some(fc) = cfg.get("flowchart") {
             if let Some(v) = fc.get("nodeSpacing").and_then(|v| v.as_f64()) {
                 if v > 0.0 {
@@ -492,7 +504,7 @@ impl Parser {
             if let Some(fs) = tv.get("fontSize") {
                 let parsed = fs
                     .as_f64()
-                    .or_else(|| fs.as_str().and_then(|s| s.trim_end_matches("px").parse().ok()));
+                    .or_else(|| fs.as_str().and_then(|s| crate::geom::parse_decimal(s.trim_end_matches("px"))));
                 if let Some(size) = parsed {
                     if size > 4.0 {
                         self.diagram.config.font_size = size;
@@ -500,6 +512,189 @@ impl Parser {
                 }
             }
         }
+    }
+}
+
+pub(crate) fn parse_json_value(raw: &str) -> Option<serde_json::Value> {
+    let mut p = JsonReader {
+        s: raw,
+        pos: 0,
+        depth: 0,
+    };
+    let v = p.value()?;
+    p.ws();
+    if p.pos == p.s.len() {
+        Some(v)
+    } else {
+        None
+    }
+}
+
+struct JsonReader<'a> {
+    s: &'a str,
+    pos: usize,
+    depth: usize,
+}
+
+impl<'a> JsonReader<'a> {
+    fn ws(&mut self) {
+        while let Some(b) = self.s.as_bytes().get(self.pos) {
+            if b.is_ascii_whitespace() {
+                self.pos += 1;
+            } else {
+                break;
+            }
+        }
+    }
+
+    fn value(&mut self) -> Option<serde_json::Value> {
+        use serde_json::Value;
+        self.ws();
+        if self.depth > 32 {
+            return None;
+        }
+        let b = *self.s.as_bytes().get(self.pos)?;
+        match b {
+            b'{' => {
+                self.depth += 1;
+                self.pos += 1;
+                let mut map = serde_json::Map::new();
+                self.ws();
+                if self.s.as_bytes().get(self.pos) == Some(&b'}') {
+                    self.pos += 1;
+                    self.depth -= 1;
+                    return Some(Value::Object(map));
+                }
+                loop {
+                    self.ws();
+                    let key = self.string()?;
+                    self.ws();
+                    if self.s.as_bytes().get(self.pos) != Some(&b':') {
+                        return None;
+                    }
+                    self.pos += 1;
+                    let val = self.value()?;
+                    map.insert(key, val);
+                    self.ws();
+                    match self.s.as_bytes().get(self.pos) {
+                        Some(&b',') => self.pos += 1,
+                        Some(&b'}') => {
+                            self.pos += 1;
+                            self.depth -= 1;
+                            return Some(Value::Object(map));
+                        }
+                        _ => return None,
+                    }
+                }
+            }
+            b'[' => {
+                self.depth += 1;
+                self.pos += 1;
+                let mut arr = Vec::new();
+                self.ws();
+                if self.s.as_bytes().get(self.pos) == Some(&b']') {
+                    self.pos += 1;
+                    self.depth -= 1;
+                    return Some(Value::Array(arr));
+                }
+                loop {
+                    arr.push(self.value()?);
+                    self.ws();
+                    match self.s.as_bytes().get(self.pos) {
+                        Some(&b',') => self.pos += 1,
+                        Some(&b']') => {
+                            self.pos += 1;
+                            self.depth -= 1;
+                            return Some(Value::Array(arr));
+                        }
+                        _ => return None,
+                    }
+                }
+            }
+            b'"' => Some(Value::String(self.string()?)),
+            b't' if self.s[self.pos..].starts_with("true") => {
+                self.pos += 4;
+                Some(Value::Bool(true))
+            }
+            b'f' if self.s[self.pos..].starts_with("false") => {
+                self.pos += 5;
+                Some(Value::Bool(false))
+            }
+            b'n' if self.s[self.pos..].starts_with("null") => {
+                self.pos += 4;
+                Some(Value::Null)
+            }
+            b'-' | b'0'..=b'9' => self.number(),
+            _ => None,
+        }
+    }
+
+    fn string(&mut self) -> Option<String> {
+        if self.s.as_bytes().get(self.pos) != Some(&b'"') {
+            return None;
+        }
+        self.pos += 1;
+        let mut out = String::new();
+        while self.pos < self.s.len() {
+            let ch = self.s[self.pos..].chars().next()?;
+            self.pos += ch.len_utf8();
+            match ch {
+                '"' => return Some(out),
+                '\\' => {
+                    let esc = self.s[self.pos..].chars().next()?;
+                    self.pos += esc.len_utf8();
+                    match esc {
+                        '"' => out.push('"'),
+                        '\\' => out.push('\\'),
+                        '/' => out.push('/'),
+                        'b' => out.push('\u{08}'),
+                        'f' => out.push('\u{0c}'),
+                        'n' => out.push('\n'),
+                        'r' => out.push('\r'),
+                        't' => out.push('\t'),
+                        'u' => {
+                            let hex = self.s.get(self.pos..self.pos + 4)?;
+                            let cp = u32::from_str_radix(hex, 16).ok()?;
+                            self.pos += 4;
+                            out.push(char::from_u32(cp).unwrap_or('\u{fffd}'));
+                        }
+                        _ => return None,
+                    }
+                }
+                c => out.push(c),
+            }
+        }
+        None
+    }
+
+    fn number(&mut self) -> Option<serde_json::Value> {
+        let start = self.pos;
+        let bytes = self.s.as_bytes();
+        let mut is_float = false;
+        if bytes.get(self.pos) == Some(&b'-') {
+            self.pos += 1;
+        }
+        while let Some(&b) = bytes.get(self.pos) {
+            if b.is_ascii_digit() {
+                self.pos += 1;
+            } else if b == b'.' || b == b'e' || b == b'E' || b == b'+' || b == b'-' {
+                is_float = true;
+                self.pos += 1;
+            } else {
+                break;
+            }
+        }
+        let tok = &self.s[start..self.pos];
+        if !is_float {
+            if let Ok(i) = tok.parse::<i64>() {
+                return Some(serde_json::Value::from(i));
+            }
+            if let Ok(u) = tok.parse::<u64>() {
+                return Some(serde_json::Value::from(u));
+            }
+        }
+        let v = crate::geom::parse_decimal(tok)?;
+        serde_json::Number::from_f64(v).map(serde_json::Value::Number)
     }
 }
 

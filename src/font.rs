@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 const LATIN_FONT: &[u8] = include_bytes!("../assets/fonts/LiberationSans-Regular.ttf");
 #[cfg(feature = "cjk-font")]
-const CJK_FONT: &[u8] = include_bytes!("../assets/fonts/NotoSansSC-Common3000.ttf");
+const CJK_FONT: &[u8] = include_bytes!("../assets/fonts/NotoSansSC-Common2500.ttf");
 
 #[derive(Debug, Clone)]
 pub struct FontError(pub String);
@@ -28,11 +28,17 @@ struct FontFace {
 /// Resolution order:
 /// 1. User-supplied fonts (in registration order, optional)
 /// 2. Bundled Liberation Sans (Latin, Greek, Cyrillic, arrows, math)
-/// 3. Bundled Noto Sans SC common-3000 subset (when `cjk-font` feature is enabled)
+/// 3. Bundled Noto Sans SC common-2500 subset (when `cjk-font` feature is enabled)
 /// 4. Deterministic East Asian Width advance fallback for uncovered glyphs
 #[derive(Clone)]
 pub struct FontSet {
     faces: Vec<FontFace>,
+    line_height_ratio: f64,
+}
+
+#[inline(never)]
+fn parse_face(data: &[u8], index: u32) -> Option<ttf_parser::Face<'_>> {
+    ttf_parser::Face::parse(data, index).ok()
 }
 
 impl Default for FontSet {
@@ -42,8 +48,11 @@ impl Default for FontSet {
 }
 
 impl FontSet {
-        pub fn embedded() -> Self {
-        let mut set = Self { faces: Vec::new() };
+    pub fn embedded() -> Self {
+        let mut set = Self {
+            faces: Vec::new(),
+            line_height_ratio: 1.3,
+        };
         let _ = set.add_font_bytes(LATIN_FONT);
         #[cfg(feature = "cjk-font")]
         let _ = set.add_font_bytes(CJK_FONT);
@@ -53,7 +62,23 @@ impl FontSet {
     /// Creates an empty font set that relies purely on deterministic East Asian
     /// Width metrics (useful for size-constrained WASM builds).
     pub fn empty() -> Self {
-        Self { faces: Vec::new() }
+        Self {
+            faces: Vec::new(),
+            line_height_ratio: 1.3,
+        }
+    }
+
+    /// Returns a copy of this font set using the given line-height multiplier
+    /// (default `1.3`; CJK editorial themes use `1.5`–`1.6`).
+    pub fn with_line_height(mut self, ratio: f64) -> Self {
+        if ratio.is_finite() {
+            self.line_height_ratio = ratio.clamp(1.0, 3.0);
+        }
+        self
+    }
+
+    pub fn line_height_ratio(&self) -> f64 {
+        self.line_height_ratio
     }
 
     /// Loads a `.ttf`, `.otf`, or `.ttc` font and prepends it to the fallback chain.
@@ -86,7 +111,7 @@ impl FontSet {
 
     fn with_parsed_face<R>(&self, idx: usize, f: impl FnOnce(&ttf_parser::Face<'_>) -> R) -> Option<R> {
         let face = self.faces.get(idx)?;
-        let parsed = ttf_parser::Face::parse(&face.data, face.index).ok()?;
+        let parsed = parse_face(&face.data, face.index)?;
         Some(f(&parsed))
     }
 
@@ -137,6 +162,11 @@ impl FontSet {
         })
     }
 
+    /// Returns true if any loaded font face contains an outline glyph for `ch`.
+    pub fn has_glyph(&self, ch: char) -> bool {
+        self.glyph_for(ch).is_some()
+    }
+
     pub fn glyph_advance_em(&self, ch: char) -> f64 {
         if is_zero_width(ch) {
             return 0.0;
@@ -173,8 +203,11 @@ impl FontSet {
     }
 
     pub fn layout_text(&self, text: &str, font_size: f64, max_width: f64) -> TextLayout {
-        let line_height = (font_size * 1.3 * 100.0).round() / 100.0;
-        let baseline = (font_size * 1.0 * 100.0).round() / 100.0;
+        let line_height = (font_size * self.line_height_ratio * 100.0).round() / 100.0;
+        // Keep the historical 1.0em baseline at the default 1.3x line height, and shift
+        // half of any extra leading below the baseline so CJK + Latin stay optically centered.
+        let baseline_ratio = (1.0 + (self.line_height_ratio - 1.3) * 0.5).max(0.88);
+        let baseline = (font_size * baseline_ratio * 100.0).round() / 100.0;
         let paragraphs: Vec<&str> = text.split('\n').collect();
         let mut raw_lines = Vec::new();
         for para in paragraphs {

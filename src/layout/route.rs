@@ -1,12 +1,16 @@
 use crate::ast::Direction;
 use crate::font::TextLayout;
-use crate::geom::{ray_polygon_intersection, segment_intersects_rect, Point, Rect, Size};
+use crate::geom::{
+    collinear_overlap_length, ray_polygon_intersection, segment_intersects_polygon,
+    segment_intersects_rect, transverse_segment_intersection, Point, Rect, Size,
+};
 use crate::layout::order::LayeredGraph;
 use crate::layout::{
     upstream_downstream_faces, ClusterLayout, EdgeLayout, LayoutEngine, LocalEdgeGeom, NodeLayout,
     Participant,
 };
 use crate::shape::boundary_port;
+use crate::sorted_map::SortedMap;
 use std::collections::BTreeMap;
 
 struct EdgePlan {
@@ -38,14 +42,16 @@ pub(crate) fn route_local_edges(
     scope: Option<usize>,
     dir: Direction,
     participants: &[Participant],
-    boxes: &BTreeMap<usize, Rect>,
+    boxes: &SortedMap<usize, Rect>,
     layered: &LayeredGraph,
-    dummy_pts: &BTreeMap<usize, Point>,
+    dummy_pts: &SortedMap<usize, Point>,
     edge_ids: &[usize],
+    edge_atoms: Option<&[(usize, usize)]>,
     reversed: &[bool],
     self_loops: &[(usize, Participant, Participant)],
     gaps: &[f64],
     scope_size: Size,
+    title_rects: &[Rect],
 ) -> Vec<LocalEdgeGeom> {
     let d = dir.normalized();
     let horiz = d.is_horizontal();
@@ -62,10 +68,16 @@ pub(crate) fn route_local_edges(
     let mut plans = Vec::with_capacity(edge_ids.len());
     for (k, &edge_id) in edge_ids.iter().enumerate() {
         let edge = &engine.diagram.edges[edge_id];
-        let pf = engine.participant_in(scope, &edge.from).unwrap();
-        let pt = engine.participant_in(scope, &edge.to).unwrap();
-        let u = participants.iter().position(|&p| p == pf).unwrap();
-        let v = participants.iter().position(|&p| p == pt).unwrap();
+        let (pf, pt, u, v) = if let Some(ea) = edge_atoms {
+            let (u, v) = ea[k];
+            (participants[u], participants[v], u, v)
+        } else {
+            let pf = engine.participant_in(scope, &edge.from).unwrap();
+            let pt = engine.participant_in(scope, &edge.to).unwrap();
+            let u = participants.iter().position(|&p| p == pf).unwrap();
+            let v = participants.iter().position(|&p| p == pt).unwrap();
+            (pf, pt, u, v)
+        };
         let rev = reversed[k];
         let (a, b) = if rev { (v, u) } else { (u, v) };
         let mut dummies: Vec<(usize, Point)> = dummy_pts
@@ -73,7 +85,7 @@ pub(crate) fn route_local_edges(
             .filter(|(&vid, _)| layered.dummy_of[vid] == Some(k))
             .map(|(&vid, &pt)| (layered.rank_of[vid], pt))
             .collect();
-        dummies.sort_unstable_by_key(|&(r, _)| r);
+        crate::geom::compact_sort(&mut dummies, |a, b| a.0.cmp(&b.0));
         plans.push(EdgePlan {
             edge_id,
             k,
@@ -99,11 +111,11 @@ pub(crate) fn route_local_edges(
         .iter()
         .map(|p| {
             reversed[p.k]
-                && (!p.dummies.is_empty() || !forward_pairs.contains(&(p.a, p.b)))
                 && participants[p.a] != Participant::SelfBorder
                 && participants[p.b] != Participant::SelfBorder
         })
         .collect();
+    let _ = forward_pairs;
 
     // Spread ports across each participant's upstream/downstream face in planar order.
     for v in 0..participants.len() {
@@ -133,9 +145,6 @@ pub(crate) fn route_local_edges(
             let mut right = Vec::new();
             let mut center = Vec::new();
             for (pi, plan) in plans.iter().enumerate() {
-                if is_ring[pi] {
-                    continue;
-                }
                 let is_endpoint = if outgoing { plan.a == v } else { plan.b == v };
                 if !is_endpoint {
                     continue;
@@ -155,15 +164,15 @@ pub(crate) fn route_local_edges(
             }
             // Monotonic port order in (neighbor_cross, edge_id) so multi-edges between
             // the same participant pair never braid.
-            left.sort_unstable_by(|a, b| {
+            crate::geom::compact_sort(&mut left, |a, b| {
                 a.1.total_cmp(&b.1)
                     .then_with(|| plans[a.0].edge_id.cmp(&plans[b.0].edge_id))
             });
-            right.sort_unstable_by(|a, b| {
+            crate::geom::compact_sort(&mut right, |a, b| {
                 a.1.total_cmp(&b.1)
                     .then_with(|| plans[a.0].edge_id.cmp(&plans[b.0].edge_id))
             });
-            center.sort_unstable_by(|a, b| {
+            crate::geom::compact_sort(&mut center, |a, b| {
                 let key_for = |pi: usize| {
                     let plan = &plans[pi];
                     let neighbor = if outgoing { participants[plan.b] } else { participants[plan.a] };
@@ -226,9 +235,8 @@ pub(crate) fn route_local_edges(
 
     // Assign non-overlapping horizontal tracks in each inter-rank gap.
     let mut gap_runs: Vec<Vec<GapRun>> = (0..gaps.len()).map(|_| Vec::new()).collect();
-    for (pi, plan) in plans.iter().enumerate() {
-        if is_ring[pi]
-            || participants[plan.a] == Participant::SelfBorder
+    for plan in &plans {
+        if participants[plan.a] == Participant::SelfBorder
             || participants[plan.b] == Participant::SelfBorder
         {
             continue;
@@ -265,7 +273,7 @@ pub(crate) fn route_local_edges(
         }
     }
 
-    let mut track_y: BTreeMap<(usize, usize, usize), f64> = BTreeMap::new();
+    let mut track_y: SortedMap<(usize, usize, usize), f64> = SortedMap::new();
     for (g, runs) in gap_runs.iter_mut().enumerate() {
         if runs.is_empty() {
             continue;
@@ -287,14 +295,14 @@ pub(crate) fn route_local_edges(
                 right_runs.push(r);
             }
         }
-        left_runs.sort_unstable_by(|a, b| {
+        crate::geom::compact_sort(&mut left_runs, |a, b| {
             b.c2.total_cmp(&a.c2)
                 .then_with(|| a.c1.total_cmp(&b.c1))
                 .then_with(|| a.port_mag.total_cmp(&b.port_mag))
                 .then_with(|| a.edge_k.cmp(&b.edge_k))
                 .then_with(|| a.leg.cmp(&b.leg))
         });
-        right_runs.sort_unstable_by(|a, b| {
+        crate::geom::compact_sort(&mut right_runs, |a, b| {
             a.c2.total_cmp(&b.c2)
                 .then_with(|| b.c1.total_cmp(&a.c1))
                 .then_with(|| a.port_mag.total_cmp(&b.port_mag))
@@ -316,10 +324,7 @@ pub(crate) fn route_local_edges(
     }
 
     let mut out = Vec::new();
-    for (pi, plan) in plans.iter().enumerate() {
-        if is_ring[pi] {
-            continue;
-        }
+    for plan in &plans {
         let mut pts = if participants[plan.a] == Participant::SelfBorder
             || participants[plan.b] == Participant::SelfBorder
         {
@@ -384,12 +389,23 @@ pub(crate) fn route_local_edges(
         });
     }
 
-    route_outer_ring_backedges(engine, d, participants, boxes, &plans, &is_ring, scope_size, &mut out);
+    refine_perimeter_routes(
+        engine,
+        d,
+        participants,
+        boxes,
+        &plans,
+        &is_ring,
+        gaps,
+        scope_size,
+        title_rects,
+        &mut out,
+    );
 
     for &(edge_id, pf, pt) in self_loops {
         let v = participants.iter().position(|&p| p == pf).unwrap_or(0);
         let rect = boxes.get(&v).copied().unwrap_or(Rect::new(8.0, 8.0, 40.0, 30.0));
-        let pts = route_self_loop(d, &rect, gaps, scope_size);
+        let pts = route_self_loop(engine, d, pf, v, &rect, participants, boxes, title_rects, &out);
         out.push(LocalEdgeGeom {
             edge_id,
             from_part: pf,
@@ -398,158 +414,439 @@ pub(crate) fn route_local_edges(
             reversed: false,
         });
     }
-    out.sort_unstable_by_key(|e| e.edge_id);
+    crate::geom::compact_sort(&mut out, |a, b| a.edge_id.cmp(&b.edge_id));
     out
 }
 
+
+fn part_polygon(engine: &LayoutEngine<'_>, part: Participant, rect: &Rect) -> Vec<Point> {
+    match part {
+        Participant::Node(ni) => crate::shape::shape_polygon(engine.diagram.nodes[ni].shape, rect),
+        _ => rect.corners().to_vec(),
+    }
+}
+
+/// Geometric cost of a candidate polyline: heavy penalties for unrelated node
+/// collisions and cluster-title hits, moderate penalties for transverse edge
+/// crossings (exempting shared-endpoint fan corridors), and a tiny length/bend
+/// tie-breaker for determinism and compactness.
+fn score_candidate(
+    pts: &[Point],
+    src_v: usize,
+    dst_v: usize,
+    polys: &[(usize, Vec<Point>)],
+    title_rects: &[Rect],
+    committed: &[(usize, usize, Vec<Point>)],
+) -> f64 {
+    let mut cost = polyline_len(pts) * 0.01 + pts.len().saturating_sub(2) as f64 * 1.5;
+    for &(v, ref poly) in polys {
+        if v == src_v || v == dst_v {
+            continue;
+        }
+        if pts.windows(2).any(|w| segment_intersects_polygon(w[0], w[1], poly)) {
+            cost += 10_000.0;
+        }
+    }
+    for tr in title_rects {
+        if pts.windows(2).any(|w| segment_intersects_rect(w[0], w[1], tr)) {
+            cost += 250.0;
+        }
+    }
+    let total_len = polyline_len(pts);
+    for (cv, dw, cpts) in committed {
+        let shares_src = *cv == src_v || *dw == src_v;
+        let shares_dst = *cv == dst_v || *dw == dst_v;
+        for (si1, w1) in pts.windows(2).enumerate() {
+            for (si2, w2) in cpts.windows(2).enumerate() {
+                if let Some((p, t1, t2)) = transverse_segment_intersection(w1[0], w1[1], w2[0], w2[1]) {
+                    let d1_from = arc_len_to(pts, si1, t1);
+                    let d2_from = arc_len_to(cpts, si2, t2);
+                    let d1_to = total_len - d1_from;
+                    let d2_to = polyline_len(cpts) - d2_from;
+                    let fan1 = pts.first().unwrap().dist(pts.get(1).copied().unwrap_or(p)) + 12.0;
+                    let fan2 = cpts.first().unwrap().dist(cpts.get(1).copied().unwrap_or(p)) + 12.0;
+                    if shares_src && d1_from <= fan1 && d2_from <= fan2 {
+                        continue;
+                    }
+                    if shares_dst && d1_to <= fan1 && d2_to <= fan2 {
+                        continue;
+                    }
+                    if p.dist(pts[0]) < 3.0 || p.dist(*pts.last().unwrap()) < 3.0 {
+                        continue;
+                    }
+                    cost += 90.0;
+                } else if !shares_src && !shares_dst && collinear_overlap_length(w1[0], w1[1], w2[0], w2[1]) > 6.0 {
+                    cost += 12.0;
+                }
+            }
+        }
+    }
+    cost
+}
+
+fn arc_len_to(pts: &[Point], seg: usize, t: f64) -> f64 {
+    let mut d = 0.0;
+    for w in pts[..seg.min(pts.len().saturating_sub(1))].windows(2) {
+        d += w[0].dist(w[1]);
+    }
+    if seg + 1 < pts.len() {
+        d += pts[seg].dist(pts[seg + 1]) * t;
+    }
+    d
+}
+
 #[allow(clippy::too_many_arguments)]
-fn route_outer_ring_backedges(
+fn refine_perimeter_routes(
     engine: &LayoutEngine<'_>,
     dir: Direction,
     participants: &[Participant],
-    boxes: &BTreeMap<usize, Rect>,
+    boxes: &SortedMap<usize, Rect>,
     plans: &[EdgePlan],
     is_ring: &[bool],
+    gaps: &[f64],
     scope_size: Size,
-    out: &mut Vec<LocalEdgeGeom>,
+    title_rects: &[Rect],
+    out: &mut [LocalEdgeGeom],
 ) {
-    if !is_ring.iter().any(|&b| b) {
-        return;
-    }
+    let polys: Vec<(usize, Vec<Point>)> = boxes
+        .iter()
+        .filter(|(v, _)| participants[**v] != Participant::SelfBorder)
+        .map(|(&v, r)| (v, part_polygon(engine, participants[v], r)))
+        .collect();
     let horiz = dir.is_horizontal();
-    let mut min_x = f64::INFINITY;
-    let mut min_y = f64::INFINITY;
-    let mut max_x = f64::NEG_INFINITY;
-    let mut max_y = f64::NEG_INFINITY;
-    for (v, r) in boxes {
-        if participants[*v] == Participant::SelfBorder {
-            continue;
+    let cross_of = |p: Point| if horiz { p.y } else { p.x };
+    let main_of = |p: Point| if horiz { p.x } else { p.y };
+    let make = |cross: f64, main: f64| if horiz { Point::new(main, cross) } else { Point::new(cross, main) };
+    let (low_side, high_side) = if horiz { (0u8, 2u8) } else { (3u8, 1u8) };
+
+    let has_node_hit = |pts: &[Point], a: usize, b: usize| -> bool {
+        polys.iter().any(|(v, poly)| {
+            *v != a && *v != b && pts.windows(2).any(|w| segment_intersects_polygon(w[0], w[1], poly))
+        })
+    };
+
+    // Commit clean non-ring edges first; re-route ring edges (longest span first),
+    // forward edges that collide with an unrelated node, and long bypasses that
+    // incur multiple transverse crossings in their gap channel.
+    let base_committed: Vec<(usize, usize, Vec<Point>)> = plans
+        .iter()
+        .enumerate()
+        .filter(|(pi, _)| !is_ring[*pi])
+        .map(|(pi, p)| (p.a, p.b, out[pi].points.clone()))
+        .collect();
+    let mut candidates_idx: Vec<usize> = (0..plans.len())
+        .filter(|&pi| {
+            if participants[plans[pi].a] == Participant::SelfBorder
+                || participants[plans[pi].b] == Participant::SelfBorder
+            {
+                return false;
+            }
+            if is_ring[pi] || has_node_hit(&out[pi].points, plans[pi].a, plans[pi].b) {
+                return true;
+            }
+            let others: Vec<(usize, usize, Vec<Point>)> = base_committed
+                .iter()
+                .filter(|c| c.2.first() != out[pi].points.first() || c.2.last() != out[pi].points.last())
+                .cloned()
+                .collect();
+            let baseline = polyline_len(&out[pi].points) * 0.01
+                + out[pi].points.len().saturating_sub(2) as f64 * 1.5;
+            let sc = score_candidate(&out[pi].points, plans[pi].a, plans[pi].b, &polys, &[], &others);
+            if !plans[pi].dummies.is_empty() && sc - baseline >= 80.0 {
+                return true;
+            }
+            if plans.len() <= 16 && sc - baseline >= 80.0 {
+                return true;
+            }
+            false
+        })
+        .collect();
+    if !candidates_idx.is_empty() {
+    crate::geom::compact_sort(&mut candidates_idx, |&pa, &pb| {
+        let a = &plans[pa];
+        let b = &plans[pb];
+        (!is_ring[pa], std::cmp::Reverse(a.dummies.len()), a.edge_id)
+            .cmp(&(!is_ring[pb], std::cmp::Reverse(b.dummies.len()), b.edge_id))
+    });
+
+    let is_candidate: Vec<bool> = {
+        let mut v = vec![false; plans.len()];
+        for &pi in &candidates_idx {
+            v[pi] = true;
         }
-        min_x = min_x.min(r.x);
-        min_y = min_y.min(r.y);
-        max_x = max_x.max(r.right());
-        max_y = max_y.max(r.bottom());
-    }
-    if !min_x.is_finite() {
-        return;
-    }
+        v
+    };
+    let mut committed: Vec<(usize, usize, Vec<Point>)> = plans
+        .iter()
+        .enumerate()
+        .filter(|(pi, _)| !is_candidate[*pi])
+        .map(|(pi, p)| (p.a, p.b, out[pi].points.clone()))
+        .collect();
+    let lane_used: SortedMap<(u8, i32), usize> = SortedMap::new();
 
-    let mut side_counts: BTreeMap<(usize, u8), usize> = BTreeMap::new();
-    for (pi, plan) in plans.iter().enumerate() {
-        if !is_ring[pi] {
-            continue;
+    for pi in candidates_idx {
+        let plan = &plans[pi];
+        let (src_v, dst_v) = if is_ring[pi] { (plan.b, plan.a) } else { (plan.a, plan.b) };
+        let src_r = boxes[&src_v];
+        let dst_r = boxes[&dst_v];
+        let mut best_pts = out[pi].points.clone();
+        if is_ring[pi] {
+            best_pts.reverse();
         }
-        let src_rect = boxes[&plan.b];
-        let dst_rect = boxes[&plan.a];
-        let (low_side, high_side) = if horiz { (0u8, 2u8) } else { (3u8, 1u8) };
+        let mut best_cost = score_candidate(&best_pts, src_v, dst_v, &polys, title_rects, &committed);
 
-        let mut best: Option<(f64, Vec<Point>)> = None;
-        for side in [low_side, high_side] {
-            let count = side_counts.entry((plan.b, side)).or_insert(0);
-            let port_idx = *count;
-            *count += 1;
-            let port_off = (port_idx as f64 - 1.0) * 6.0;
-            let src_port = side_port(engine, participants[plan.b], &src_rect, side, port_off);
-            let dst_port = side_port(engine, participants[plan.a], &dst_rect, side, port_off);
+        let s_main = main_of(src_r.center());
+        let d_main = main_of(dst_r.center());
+        let s_hm = if horiz { src_r.width } else { src_r.height } * 0.5;
+        let d_hm = if horiz { dst_r.width } else { dst_r.height } * 0.5;
+        let span_lo = (s_main - s_hm).min(d_main - d_hm) - 12.0;
+        let span_hi = (s_main + s_hm).max(d_main + d_hm) + 12.0;
 
-            for lane in 0..6usize {
-                let reach = 14.0 + lane as f64 * 8.0;
-                let ring_cross = match side {
-                    0 => (min_y - reach).max(4.0),
-                    2 => (max_y + reach).min(scope_size.height - 4.0),
-                    3 => (min_x - reach).max(4.0),
-                    _ => (max_x + reach).min(scope_size.width - 4.0),
-                };
-                let mut pts = if horiz {
-                    vec![
-                        src_port,
-                        Point::new(src_port.x, ring_cross),
-                        Point::new(dst_port.x, ring_cross),
-                        dst_port,
-                    ]
+        let src_cross_lo = cross_of(src_r.center()) - if horiz { src_r.height } else { src_r.width } * 0.5;
+        let src_cross_hi = cross_of(src_r.center()) + if horiz { src_r.height } else { src_r.width } * 0.5;
+        let dst_cross_lo = cross_of(dst_r.center()) - if horiz { dst_r.height } else { dst_r.width } * 0.5;
+        let dst_cross_hi = cross_of(dst_r.center()) + if horiz { dst_r.height } else { dst_r.width } * 0.5;
+
+        let mut obs_lo = src_cross_lo.min(dst_cross_lo);
+        let mut obs_hi = src_cross_hi.max(dst_cross_hi);
+        for (&v, r) in boxes.iter() {
+            if v == src_v || v == dst_v || participants[v] == Participant::SelfBorder {
+                continue;
+            }
+            let rm0 = main_of(Point::new(r.x, r.y));
+            let rm1 = main_of(Point::new(r.right(), r.bottom()));
+            let (m0, m1) = (rm0.min(rm1), rm0.max(rm1));
+            if m1 < span_lo || m0 > span_hi {
+                continue;
+            }
+            let c = cross_of(r.center());
+            let hc = if horiz { r.height } else { r.width } * 0.5;
+            obs_lo = obs_lo.min(c - hc);
+            obs_hi = obs_hi.max(c + hc);
+        }
+
+        let r_src = if is_ring[pi] {
+            plan.ra + plan.dummies.len() + 1
+        } else {
+            plan.ra
+        };
+        let r_dst = if is_ring[pi] {
+            plan.ra
+        } else {
+            plan.ra + plan.dummies.len() + 1
+        };
+        let _ = scope_size;
+        let last_rank = gaps.len();
+        let (mut min_main, mut max_main) = (f64::INFINITY, f64::NEG_INFINITY);
+        for (&bv, br) in boxes.iter() {
+            if participants[bv] == Participant::SelfBorder {
+                continue;
+            }
+            let m0 = main_of(Point::new(br.x, br.y));
+            let m1 = main_of(Point::new(br.right(), br.bottom()));
+            min_main = min_main.min(m0.min(m1));
+            max_main = max_main.max(m0.max(m1));
+        }
+        let outer_up = min_main - 14.0;
+        let outer_down = max_main + 14.0;
+        let g_before_src = if r_src > 0 { gaps.get(r_src - 1).copied() } else { Some(outer_up) };
+        let g_after_src = if r_src < last_rank { gaps.get(r_src).copied() } else { Some(outer_down) };
+        let g_before_dst = if r_dst > 0 { gaps.get(r_dst - 1).copied() } else { Some(outer_up) };
+        let g_after_dst = if r_dst < last_rank { gaps.get(r_dst).copied() } else { Some(outer_down) };
+
+        for chan_side in [low_side, high_side] {
+            for lane in 0..5usize {
+                let chan_cross = (if chan_side == low_side {
+                    obs_lo - 10.0 - lane as f64 * 7.0
                 } else {
-                    vec![
-                        src_port,
-                        Point::new(ring_cross, src_port.y),
-                        Point::new(ring_cross, dst_port.y),
-                        dst_port,
-                    ]
-                };
-                simplify_polyline(&mut pts);
-                let mut cost = lane as f64 * 2.0 + polyline_len(&pts) * 0.005;
-                for (&v, r) in boxes {
-                    if v == plan.a || v == plan.b || participants[v] == Participant::SelfBorder {
-                        continue;
+                    obs_hi + 10.0 + lane as f64 * 7.0
+                })
+                .max(4.0);
+                let lane_key = (chan_side, (chan_cross * 0.5).round() as i32);
+                let reuse_penalty = lane_used.get(&lane_key).copied().unwrap_or(0) as f64 * 6.0;
+
+                for slot in 0..3usize {
+                    let port_off = (slot as f64 - 1.0) * 9.0;
+                    let direct_src = side_port(engine, participants[src_v], &src_r, chan_side, port_off);
+                    let direct_dst = side_port(engine, participants[dst_v], &dst_r, chan_side, port_off);
+
+                    // Family A: direct side-port U-route (3 segments).
+                    let mut ua = vec![
+                        direct_src,
+                        make(chan_cross, main_of(direct_src)),
+                        make(chan_cross, main_of(direct_dst)),
+                        direct_dst,
+                    ];
+                    simplify_polyline(&mut ua);
+                    let ca = score_candidate(&ua, src_v, dst_v, &polys, title_rects, &committed) + reuse_penalty;
+                    if ca < best_cost - 1e-6 {
+                        best_cost = ca;
+                        best_pts = ua;
                     }
-                    let expanded = r.expand(2.0);
-                    if pts.windows(2).any(|w| segment_intersects_rect(w[0], w[1], &expanded)) {
-                        cost += 1000.0;
-                    }
-                }
-                for e in out.iter() {
-                    let shared = e.from_part == plan.pf
-                        || e.from_part == plan.pt
-                        || e.to_part == plan.pf
-                        || e.to_part == plan.pt;
-                    for w1 in pts.windows(2) {
-                        for w2 in e.points.windows(2) {
-                            let cross = (w1[1].x - w1[0].x) * (w2[1].y - w2[0].y)
-                                - (w1[1].y - w1[0].y) * (w2[1].x - w2[0].x);
-                            if cross.abs() < 1e-6 {
-                                if !shared && segments_collinear_overlap(w1[0], w1[1], w2[0], w2[1]) {
-                                    cost += 40.0;
-                                }
+
+                    // Family B: gap-assisted perimeter route (exits via inter-rank gap
+                    // so same-rank obstacles beside the node never block the stub).
+                    let up_src = port_with_offset(engine, participants[src_v], dir, &src_r, port_off, false);
+                    let down_src = port_with_offset(engine, participants[src_v], dir, &src_r, port_off, true);
+                    let up_dst = port_with_offset(engine, participants[dst_v], dir, &dst_r, port_off, false);
+                    let down_dst = port_with_offset(engine, participants[dst_v], dir, &dst_r, port_off, true);
+
+                    let src_entries: [(Point, Option<f64>); 3] = [
+                        (direct_src, None),
+                        (up_src, g_before_src),
+                        (down_src, g_after_src),
+                    ];
+                    let dst_entries: [(Point, Option<f64>); 3] = [
+                        (direct_dst, None),
+                        (up_dst, g_before_dst),
+                        (down_dst, g_after_dst),
+                    ];
+                    for (sp, sg) in src_entries {
+                        for (dp, dg) in dst_entries {
+                            if sg.is_none() && dg.is_none() {
                                 continue;
                             }
-                            if let Some((p, _, _)) = crate::geom::segment_intersection(w1[0], w1[1], w2[0], w2[1]) {
-                                if shared {
-                                    let near_port = [pts[0], *pts.last().unwrap(), e.points[0], *e.points.last().unwrap()]
-                                        .iter()
-                                        .any(|&ep| p.dist(ep) < 12.0);
-                                    if near_port {
-                                        continue;
-                                    }
+                            let mut pts = vec![sp];
+                            let cur_m = if let Some(gm) = sg {
+                                pts.push(make(cross_of(sp), gm));
+                                pts.push(make(chan_cross, gm));
+                                gm
+                            } else {
+                                let m = main_of(sp);
+                                pts.push(make(chan_cross, m));
+                                m
+                            };
+                            if let Some(gm) = dg {
+                                if (gm - cur_m).abs() > 0.5 {
+                                    pts.push(make(chan_cross, gm));
                                 }
-                                cost += 12.0;
+                                pts.push(make(cross_of(dp), gm));
+                            } else {
+                                pts.push(make(chan_cross, main_of(dp)));
+                            }
+                            pts.push(dp);
+                            simplify_polyline(&mut pts);
+                            let c = score_candidate(&pts, src_v, dst_v, &polys, title_rects, &committed)
+                                + reuse_penalty
+                                + 2.0;
+                            if c < best_cost - 1e-6 {
+                                best_cost = c;
+                                best_pts = pts;
                             }
                         }
                     }
                 }
-                if best.as_ref().map(|(bc, _)| cost < *bc - 1e-6).unwrap_or(true) {
-                    best = Some((cost, pts));
-                }
             }
         }
-        if let Some((_, pts)) = best {
-            out.push(LocalEdgeGeom {
-                edge_id: plan.edge_id,
-                from_part: plan.pf,
-                to_part: plan.pt,
-                points: pts,
-                reversed: true,
-            });
+        if is_ring[pi] {
+            best_pts.reverse();
+        }
+        out[pi].points = best_pts;
+        committed.push((src_v, dst_v, out[pi].points.clone()));
+    }
+    }
+
+    // Local cluster-title detours: jog the intersecting segment around the title
+    // band instead of rerouting the whole edge around a cluster's outer perimeter.
+    if !title_rects.is_empty() {
+        let mut committed_all: Vec<(usize, usize, Vec<Point>)> = plans
+            .iter()
+            .enumerate()
+            .map(|(pi, p)| (p.a, p.b, out[pi].points.clone()))
+            .collect();
+        for pi in 0..plans.len() {
+            if !out[pi]
+                .points
+                .windows(2)
+                .any(|w| title_rects.iter().any(|tr| segment_intersects_rect(w[0], w[1], tr)))
+            {
+                continue;
+            }
+            let others: Vec<(usize, usize, Vec<Point>)> = committed_all
+                .iter()
+                .enumerate()
+                .filter(|(idx, _)| *idx != pi)
+                .map(|(_, c)| c.clone())
+                .collect();
+            let a = plans[pi].a;
+            let b = plans[pi].b;
+            let mut best_pts = out[pi].points.clone();
+            let mut best_cost = score_candidate(&best_pts, a, b, &polys, title_rects, &others);
+            for pass in 0..2 {
+                let _ = pass;
+                let mut improved_any = false;
+                let snapshot = best_pts.clone();
+                for seg_i in 0..snapshot.len().saturating_sub(1) {
+                    let p0 = snapshot[seg_i];
+                    let p1 = snapshot[seg_i + 1];
+                    for tr in title_rects {
+                        let pad_tr = tr.expand(5.0);
+                        if !segment_intersects_rect(p0, p1, &pad_tr) {
+                            continue;
+                        }
+                        let mut variants: Vec<Vec<Point>> = Vec::new();
+                        if (p0.x - p1.x).abs() < 0.5 && (p0.y - p1.y).abs() > 1.0 {
+                            let (y_lo, y_hi) = if p0.y < p1.y {
+                                (pad_tr.y, pad_tr.bottom())
+                            } else {
+                                (pad_tr.bottom(), pad_tr.y)
+                            };
+                            if (p0.y - y_lo).abs() > 0.5 && (p1.y - y_hi).abs() > 0.5 {
+                                for dx in [pad_tr.x, pad_tr.right()] {
+                                    let mut cand = snapshot[..=seg_i].to_vec();
+                                    cand.push(Point::new(p0.x, y_lo));
+                                    cand.push(Point::new(dx, y_lo));
+                                    cand.push(Point::new(dx, y_hi));
+                                    cand.push(Point::new(p1.x, y_hi));
+                                    cand.extend_from_slice(&snapshot[seg_i + 1..]);
+                                    simplify_polyline(&mut cand);
+                                    variants.push(cand);
+                                }
+                            }
+                        } else if (p0.y - p1.y).abs() < 0.5 && (p0.x - p1.x).abs() > 1.0 {
+                            let (x_lo, x_hi) = if p0.x < p1.x {
+                                (pad_tr.x, pad_tr.right())
+                            } else {
+                                (pad_tr.right(), pad_tr.x)
+                            };
+                            if (p0.x - x_lo).abs() > 0.5 && (p1.x - x_hi).abs() > 0.5 {
+                                for dy in [pad_tr.bottom(), pad_tr.y] {
+                                    let mut cand = snapshot[..=seg_i].to_vec();
+                                    cand.push(Point::new(x_lo, p0.y));
+                                    cand.push(Point::new(x_lo, dy));
+                                    cand.push(Point::new(x_hi, dy));
+                                    cand.push(Point::new(x_hi, p1.y));
+                                    cand.extend_from_slice(&snapshot[seg_i + 1..]);
+                                    simplify_polyline(&mut cand);
+                                    variants.push(cand);
+                                }
+                            }
+                        }
+                        for cand in variants {
+                            let c = score_candidate(&cand, a, b, &polys, title_rects, &others);
+                            if c < best_cost - 1e-6 {
+                                best_cost = c;
+                                best_pts = cand;
+                                improved_any = true;
+                            }
+                        }
+                    }
+                }
+                if !improved_any {
+                    break;
+                }
+            }
+            committed_all[pi].2 = best_pts.clone();
+            out[pi].points = best_pts;
         }
     }
 }
+
 
 fn polyline_len(pts: &[Point]) -> f64 {
     pts.windows(2).map(|w| w[0].dist(w[1])).sum()
 }
 
-fn segments_collinear_overlap(a: Point, b: Point, c: Point, d: Point) -> bool {
-    let eps = 0.5;
-    if (a.x - b.x).abs() < eps && (c.x - d.x).abs() < eps && (a.x - c.x).abs() < eps {
-        let (lo1, hi1) = (a.y.min(b.y), a.y.max(b.y));
-        let (lo2, hi2) = (c.y.min(d.y), c.y.max(d.y));
-        return lo1.min(hi2) < hi1.max(lo2) - 1.0 && lo1 < hi2 - 1.0 && lo2 < hi1 - 1.0;
-    }
-    if (a.y - b.y).abs() < eps && (c.y - d.y).abs() < eps && (a.y - c.y).abs() < eps {
-        let (lo1, hi1) = (a.x.min(b.x), a.x.max(b.x));
-        let (lo2, hi2) = (c.x.min(d.x), c.x.max(d.x));
-        return lo1 < hi2 - 1.0 && lo2 < hi1 - 1.0;
-    }
-    false
-}
 
 fn side_port(
     engine: &LayoutEngine<'_>,
@@ -714,13 +1011,14 @@ fn cluster_border_target(
     }
 }
 
+
 fn spread_cluster_ports(
     engine: &LayoutEngine<'_>,
     participants: &[Participant],
     plans: &mut [EdgePlan],
     v: usize,
     si: usize,
-    boxes: &BTreeMap<usize, Rect>,
+    boxes: &SortedMap<usize, Rect>,
     parent_dir: Direction,
 ) {
     let d = parent_dir.normalized();
@@ -771,7 +1069,7 @@ fn spread_cluster_ports(
         if items.is_empty() {
             continue;
         }
-        items.sort_unstable_by(|a, b| {
+        crate::geom::compact_sort(&mut items, |a, b| {
             a.1.total_cmp(&b.1)
                 .then_with(|| a.2.main_key.total_cmp(&b.2.main_key))
                 .then_with(|| a.2.cross_key.total_cmp(&b.2.cross_key))
@@ -839,6 +1137,7 @@ fn spread_cluster_ports(
     }
 }
 
+
 fn cluster_target_key(
     engine: &LayoutEngine<'_>,
     scope: Option<usize>,
@@ -863,6 +1162,7 @@ fn cluster_target_key(
         None => (0.0, 0.0),
     }
 }
+
 
 fn port_with_offset(
     engine: &LayoutEngine<'_>,
@@ -1017,26 +1317,65 @@ fn route_self_border_edge(
     }
 }
 
-fn route_self_loop(dir: Direction, rect: &Rect, _gaps: &[f64], scope_size: Size) -> Vec<Point> {
-    let c = rect.center();
-    // Route on the cross-axis face into the node-spacing corridor to avoid downstream fans.
-    if dir.is_horizontal() {
-        let depth = (rect.bottom() + 20.0).min(scope_size.height - 4.0);
-        vec![
-            Point::new(c.x - 10.0, rect.bottom()),
-            Point::new(c.x - 10.0, depth),
-            Point::new(c.x + 10.0, depth),
-            Point::new(c.x + 10.0, rect.bottom()),
-        ]
-    } else {
-        let reach = (rect.right() + 20.0).min(scope_size.width - 4.0);
+#[allow(clippy::too_many_arguments)]
+fn route_self_loop(
+    engine: &LayoutEngine<'_>,
+    dir: Direction,
+    pf: Participant,
+    v: usize,
+    rect: &Rect,
+    participants: &[Participant],
+    boxes: &SortedMap<usize, Rect>,
+    title_rects: &[Rect],
+    committed_edges: &[LocalEdgeGeom],
+) -> Vec<Point> {
+    let polys: Vec<(usize, Vec<Point>)> = boxes
+        .iter()
+        .filter(|(bv, _)| **bv != v && participants[**bv] != Participant::SelfBorder)
+        .map(|(&bv, r)| (bv, part_polygon(engine, participants[bv], r)))
+        .collect();
+    let committed: Vec<(usize, usize, Vec<Point>)> = committed_edges
+        .iter()
+        .map(|e| {
+            let a = participants.iter().position(|&p| p == e.from_part).unwrap_or(usize::MAX);
+            let b = participants.iter().position(|&p| p == e.to_part).unwrap_or(usize::MAX);
+            (a, b, e.points.clone())
+        })
+        .collect();
+    let preferred: [u8; 4] = if dir.is_horizontal() { [0, 2, 1, 3] } else { [1, 3, 0, 2] };
+    let mut best: Option<(f64, Vec<Point>)> = None;
+    for (rank_i, &side) in preferred.iter().enumerate() {
+        let p1 = side_port(engine, pf, rect, side, -10.0);
+        let p2 = side_port(engine, pf, rect, side, 10.0);
+        let reach = 22.0;
+        let out1 = match side {
+            0 => Point::new(p1.x, (rect.y - reach).max(4.0)),
+            2 => Point::new(p1.x, rect.bottom() + reach),
+            3 => Point::new((rect.x - reach).max(4.0), p1.y),
+            _ => Point::new(rect.right() + reach, p1.y),
+        };
+        let out2 = match side {
+            0 => Point::new(p2.x, out1.y),
+            2 => Point::new(p2.x, out1.y),
+            3 => Point::new(out1.x, p2.y),
+            _ => Point::new(out1.x, p2.y),
+        };
+        let mut pts = vec![p1, out1, out2, p2];
+        simplify_polyline(&mut pts);
+        let cost = score_candidate(&pts, v, v, &polys, title_rects, &committed) + rank_i as f64 * 3.0;
+        if best.as_ref().map(|(bc, _)| cost < *bc - 1e-6).unwrap_or(true) {
+            best = Some((cost, pts));
+        }
+    }
+    best.map(|(_, p)| p).unwrap_or_else(|| {
+        let c = rect.center();
         vec![
             Point::new(rect.right(), c.y - 10.0),
-            Point::new(reach, c.y - 10.0),
-            Point::new(reach, c.y + 10.0),
+            Point::new(rect.right() + 20.0, c.y - 10.0),
+            Point::new(rect.right() + 20.0, c.y + 10.0),
             Point::new(rect.right(), c.y + 10.0),
         ]
-    }
+    })
 }
 
 pub(crate) fn simplify_polyline(pts: &mut Vec<Point>) {
@@ -1073,7 +1412,7 @@ pub(crate) fn stitch_all_edges(
     nodes: &BTreeMap<String, NodeLayout>,
     clusters: &BTreeMap<String, ClusterLayout>,
 ) -> Vec<EdgeLayout> {
-    let mut origins: BTreeMap<Option<usize>, Point> = BTreeMap::new();
+    let mut origins: SortedMap<Option<usize>, Point> = SortedMap::new();
     origins.insert(None, Point::new(engine.diagram.config.diagram_padding, engine.diagram.config.diagram_padding));
     for cl in clusters.values() {
         let si = engine.sg_idx[&cl.id];
@@ -1084,7 +1423,7 @@ pub(crate) fn stitch_all_edges(
     let mut out = Vec::with_capacity(engine.diagram.edges.len());
 
     for edge in &engine.diagram.edges {
-        let owner = engine.edge_owner_scope(&edge.from, &edge.to);
+        let owner = engine.edge_scope.get(edge.id).copied().unwrap_or(None);
         let origin = origins.get(&owner).copied().unwrap_or(Point::new(0.0, 0.0));
         let local = engine.scopes.get(&owner).and_then(|s| {
             s.local_edges.iter().find(|le| le.edge_id == edge.id)
@@ -1195,22 +1534,23 @@ struct ChannelInfo {
     port_offset: f64,
 }
 
-type ChannelGroups = BTreeMap<(usize, u8), Vec<(f64, usize, usize)>>;
-type SortGroup<K> = BTreeMap<K, Vec<((f64, f64), usize, usize)>>;
-type PortGroups = BTreeMap<(Participant, bool), Vec<((f64, f64), f64, usize, usize)>>;
+type ChannelGroups = SortedMap<(usize, u8), Vec<(f64, usize, usize)>>;
+type SortGroup<K> = SortedMap<K, Vec<((f64, f64), usize, usize)>>;
+type PortGroups = SortedMap<(Participant, bool), Vec<((f64, f64), f64, usize, usize)>>;
+
 
 fn precompute_cluster_channels(
     engine: &LayoutEngine<'_>,
-    origins: &BTreeMap<Option<usize>, Point>,
+    origins: &SortedMap<Option<usize>, Point>,
     nodes: &BTreeMap<String, NodeLayout>,
     clusters: &BTreeMap<String, ClusterLayout>,
-) -> BTreeMap<(usize, usize), ChannelInfo> {
-    let mut border_groups: ChannelGroups = BTreeMap::new();
-    let mut gap_groups: SortGroup<(usize, usize, bool)> = BTreeMap::new();
-    let mut port_groups: PortGroups = BTreeMap::new();
+) -> SortedMap<(usize, usize), ChannelInfo> {
+    let mut border_groups: ChannelGroups = SortedMap::new();
+    let mut gap_groups: SortGroup<(usize, usize, bool)> = SortedMap::new();
+    let mut port_groups: PortGroups = SortedMap::new();
 
     for edge in &engine.diagram.edges {
-        let owner = engine.edge_owner_scope(&edge.from, &edge.to);
+        let owner = engine.edge_scope.get(edge.id).copied().unwrap_or(None);
         let origin = origins.get(&owner).copied().unwrap_or(Point::new(0.0, 0.0));
         let Some(local) = engine.scopes.get(&owner).and_then(|s| s.local_edges.iter().find(|le| le.edge_id == edge.id)) else {
             continue;
@@ -1267,15 +1607,15 @@ fn precompute_cluster_channels(
         }
     }
 
-    let mut ranks: BTreeMap<(usize, usize), ChannelInfo> = BTreeMap::new();
+    let mut ranks: SortedMap<(usize, usize), ChannelInfo> = SortedMap::new();
     for ((_si, _side), mut items) in border_groups {
-        items.sort_unstable_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+        crate::geom::compact_sort(&mut items, |a, b| a.0.total_cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
         for (idx, &(_, edge_id, sg_idx)) in items.iter().enumerate() {
             ranks.entry((edge_id, sg_idx)).or_default().border_rank = idx;
         }
     }
     for ((si, _gap, _entering), mut items) in gap_groups {
-        items.sort_unstable_by(|a, b| {
+        crate::geom::compact_sort(&mut items, |a, b| {
             a.0.0.total_cmp(&b.0.0)
                 .then_with(|| a.0.1.total_cmp(&b.0.1))
                 .then_with(|| a.1.cmp(&b.1))
@@ -1287,7 +1627,7 @@ fn precompute_cluster_channels(
         }
     }
     for ((_part, _entering), mut items) in port_groups {
-        items.sort_unstable_by(|a, b| {
+        crate::geom::compact_sort(&mut items, |a, b| {
             a.1.total_cmp(&b.1)
                 .then_with(|| a.0.0.total_cmp(&b.0.0))
                 .then_with(|| a.0.1.total_cmp(&b.0.1))
@@ -1325,7 +1665,7 @@ fn connect_inside(
     entering: bool,
     nodes: &BTreeMap<String, NodeLayout>,
     clusters: &BTreeMap<String, ClusterLayout>,
-    channel_ranks: &BTreeMap<(usize, usize), ChannelInfo>,
+    channel_ranks: &SortedMap<(usize, usize), ChannelInfo>,
 ) -> Vec<Point> {
     let cluster_id = &engine.diagram.subgraphs[sg_idx].id;
     let cluster = &clusters[cluster_id];
@@ -1436,19 +1776,46 @@ fn connect_inside(
             }
         }
     } else if !attach_is_main {
-        // Orthogonal parent/child orientation: border_pt's cross coordinate already
-        // sits on the child's main-axis gap or terminal padding band.
-        let lane_main = if direct {
-            if horiz { border_pt.y } else { border_pt.x }
+        // Orthogonal parent/child orientation: attach to the child's facing
+        // perimeter side and take a direct L-route when the corridor is clear.
+        let face_port = side_port(
+            engine,
+            child_part,
+            &child_rect,
+            side,
+            info.port_offset.clamp(-12.0, 12.0),
+        );
+        let elbow = if horiz {
+            Point::new(face_port.x, border_pt.y)
         } else {
-            corridor_main + info.gap_offset
+            Point::new(border_pt.x, face_port.y)
         };
-        if horiz {
-            pts.push(Point::new(lane_main, border_pt.y));
-            pts.push(Point::new(lane_main, port.y));
+        let sg_id = &engine.diagram.subgraphs[sg_idx].id;
+        let blocked = nodes.values().any(|nl| {
+            nl.scope.as_deref() == Some(sg_id.as_str())
+                && !nl.rect.intersects(&child_rect)
+                && segment_intersects_rect(border_pt, elbow, &nl.rect.expand(1.0))
+                    || (nl.scope.as_deref() == Some(sg_id.as_str())
+                        && !nl.rect.intersects(&child_rect)
+                        && segment_intersects_rect(elbow, face_port, &nl.rect.expand(1.0)))
+        });
+        if !blocked {
+            pts.push(elbow);
+            pts.push(face_port);
         } else {
-            pts.push(Point::new(border_pt.x, lane_main));
-            pts.push(Point::new(port.x, lane_main));
+            let lane_main = if direct {
+                if horiz { border_pt.y } else { border_pt.x }
+            } else {
+                corridor_main + info.gap_offset
+            };
+            if horiz {
+                pts.push(Point::new(lane_main, border_pt.y));
+                pts.push(Point::new(lane_main, face_port.y));
+            } else {
+                pts.push(Point::new(border_pt.x, lane_main));
+                pts.push(Point::new(face_port.x, lane_main));
+            }
+            pts.push(face_port);
         }
     } else {
         // Same orientation, non-facing rank: travel along a dedicated padding channel
@@ -1513,6 +1880,7 @@ fn unit_dir(from: Point, to: Point) -> Point {
         Point::new(dx / len, dy / len)
     }
 }
+
 
 fn place_edge_label(
     pts: &[Point],

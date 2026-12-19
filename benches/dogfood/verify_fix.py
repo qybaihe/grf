@@ -814,7 +814,10 @@ def evaluate_pass(case_meta, before, after, parse_ok, semantic_ok):
                 reasons.append(f"lint warnings remain: {after['warnings']}")
             if after["infos"] > 0:
                 reasons.append(f"lint infos remain: {after['infos']}")
-            if after["total_issues"] >= before["total_issues"]:
+            # Phase 2A: when the engine natively lays out the original with 0 issues,
+            # a semantics-preserving candidate that keeps 0 issues is already clean.
+            already_clean = before["total_issues"] == 0 and after["total_issues"] == 0
+            if not already_clean and after["total_issues"] >= before["total_issues"]:
                 reasons.append(
                     f"total issues did not decrease ({before['total_issues']} -> {after['total_issues']})"
                 )
@@ -847,7 +850,9 @@ def evaluate_pass(case_meta, before, after, parse_ok, semantic_ok):
                 reasons.append(f"introduced lint infos: {after['infos']}")
 
     passed = not reasons
-    if category == "lint_blind_spot":
+    if category == "lint_blind_spot" and before["total_issues"] == 0:
+        # Phase 1A baseline could not detect blind spots (0 baseline issues); Phase 2A
+        # detects them via lint, so clearing them with preserved semantics is a full pass.
         return False, passed, reasons
     return passed, passed, reasons
 
