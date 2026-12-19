@@ -1,4 +1,5 @@
-use grf::{Engine, FontSet};
+use grf::theme::{builtin_themes, get_theme, parse_theme_file};
+use grf::{Engine, FontSet, Theme, ThemeStyle};
 use std::path::Path;
 use std::process::ExitCode;
 
@@ -6,9 +7,13 @@ const HELP: &str = r#"grf — pure-Rust Mermaid flowchart renderer & geometry li
 
 USAGE:
     grf render <input.mmd> [-o <out.svg|out.png>] [--format svg|png] [--scale N] [--lint] [--autofix]
+                           [--theme <name>] [--theme-file <custom.json>] [--seed <u64>]
     grf batch <out_dir> <input1.mmd> [input2.mmd ...] [--format svg|png|both] [--scale N]
+                           [--theme <name>] [--theme-file <custom.json>] [--seed <u64>]
+    grf themes [list]     List all 22 built-in themes and aliases (English + 中文, WCAG ratios)
     grf lint <input.mmd> [--format text|json] [--autofix [-o <fixed.mmd>] [--dry-run]]
                          [--check-semantics <original.mmd>] [--preserve-subgraphs]
+                         [--theme <name>] [--theme-file <custom.json>]
     grf --lint <input.mmd> [--format text|json]
 
 ARGS:
@@ -21,7 +26,7 @@ OPTIONS:
                                  batch:  svg | png | both (default: svg)
                                  lint:   text | json (default: text)
         --scale <N>              PNG raster scale factor (default: 2.0)
-        --lint                   Also run geometry lint during `render` (report on stderr)
+        --lint                   Also run geometry & WCAG contrast lint during `render` (stderr)
         --autofix                Apply in-memory verified, semantics-preserving fixes
                                  (lint: writes <input>.fixed.mmd unless --dry-run or -o;
                                   render: fixes in memory before rendering)
@@ -32,7 +37,13 @@ OPTIONS:
                                  invisible-edge gaming relative to <original.mmd>
         --preserve-subgraphs     With --check-semantics: also require identical subgraph IDs,
                                  titles, and node membership
-        --font <PATH>            Load an extra .ttf/.otf/.ttc font (e.g. full CJK coverage)
+        --font <PATH>            Load an extra .ttf/.otf/.ttc font (e.g. full CJK or LXGW WenKai)
+        --theme <NAME>           Built-in theme preset (editorial, zinc-light, tokyo-night,
+                                 catppuccin-mocha, github-dark, sketch, sketch-dark, terminal,
+                                 cjk-editorial, cjk-ink, ...; run `grf themes` for all 22).
+                                 Overrides %%{init}%% theme; legacy names work as aliases.
+        --theme-file <PATH>      Custom theme JSON (bg+fg two-color derivation, or extends a preset)
+        --seed <U64>             Deterministic seed for hand-drawn sketch strokes
     -h, --help                   Print help
     -V, --version                Print version
 
@@ -47,6 +58,7 @@ enum Command {
     Render,
     Batch,
     Lint,
+    Themes,
     Help,
     Version,
 }
@@ -64,6 +76,9 @@ struct Args {
     check_semantics: Option<String>,
     preserve_subgraphs: bool,
     fonts: Vec<String>,
+    theme: Option<String>,
+    theme_file: Option<String>,
+    seed: Option<u64>,
 }
 
 pub fn run<I, S>(args: I) -> ExitCode
@@ -88,6 +103,10 @@ where
             println!("grf {}", env!("CARGO_PKG_VERSION"));
             return ExitCode::SUCCESS;
         }
+        Command::Themes => {
+            print_themes();
+            return ExitCode::SUCCESS;
+        }
         _ => {}
     }
 
@@ -108,21 +127,13 @@ where
         }
     };
 
-    let mut fonts = FontSet::embedded();
-    for font_path in &parsed.fonts {
-        let bytes = match std::fs::read(font_path) {
-            Ok(b) => b,
-            Err(e) => {
-                eprintln!("error: failed to read font `{font_path}`: {e}");
-                return ExitCode::from(2);
-            }
-        };
-        if let Err(e) = fonts.add_font_bytes(&bytes) {
-            eprintln!("error: failed to load font `{font_path}`: {e}");
+    let engine = match build_engine(&parsed) {
+        Ok(e) => e,
+        Err(msg) => {
+            eprintln!("error: {msg}");
             return ExitCode::from(2);
         }
-    }
-    let engine = Engine::with_fonts(fonts);
+    };
 
     let diagram = match engine.parse(&source) {
         Ok(d) => d,
@@ -318,21 +329,13 @@ fn run_batch(args: &Args) -> ExitCode {
         eprintln!("error: failed to create output directory `{}`: {e}", out_dir.display());
         return ExitCode::from(2);
     }
-    let mut fonts = FontSet::embedded();
-    for font_path in &args.fonts {
-        let bytes = match std::fs::read(font_path) {
-            Ok(b) => b,
-            Err(e) => {
-                eprintln!("error: failed to read font `{font_path}`: {e}");
-                return ExitCode::from(2);
-            }
-        };
-        if let Err(e) = fonts.add_font_bytes(&bytes) {
-            eprintln!("error: failed to load font `{font_path}`: {e}");
+    let engine = match build_engine(args) {
+        Ok(e) => e,
+        Err(msg) => {
+            eprintln!("error: {msg}");
             return ExitCode::from(2);
         }
-    }
-    let engine = Engine::with_fonts(fonts);
+    };
     for input_path in &args.batch_args[1..] {
         let source = match read_input(input_path) {
             Ok(s) => s,
@@ -377,6 +380,91 @@ fn run_batch(args: &Args) -> ExitCode {
         }
     }
     ExitCode::SUCCESS
+}
+
+fn resolve_theme_override(args: &Args) -> Result<Option<Theme>, String> {
+    if args.theme.is_none() && args.theme_file.is_none() && args.seed.is_none() {
+        return Ok(None);
+    }
+    let base = match &args.theme {
+        Some(name) => Some(get_theme(name).ok_or_else(|| {
+            let names: Vec<&str> = builtin_themes().iter().map(|t| t.name).collect();
+            format!("unknown theme `{name}` (available: {})", names.join(", "))
+        })?),
+        None => None,
+    };
+    let mut theme = match &args.theme_file {
+        Some(path) => {
+            let raw = std::fs::read_to_string(path)
+                .map_err(|e| format!("failed to read theme file `{path}`: {e}"))?;
+            parse_theme_file(&raw, base.as_ref())?
+        }
+        None => match base {
+            Some(t) => t,
+            None => {
+                if let Some(seed) = args.seed {
+                    Theme::default().with_seed(seed)
+                } else {
+                    Theme::default()
+                }
+            }
+        },
+    };
+    if let Some(seed) = args.seed {
+        theme = theme.with_seed(seed);
+    }
+    Ok(Some(theme))
+}
+
+fn build_engine(args: &Args) -> Result<Engine, String> {
+    let mut fonts = FontSet::embedded();
+    for font_path in &args.fonts {
+        let bytes = std::fs::read(font_path)
+            .map_err(|e| format!("failed to read font `{font_path}`: {e}"))?;
+        fonts
+            .add_font_bytes(&bytes)
+            .map_err(|e| format!("failed to load font `{font_path}`: {e}"))?;
+    }
+    let mut engine = Engine::with_fonts(fonts);
+    if let Some(theme) = resolve_theme_override(args)? {
+        engine = engine.with_theme(theme);
+    }
+    Ok(engine)
+}
+
+fn print_themes() {
+    use grf::theme::ThemeFamily;
+    println!("Built-in grf themes / 内置主题 (use `grf render <file> --theme <name>`):");
+    let themes = builtin_themes();
+    for family in ThemeFamily::ALL {
+        println!("\n{} / {}", family.title_en(), family.title_zh());
+        for t in themes.iter().filter(|t| t.family == family) {
+            let kind = match t.style {
+                ThemeStyle::HandDrawn(_) => "hand-drawn",
+                ThemeStyle::Crisp => "crisp",
+            };
+            let aliases = if t.aliases.is_empty() {
+                String::new()
+            } else {
+                format!(" (aliases: {})", t.aliases.join(", "))
+            };
+            let c = t.contrast_report();
+            let badge = if c.passes_wcag() { "WCAG AA" } else { "legacy" };
+            println!(
+                "  {:<18} [{}, {}]{}",
+                t.name,
+                t.mode_badge(),
+                kind,
+                aliases
+            );
+            println!("      EN: {}", t.description_en);
+            println!("      中文: {}", t.description_zh);
+            println!(
+                "      {} · text {:.1}:1 · edge-label {:.1}:1 · border {:.1}:1 · line {:.1}:1",
+                badge, c.node_text, c.edge_text, c.node_border, c.connector
+            );
+        }
+    }
 }
 
 fn resolve_render_format(args: &Args) -> Result<&'static str, String> {
@@ -579,6 +667,9 @@ fn parse_args(raw: &[String]) -> Result<Args, String> {
         check_semantics: None,
         preserve_subgraphs: false,
         fonts: Vec::new(),
+        theme: None,
+        theme_file: None,
+        seed: None,
     };
     let mut cmd_set = false;
     let mut i = 0;
@@ -605,6 +696,11 @@ fn parse_args(raw: &[String]) -> Result<Args, String> {
                 args.cmd = Command::Batch;
                 cmd_set = true;
             }
+            "themes" if !cmd_set && args.input.is_none() => {
+                args.cmd = Command::Themes;
+                cmd_set = true;
+            }
+            "list" if args.cmd == Command::Themes => {}
             "--lint" => {
                 if !cmd_set && args.input.is_none() {
                     args.cmd = Command::Lint;
@@ -651,6 +747,21 @@ fn parse_args(raw: &[String]) -> Result<Args, String> {
                 let val = raw.get(i).ok_or_else(|| "missing value for `--font`".to_string())?;
                 args.fonts.push(val.clone());
             }
+            "--theme" => {
+                i += 1;
+                let val = raw.get(i).ok_or_else(|| "missing value for `--theme`".to_string())?;
+                args.theme = Some(val.clone());
+            }
+            "--theme-file" => {
+                i += 1;
+                let val = raw.get(i).ok_or_else(|| "missing value for `--theme-file`".to_string())?;
+                args.theme_file = Some(val.clone());
+            }
+            "--seed" => {
+                i += 1;
+                let val = raw.get(i).ok_or_else(|| "missing value for `--seed`".to_string())?;
+                args.seed = Some(val.parse::<u64>().map_err(|_| format!("invalid --seed value `{val}`"))?);
+            }
             s if s.starts_with("--format=") => {
                 args.format = Some(s["--format=".len()..].to_string());
             }
@@ -661,6 +772,16 @@ fn parse_args(raw: &[String]) -> Result<Args, String> {
             }
             s if s.starts_with("--font=") => {
                 args.fonts.push(s["--font=".len()..].to_string());
+            }
+            s if s.starts_with("--theme=") => {
+                args.theme = Some(s["--theme=".len()..].to_string());
+            }
+            s if s.starts_with("--theme-file=") => {
+                args.theme_file = Some(s["--theme-file=".len()..].to_string());
+            }
+            s if s.starts_with("--seed=") => {
+                let val = &s["--seed=".len()..];
+                args.seed = Some(val.parse::<u64>().map_err(|_| format!("invalid --seed value `{val}`"))?);
             }
             s if s.starts_with("--output=") => {
                 args.output = Some(s["--output=".len()..].to_string());

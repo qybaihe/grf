@@ -141,40 +141,7 @@ fn named_color(s: &str) -> Option<Color> {
     Some(c)
 }
 
-#[derive(Debug, Clone)]
-pub struct Theme {
-    pub background: Color,
-    pub node_fill: Color,
-    pub node_stroke: Color,
-    pub node_text: Color,
-    pub node_stroke_width: f64,
-    pub cluster_fill: Color,
-    pub cluster_stroke: Color,
-    pub cluster_text: Color,
-    pub edge_stroke: Color,
-    pub edge_text: Color,
-    pub label_background: Color,
-    pub font_family: String,
-}
-
-impl Default for Theme {
-    fn default() -> Self {
-        Self {
-            background: Color::rgb(255, 255, 255),
-            node_fill: Color::rgb(236, 236, 255),
-            node_stroke: Color::rgb(147, 112, 219),
-            node_text: Color::rgb(19, 19, 19),
-            node_stroke_width: 1.3,
-            cluster_fill: Color::rgb(255, 255, 222),
-            cluster_stroke: Color::rgb(170, 170, 51),
-            cluster_text: Color::rgb(51, 51, 51),
-            edge_stroke: Color::rgb(51, 51, 51),
-            edge_text: Color::rgb(19, 19, 19),
-            label_background: Color::rgba(255, 255, 255, 242),
-            font_family: "Liberation Sans, Noto Sans SC, Helvetica Neue, Arial, sans-serif".to_string(),
-        }
-    }
-}
+pub use crate::theme::{ArrowStyle, GridStyle, SketchConfig, Theme, ThemeStyle};
 
 #[derive(Debug, Clone)]
 pub struct StrokeStyle {
@@ -224,6 +191,9 @@ pub struct TextPrimitive {
     pub color: Color,
     pub bounds: Rect,
     pub background: Option<Color>,
+    pub label_padding: f64,
+    pub label_radius: f64,
+    pub label_border: Option<StrokeStyle>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -260,6 +230,10 @@ pub struct Scene {
     pub height: f64,
     pub background: Color,
     pub font_family: String,
+    pub grid: Option<GridStyle>,
+    pub sketch: Option<SketchConfig>,
+    pub cluster_dots: Option<Color>,
+    pub outer_frame: Option<Color>,
     /// Cluster rectangles back-to-front (outer clusters first).
     pub clusters: Vec<ShapePrimitive>,
     pub edges: Vec<EdgePrimitive>,
@@ -285,12 +259,44 @@ pub fn build_edge_marker(
     stroke: &StrokeStyle,
     fill_bg: Color,
 ) -> (Option<MarkerKind>, f64) {
+    build_edge_marker_styled(head, tip, tangent, stroke, fill_bg, ArrowStyle::Filled)
+}
+
+pub fn build_edge_marker_styled(
+    head: ArrowHead,
+    tip: Point,
+    tangent: Point,
+    stroke: &StrokeStyle,
+    fill_bg: Color,
+    arrow_style: ArrowStyle,
+) -> (Option<MarkerKind>, f64) {
     let tx = tangent.x;
     let ty = tangent.y;
     let nx = -ty;
     let ny = tx;
     match head {
         ArrowHead::None => (None, 0.0),
+        ArrowHead::Arrow if arrow_style != ArrowStyle::Filled => {
+            let len = 9.5f64.max(stroke.width * 3.6);
+            let half = 4.4f64.max(stroke.width * 1.75);
+            let base = Point::new(tip.x - tx * len, tip.y - ty * len);
+            let left = Point::new(base.x + nx * half, base.y + ny * half);
+            let right = Point::new(base.x - nx * half, base.y - ny * half);
+            (
+                Some(MarkerKind::Cross {
+                    a1: left,
+                    a2: tip,
+                    b1: tip,
+                    b2: right,
+                    stroke: StrokeStyle {
+                        color: stroke.color,
+                        width: stroke.width.max(1.35),
+                        dash: None,
+                    },
+                }),
+                2.0,
+            )
+        }
         ArrowHead::Arrow => {
             let len = 9.0f64.max(stroke.width * 3.0);
             let half = 4.2f64.max(stroke.width * 1.5);
@@ -349,6 +355,10 @@ pub fn build_edge_marker(
 }
 
 pub fn shape_geometry(shape: NodeShape, rect: &Rect) -> Vec<DrawGeometry> {
+    shape_geometry_with_radius(shape, rect, 0.0)
+}
+
+pub fn shape_geometry_with_radius(shape: NodeShape, rect: &Rect, corner_radius: f64) -> Vec<DrawGeometry> {
     let c = rect.center();
     let l = rect.x;
     let r = rect.right();
@@ -357,10 +367,13 @@ pub fn shape_geometry(shape: NodeShape, rect: &Rect) -> Vec<DrawGeometry> {
     let w = rect.width;
     let h = rect.height;
     match shape {
-        NodeShape::Rect => vec![DrawGeometry::Rect { rect: *rect, rx: 0.0 }],
+        NodeShape::Rect => vec![DrawGeometry::Rect {
+            rect: *rect,
+            rx: corner_radius.max(0.0),
+        }],
         NodeShape::Round => vec![DrawGeometry::Rect {
             rect: *rect,
-            rx: (h * 0.18).min(10.0),
+            rx: (h * 0.18).min(10.0).max(corner_radius),
         }],
         NodeShape::Stadium => vec![DrawGeometry::Rect {
             rect: *rect,

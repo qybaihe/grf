@@ -1,0 +1,13 @@
+flowchart TB
+    Login([用户登录 Login]) --> Input[/账号密码 / OAuth 令牌/]
+    Input --> Verify[[凭据校验 Verify]]
+    Verify --> Valid{凭据有效?}
+    Valid -.->|失败重试 Retry| Input
+    Valid -->|有效 OK| MFA{开启二次验证?<br/>MFA Enabled?}
+    MFA -->|是 Yes| OTP[/输入动态验证码 OTP/]
+    OTP --> OTPCheck{验证码正确?}
+    OTPCheck -.->|错误 Error| OTP
+    MFA -->|否 No| Token[签发访问令牌<br/>Issue JWT]
+    OTPCheck -->|正确 Pass| Token
+    Token --> Store[(会话缓存 Session)]
+    Store --> Ready((登录成功 Authenticated))

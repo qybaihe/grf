@@ -38,32 +38,94 @@ pub fn render_png(scene: &Scene, fonts: &FontSet, scale: f64) -> Result<Vec<u8>,
 
     let xf = Transform::from_scale(scale as f32, scale as f32);
 
-    for shape in &scene.clusters {
-        draw_shape(&mut pixmap, shape, xf);
+    if let Some(grid) = &scene.grid {
+        let (minor, major) = crate::render::sketch::grid_path_cmds(scene.width, scene.height, grid);
+        for (cmds, col, w) in [(minor, grid.minor_color, 0.7), (major, grid.major_color, 1.0)] {
+            if let Some(path) = cmds_to_path(&cmds) {
+                stroke_path(&mut pixmap, &path, &StrokeStyle { color: col, width: w, dash: None }, xf);
+            }
+        }
+    }
+
+    for (i, shape) in scene.clusters.iter().enumerate() {
+        if let (Some(col), DrawGeometry::Rect { rect, .. }) = (scene.cluster_dots, &shape.geometry) {
+            let dots = crate::render::sketch::dot_grid_cmds(rect, 10.0);
+            if let Some(path) = cmds_to_path(&dots) {
+                stroke_path(&mut pixmap, &path, &StrokeStyle { color: col, width: 1.6, dash: None }, xf);
+            }
+        }
+        if let Some(cfg) = &scene.sketch {
+            draw_sketch_shape(&mut pixmap, shape, i, cfg, "cluster", true, xf);
+        } else {
+            draw_shape(&mut pixmap, shape, xf);
+        }
     }
     for edge in &scene.edges {
         if edge.invisible {
             continue;
         }
         let cmds = crate::render::edge_path_cmds(&edge.points, edge.curve);
-        if let Some(path) = cmds_to_path(&cmds) {
-            stroke_path(&mut pixmap, &path, &edge.stroke, xf);
-        }
-        if let Some(m) = &edge.start_marker {
-            draw_marker(&mut pixmap, m, xf);
-        }
-        if let Some(m) = &edge.end_marker {
-            draw_marker(&mut pixmap, m, xf);
+        if let Some(cfg) = &scene.sketch {
+            let key = format!("edge:{}:{}:{}", edge.id, edge.from, edge.to);
+            for st in crate::render::sketch::sketch_open_path(&key, 0x33, &cmds, &edge.stroke, cfg) {
+                if let Some(path) = cmds_to_path(&st.cmds) {
+                    stroke_path(
+                        &mut pixmap,
+                        &path,
+                        &StrokeStyle { color: st.color, width: st.width, dash: edge.stroke.dash.clone() },
+                        xf,
+                    );
+                }
+            }
+            for (mi, m) in [&edge.start_marker, &edge.end_marker].into_iter().enumerate() {
+                if let Some(m) = m {
+                    let (fill, strokes) = crate::render::sketch::sketch_marker(&key, 0x200 + mi as u64, m, cfg);
+                    if let Some((fcmds, col)) = fill {
+                        if let Some(path) = cmds_to_path(&fcmds) {
+                            fill_path(&mut pixmap, &path, col, xf);
+                        }
+                    }
+                    for st in strokes {
+                        if let Some(path) = cmds_to_path(&st.cmds) {
+                            stroke_path(&mut pixmap, &path, &StrokeStyle { color: st.color, width: st.width, dash: None }, xf);
+                        }
+                    }
+                }
+            }
+        } else {
+            if let Some(path) = cmds_to_path(&cmds) {
+                stroke_path(&mut pixmap, &path, &edge.stroke, xf);
+            }
+            if let Some(m) = &edge.start_marker {
+                draw_marker(&mut pixmap, m, xf);
+            }
+            if let Some(m) = &edge.end_marker {
+                draw_marker(&mut pixmap, m, xf);
+            }
         }
     }
-    for shape in &scene.nodes {
-        draw_shape(&mut pixmap, shape, xf);
+    for (i, shape) in scene.nodes.iter().enumerate() {
+        if let Some(cfg) = &scene.sketch {
+            draw_sketch_shape(&mut pixmap, shape, i, cfg, "node", false, xf);
+        } else {
+            draw_shape(&mut pixmap, shape, xf);
+        }
     }
     for text in &scene.texts {
         if let Some(bg) = text.background {
             if bg.a > 0 {
-                if let Some(path) = rounded_rect_path(&text.bounds, 3.0) {
+                let pad = text.label_padding;
+                let rect = Rect::new(
+                    text.bounds.x - pad,
+                    text.bounds.y - pad,
+                    text.bounds.width + pad * 2.0,
+                    text.bounds.height + pad * 2.0,
+                );
+                if let Some(path) = rounded_rect_path(&rect, text.label_radius) {
                     fill_path(&mut pixmap, &path, bg, xf);
+                    if let Some(border) = &text.label_border {
+                        stroke_path(&mut pixmap, &path, border, xf);
+                    }
                 }
             }
         }
@@ -107,6 +169,13 @@ pub fn render_png(scene: &Scene, fonts: &FontSet, scale: f64) -> Result<Vec<u8>,
                     prev = None;
                 }
             }
+        }
+    }
+
+    if let Some(col) = scene.outer_frame {
+        let cmds = crate::render::sketch::outer_frame_cmds(scene.width, scene.height);
+        if let Some(path) = cmds_to_path(&cmds) {
+            stroke_path(&mut pixmap, &path, &StrokeStyle { color: col, width: 1.0, dash: None }, xf);
         }
     }
 
@@ -267,6 +336,43 @@ fn draw_missing_glyph(pixmap: &mut Pixmap, pen_x: f32, baseline_y: f32, size_px:
                 ..Stroke::default()
             };
             pixmap.stroke_path(&path, &paint, &stroke, Transform::identity(), None);
+        }
+    }
+}
+
+fn draw_sketch_shape(
+    pixmap: &mut Pixmap,
+    shape: &crate::scene::ShapePrimitive,
+    idx: usize,
+    cfg: &crate::theme::SketchConfig,
+    class: &str,
+    is_cluster: bool,
+    xf: Transform,
+) {
+    let key = shape.id.as_deref().unwrap_or(class);
+    let sk = crate::render::sketch::sketch_shape(
+        key,
+        0x100 + idx as u64,
+        &shape.geometry,
+        shape.fill,
+        shape.stroke.as_ref(),
+        cfg,
+        is_cluster,
+    );
+    if let Some((cmds, col)) = sk.fill {
+        if let Some(path) = cmds_to_path(&cmds) {
+            fill_path(pixmap, &path, col, xf);
+        }
+    }
+    if let Some(h) = sk.hatch {
+        if let Some(path) = cmds_to_path(&h.cmds) {
+            stroke_path(pixmap, &path, &StrokeStyle { color: h.color, width: h.width, dash: None }, xf);
+        }
+    }
+    let dash = shape.stroke.as_ref().and_then(|st| st.dash.clone());
+    for st in sk.strokes {
+        if let Some(path) = cmds_to_path(&st.cmds) {
+            stroke_path(pixmap, &path, &StrokeStyle { color: st.color, width: st.width, dash: dash.clone() }, xf);
         }
     }
 }

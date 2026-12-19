@@ -1,0 +1,14 @@
+flowchart LR
+    Start([开始 Start]) --> Input[/接收请求 Request/]
+    Input --> Valid{参数合法?<br/>Valid Input?}
+    Valid -.->|拒绝 Reject| Err([错误返回 Error])
+    Valid -->|通过 Yes| Route
+
+    subgraph Core["核心服务 Core Engine"]
+        direction LR
+        Route{{智能路由<br/>Router}} --> Risk[[风控校验<br/>Risk Check]]
+        Risk --> DB[(订单数据库<br/>Orders DB)]
+    end
+
+    DB -->|写入成功 Saved| Done((完成 Done))
+    Risk -.->|异步审计 Audit| Queue[[事件队列<br/>Event Queue]]

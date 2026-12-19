@@ -463,6 +463,18 @@ impl Parser {
 
     fn apply_init_value(&mut self, val: &serde_json::Value) {
         let cfg = val.get("init").unwrap_or(val);
+        if let Some(name) = cfg.get("theme").and_then(|v| v.as_str()) {
+            let name = name.trim();
+            if !name.is_empty() {
+                self.diagram.config.theme = Some(name.to_string());
+            }
+        }
+        if let Some(tv) = cfg.get("themeVariables") {
+            crate::theme::collect_scalar_vars(tv, &mut self.diagram.config.theme_variables);
+        }
+        if let Some(grf_ext) = cfg.get("grf") {
+            crate::theme::collect_scalar_vars(grf_ext, &mut self.diagram.config.theme_variables);
+        }
         if let Some(fc) = cfg.get("flowchart") {
             if let Some(v) = fc.get("nodeSpacing").and_then(|v| v.as_f64()) {
                 if v > 0.0 {

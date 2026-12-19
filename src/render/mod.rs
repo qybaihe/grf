@@ -1,25 +1,41 @@
 pub mod png;
+pub mod sketch;
 pub mod svg;
 
 use crate::ast::{Diagram, EdgeLine};
 use crate::geom::{Point, Rect};
 use crate::layout::LayoutResult;
 use crate::scene::{
-    build_edge_marker, curve_mode_from_str, shape_geometry, Color, CurveMode, DrawGeometry,
-    EdgePrimitive, PathCmd, PositionedLine, Scene, ShapePrimitive, StrokeStyle, TextPrimitive, Theme,
+    build_edge_marker_styled, curve_mode_from_str, shape_geometry_with_radius, Color, CurveMode,
+    DrawGeometry, EdgePrimitive, PathCmd, PositionedLine, Scene, ShapePrimitive, StrokeStyle,
+    TextPrimitive, Theme,
 };
+use crate::theme::{NodeRole, SketchFill, ThemeStyle};
 use std::collections::BTreeMap;
 
 pub fn build_scene(diagram: &Diagram, layout: &LayoutResult) -> Scene {
-    build_scene_with_theme(diagram, layout, &Theme::default())
+    let theme = crate::theme::resolve_theme(
+        diagram.config.theme.as_deref(),
+        &diagram.config.theme_variables,
+        None,
+    );
+    build_scene_with_theme(diagram, layout, &theme)
 }
 
 pub fn build_scene_with_theme(diagram: &Diagram, layout: &LayoutResult, theme: &Theme) -> Scene {
+    let sketch_cfg = match theme.style {
+        ThemeStyle::HandDrawn(cfg) => Some(cfg),
+        ThemeStyle::Crisp => None,
+    };
     let mut scene = Scene {
         width: layout.bounds.width,
         height: layout.bounds.height,
         background: theme.background,
         font_family: theme.font_family.clone(),
+        grid: theme.grid,
+        sketch: sketch_cfg,
+        cluster_dots: theme.cluster_dots,
+        outer_frame: theme.outer_frame,
         clusters: Vec::new(),
         edges: Vec::new(),
         nodes: Vec::new(),
@@ -54,17 +70,17 @@ pub fn build_scene_with_theme(diagram: &Diagram, layout: &LayoutResult, theme: &
             .stroke_dasharray
             .as_deref()
             .map(parse_dash)
-            .or_else(|| Some(vec![5.0, 4.0]));
+            .or_else(|| theme.cluster_dash.clone());
         scene.clusters.push(ShapePrimitive {
             id: Some(cl.id.clone()),
             geometry: DrawGeometry::Rect {
                 rect: cl.rect,
-                rx: 6.0,
+                rx: theme.cluster_radius,
             },
-            fill: Some(fill),
+            fill: if theme.cluster_dots.is_some() { None } else { Some(fill) },
             stroke: Some(StrokeStyle {
                 color: stroke_color,
-                width: style.stroke_width.unwrap_or(1.2),
+                width: style.stroke_width.unwrap_or(theme.cluster_stroke_width),
                 dash,
             }),
         });
@@ -79,13 +95,22 @@ pub fn build_scene_with_theme(diagram: &Diagram, layout: &LayoutResult, theme: &
             cl.title_text.width,
             cl.title_text.height,
         );
+        let title_bg = if theme.cluster_title_halo {
+            let bg = theme.background;
+            Some(Color::rgba(bg.r, bg.g, bg.b, 225))
+        } else {
+            None
+        };
         scene.texts.push(TextPrimitive {
             id: Some(format!("{}:title", cl.id)),
             lines: centered_lines(&cl.title_text, bounds),
             font_size: cl.title_text.font_size,
             color: text_color,
             bounds,
-            background: None,
+            background: title_bg,
+            label_padding: if title_bg.is_some() { 3.5 } else { 0.0 },
+            label_radius: 4.0,
+            label_border: None,
         });
     }
 
@@ -101,8 +126,8 @@ pub fn build_scene_with_theme(diagram: &Diagram, layout: &LayoutResult, theme: &
             .and_then(Color::parse)
             .unwrap_or(theme.edge_stroke);
         let mut width = match edge.line {
-            EdgeLine::Thick => 3.2,
-            _ => 1.6,
+            EdgeLine::Thick => theme.edge_stroke_width * 2.0,
+            _ => theme.edge_stroke_width,
         };
         if let Some(w) = style.stroke_width {
             width = w;
@@ -117,7 +142,7 @@ pub fn build_scene_with_theme(diagram: &Diagram, layout: &LayoutResult, theme: &
         } else {
             match edge.line {
                 EdgeLine::Dotted => Some(vec![4.0, 3.5]),
-                _ => None,
+                _ => theme.edge_dash.clone(),
             }
         };
         let stroke = StrokeStyle {
@@ -125,19 +150,26 @@ pub fn build_scene_with_theme(diagram: &Diagram, layout: &LayoutResult, theme: &
             width,
             dash,
         };
-        let (start_marker, start_trim) = build_edge_marker(
+        let marker_stroke = StrokeStyle {
+            color: theme.arrow_color.unwrap_or(stroke.color),
+            dash: None,
+            ..stroke.clone()
+        };
+        let (start_marker, start_trim) = build_edge_marker_styled(
             edge.head_start,
             el.points[0],
             Point::new(-el.start_tangent.x, -el.start_tangent.y),
-            &stroke,
+            &marker_stroke,
             theme.background,
+            theme.arrowhead,
         );
-        let (end_marker, end_trim) = build_edge_marker(
+        let (end_marker, end_trim) = build_edge_marker_styled(
             edge.head_end,
             *el.points.last().unwrap(),
             el.end_tangent,
-            &stroke,
+            &marker_stroke,
             theme.background,
+            theme.arrowhead,
         );
         let trimmed = trim_polyline(&el.points, start_trim, end_trim);
         let curve = curve_mode_from_str(&diagram.config.curve);
@@ -171,6 +203,13 @@ pub fn build_scene_with_theme(diagram: &Diagram, layout: &LayoutResult, theme: &
                 color: text_color,
                 bounds: lr,
                 background: Some(bg),
+                label_padding: theme.label_padding,
+                label_radius: theme.label_radius,
+                label_border: theme.label_border.map(|c| StrokeStyle {
+                    color: c,
+                    width: 0.9,
+                    dash: None,
+                }),
             });
         }
     }
@@ -180,23 +219,29 @@ pub fn build_scene_with_theme(diagram: &Diagram, layout: &LayoutResult, theme: &
         let Some(nl) = layout.nodes.get(&node.id) else {
             continue;
         };
+        let role = diagram
+            .node_classes
+            .get(&node.id)
+            .and_then(|cs| cs.iter().find_map(|c| NodeRole::from_class(c)))
+            .unwrap_or_else(|| NodeRole::for_shape(node.shape));
+        let rc = theme.node_colors(role);
         let style = diagram.node_style(&node.id);
         let fill = style
             .fill
             .as_deref()
             .and_then(Color::parse)
-            .unwrap_or(theme.node_fill);
+            .unwrap_or(rc.fill);
         let stroke_color = style
             .stroke
             .as_deref()
             .and_then(Color::parse)
-            .unwrap_or(theme.node_stroke);
+            .unwrap_or(rc.stroke);
         let stroke = StrokeStyle {
             color: stroke_color,
             width: style.stroke_width.unwrap_or(theme.node_stroke_width),
             dash: style.stroke_dasharray.as_deref().map(parse_dash),
         };
-        let geoms = shape_geometry(node.shape, &nl.rect);
+        let geoms = shape_geometry_with_radius(node.shape, &nl.rect, theme.corner_radius);
         for (gi, geom) in geoms.into_iter().enumerate() {
             let is_decorative = gi > 0;
             scene.nodes.push(ShapePrimitive {
@@ -210,20 +255,29 @@ pub fn build_scene_with_theme(diagram: &Diagram, layout: &LayoutResult, theme: &
             .color
             .as_deref()
             .and_then(Color::parse)
-            .unwrap_or(theme.node_text);
+            .unwrap_or(rc.text);
         let bounds = Rect::new(
             nl.text_origin.x,
             nl.text_origin.y,
             nl.text.width,
             nl.text.height,
         );
+        let halo = match sketch_cfg {
+            Some(cfg) if cfg.fill_style != SketchFill::Solid => {
+                Some(Color::rgba(fill.r, fill.g, fill.b, 225))
+            }
+            _ => None,
+        };
         scene.texts.push(TextPrimitive {
             id: Some(node.id.clone()),
             lines: centered_lines(&nl.text, bounds),
             font_size: nl.text.font_size,
             color: text_color,
             bounds,
-            background: None,
+            background: halo,
+            label_padding: if halo.is_some() { 1.5 } else { 0.0 },
+            label_radius: 4.0,
+            label_border: None,
         });
     }
 
