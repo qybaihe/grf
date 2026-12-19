@@ -660,6 +660,13 @@ fn theme_templates_lint_clean_and_embedded_fonts_cover_labels() {
                 theme.name,
                 report.to_text()
             );
+            assert!(
+                !report.issues.iter().any(|i| i.rule == "low_contrast" || i.rule == "text_overflow"),
+                "{} with {} produced contrast/overflow issues:\n{}",
+                p.display(),
+                theme.name,
+                report.to_text()
+            );
         }
     }
     assert!(
@@ -682,5 +689,184 @@ fn stripped_release_binary_under_two_million_bytes() {
             size < 2_000_000,
             "release binary must be < 2,000,000 bytes, found {size} (run `cargo build --release` first)"
         );
+    }
+}
+
+
+#[test]
+fn low_contrast_flags_custom_styles_and_suggests_accessible_colors() {
+    let src = r#"flowchart TB
+    subgraph sg[Cluster Title]
+        A[Yellow Text]
+        B[Faint Border]:::faint
+    end
+    A -->|pale edge label| C[Readable]
+    B --> D[Readable 2]
+    D ~~~ E[Hidden Link]
+    F[No Border]
+    style sg fill:#ffffff,color:#ffff00
+    style A fill:#ffffff,color:#ffff00
+    classDef faint fill:#ffffff,stroke:#eeeeee
+    style F fill:#ffffff,stroke:none
+    linkStyle 0 color:#ffff00
+    linkStyle 1 stroke:#f0f0f0
+"#;
+    let d = parse(src).unwrap();
+    let engine = Engine::new();
+    let l = engine.layout(&d);
+    let r = engine.lint(&d, &l);
+    let lc: Vec<_> = r.issues.iter().filter(|i| i.rule == "low_contrast").collect();
+    let mut kinds: Vec<&str> = lc
+        .iter()
+        .map(|i| i.fix.params["element"].as_str().unwrap())
+        .collect();
+    kinds.sort_unstable();
+    assert_eq!(
+        kinds,
+        vec!["connector", "edge_label", "node_border", "node_label", "subgraph_title"],
+        "unexpected low_contrast findings:\n{}",
+        r.to_text()
+    );
+    for issue in &lc {
+        assert_eq!(issue.severity, grf::Severity::Warning);
+        assert_eq!(issue.fix.action, "adjust_theme_contrast");
+        let actual = issue.fix.params["actual_ratio"].as_f64().unwrap();
+        let required = issue.fix.params["required_ratio"].as_f64().unwrap();
+        assert!(actual < required);
+        let suggested = Color::parse(issue.fix.params["suggested_color"].as_str().unwrap()).unwrap();
+        let bg = Color::parse(issue.fix.params["background"].as_str().unwrap()).unwrap();
+        assert!(
+            contrast_ratio(suggested, bg) >= required,
+            "suggested color {} still below {} against {} in {:?}",
+            suggested.to_css(),
+            required,
+            bg.to_css(),
+            issue.fix.params
+        );
+        assert!(issue.fix.params["recommended_theme"].as_str().is_some());
+    }
+
+    // Dark active theme catches low-contrast custom overrides on dark surfaces.
+    let dark_src = "flowchart LR\nA[Dim Text] --> B[Good]\nstyle A fill:#1a1b26,color:#2a2c3d,stroke:#1f2130";
+    let dd = parse(dark_src).unwrap();
+    let dark_engine = Engine::new().with_theme(get_theme("tokyo-night").unwrap());
+    let dl = dark_engine.layout(&dd);
+    let dr = dark_engine.lint(&dd, &dl);
+    let dlc: Vec<_> = dr.issues.iter().filter(|i| i.rule == "low_contrast").collect();
+    assert_eq!(dlc.len(), 2, "dark theme contrast findings:\n{}", dr.to_text());
+    assert!(dlc.iter().all(|i| i.fix.params["recommended_theme"] == "zinc-dark"));
+}
+
+#[test]
+fn compact_init_reader_parses_two_color_theme_derivation() {
+    let strict = r##"%%{init: {"theme": "editorial", "themeVariables": {"bg": "#1a1b26", "fg": "#a9b1d6", "accent": "#7aa2f7", "fontSize": "18px"}, "flowchart": {"nodeSpacing": 45}}}%%
+flowchart LR
+A[Start] -->|go| B{Decision}"##;
+    let d = parse(strict).unwrap();
+    assert_eq!(d.config.theme.as_deref(), Some("editorial"));
+    assert!((d.config.font_size - 18.0).abs() < 1e-6);
+    assert!((d.config.node_spacing - 45.0).abs() < 1e-6);
+    let t = resolve_theme(d.config.theme.as_deref(), &d.config.theme_variables, None);
+    assert_eq!(t.background, Color::rgb(0x1a, 0x1b, 0x26));
+    assert!(t.contrast_report().passes_wcag());
+    let engine = Engine::new();
+    let l = engine.layout(&d);
+    let r = engine.lint(&d, &l);
+    assert_eq!(r.summary.errors, 0, "{}", r.to_text());
+    assert!(!r.issues.iter().any(|i| i.rule == "low_contrast"), "{}", r.to_text());
+
+    let lenient = "%%{init: {'themeVariables': {'bg': '#faf7f2', 'fg': '#1c1917', 'accent': '#bf4520'}}}%%\nflowchart TB\nX[One] --> Y[Two]";
+    let dl = parse(lenient).unwrap();
+    let tl = resolve_theme(dl.config.theme.as_deref(), &dl.config.theme_variables, None);
+    assert_eq!(tl.background, Color::rgb(0xfa, 0xf7, 0xf2));
+    assert!(tl.contrast_report().passes_wcag());
+
+    // Explicit poor themeVariables colors are caught by --lint.
+    let bad = r##"%%{init: {"themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#ffff00"}}}%%
+flowchart TB
+A[Barely Visible] --> B[Next]"##;
+    let db = parse(bad).unwrap();
+    let lb = engine.layout(&db);
+    let rb = engine.lint(&db, &lb);
+    assert!(rb.issues.iter().any(|i| i.rule == "low_contrast" && i.elements == vec!["A"]));
+}
+
+#[test]
+fn cli_theme_lint_and_autofix_work_together() {
+    let dir = scratch_dir("theme-lint-autofix");
+    let chain = dir.join("chain.mmd");
+    std::fs::write(
+        &chain,
+        "flowchart LR\nA[Step One] --> B[Step Two] --> C[Step Three] --> D[Step Four] --> E[Step Five] --> F[Step Six] --> G[Step Seven] --> H[Step Eight]\n",
+    )
+    .unwrap();
+    let svg_out = dir.join("chain.svg");
+    let out = Command::new(bin())
+        .args([
+            "render",
+            chain.to_str().unwrap(),
+            "--theme",
+            "cjk-ink",
+            "--autofix",
+            "--lint",
+            "-o",
+            svg_out.to_str().unwrap(),
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "render --theme --autofix --lint failed: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(stderr.contains("semantics_preserved=true"), "{stderr}");
+    assert!(!stderr.contains("low_contrast"), "{stderr}");
+
+    for theme in ["default", "editorial", "sketch", "sketch-dark", "tokyo-night", "terminal", "cjk-ink"] {
+        let tmpl = manifest_dir().join("examples/themes/cjk_order_architecture.mmd");
+        let res = Command::new(bin())
+            .args(["lint", tmpl.to_str().unwrap(), "--theme", theme, "--format", "json"])
+            .output()
+            .unwrap();
+        let val: serde_json::Value = serde_json::from_slice(&res.stdout).unwrap();
+        assert_eq!(val["summary"]["errors"], 0, "{theme}: {val}");
+        assert!(
+            !val["issues"].as_array().unwrap().iter().any(|i| i["rule"] == "low_contrast"),
+            "{theme} emitted low_contrast: {val}"
+        );
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn corpus_charts_have_zero_false_positive_low_contrast() {
+    let corpus = manifest_dir().join("benches/corpus");
+    let manifest: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(corpus.join("manifest.json")).unwrap(),
+    )
+    .unwrap();
+    for entry in manifest.as_array().unwrap() {
+        let file = entry["file"].as_str().unwrap();
+        let d = parse(&std::fs::read_to_string(corpus.join(file)).unwrap()).unwrap();
+        let engine = Engine::new();
+        let l = engine.layout(&d);
+        let r = engine.lint(&d, &l);
+        let lc: Vec<_> = r.issues.iter().filter(|i| i.rule == "low_contrast").collect();
+        match file {
+            // Upstream verbatim custom styles with genuine WCAG failures:
+            // OpenSearch title `#000000` on `#005eb8` (3.29:1) and Velora decision
+            // borders `#f9a825` on `#ffffff` (1.97:1). Everything else must be clean.
+            "01_otel_demo_ja.mmd" => {
+                assert_eq!(lc.len(), 1, "{file}:\n{}", r.to_text());
+                assert_eq!(lc[0].fix.params["element"], "subgraph_title");
+                assert_eq!(lc[0].elements, vec!["os:title"]);
+            }
+            "16_velora_order_fulfillment.mmd" => {
+                assert_eq!(lc.len(), 6, "{file}:\n{}", r.to_text());
+                assert!(lc.iter().all(|i| i.fix.params["element"] == "node_border"));
+            }
+            _ => assert!(lc.is_empty(), "{file} unexpected low_contrast:\n{:?}", lc),
+        }
     }
 }

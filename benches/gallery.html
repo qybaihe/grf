@@ -24,11 +24,11 @@
 <h1>grf vs mermaid-cli &mdash; 20 Real-World Mermaid Flowcharts</h1>
 <div class="lead">Left: <b>grf</b> (pure Rust, zero-GPU, deterministic Sugiyama + geometry lint). Right: <b>mermaid-cli 12.2.0</b> (Mermaid 12.4.1 on Google Chrome 159.0.8154.108). All SVGs are embedded inline; click zoom in browser to inspect full vector detail.</div>
 <div class="kpis">
-  <div class="kpi"><span>grf stripped binary</span><b>1.827 MB</b></div>
+  <div class="kpi"><span>grf stripped binary</span><b>1.894 MB</b></div>
   <div class="kpi"><span>mmdc install + Chrome bin</span><b>379.4 MB</b></div>
-  <div class="kpi"><span>Median cold-start (sum of 20)</span><b>197.9 ms vs 25573 ms</b></div>
-  <div class="kpi"><span>Speedup (per-chart medians)</span><b>183.3&times;</b></div>
-  <div class="kpi"><span>Peak RSS median (grf vs mmdc)</span><b>5.0 MB vs 246 MB</b></div>
+  <div class="kpi"><span>Median cold-start (sum of 20)</span><b>189.2 ms vs 25573 ms</b></div>
+  <div class="kpi"><span>Speedup (per-chart medians)</span><b>188.5&times;</b></div>
+  <div class="kpi"><span>Peak RSS median (grf vs mmdc)</span><b>5.1 MB vs 246 MB</b></div>
   <div class="kpi"><span>SVG edge crossings (20 charts)</span><b>60 vs 54</b></div>
 </div>
 <section class="card" id="01_otel_demo_ja">
@@ -39,7 +39,7 @@
     </div>
     <div class="chips">
       <span>25 nodes</span><span>27 edges</span><span>9 subgraphs</span>
-      <span>grf: 7.86 ms</span><span>mmdc: 1350.7 ms</span>
+      <span>grf: 7.14 ms</span><span>mmdc: 1350.7 ms</span>
     </div>
   </header>
   <div class="pair">
@@ -320,7 +320,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="chips">
       <span>17 nodes</span><span>22 edges</span><span>0 subgraphs</span>
-      <span>grf: 10.70 ms</span><span>mmdc: 1401.4 ms</span>
+      <span>grf: 10.33 ms</span><span>mmdc: 1401.4 ms</span>
     </div>
   </header>
   <div class="pair">
@@ -562,7 +562,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="chips">
       <span>32 nodes</span><span>31 edges</span><span>4 subgraphs</span>
-      <span>grf: 6.17 ms</span><span>mmdc: 1182.2 ms</span>
+      <span>grf: 5.51 ms</span><span>mmdc: 1182.2 ms</span>
     </div>
   </header>
   <div class="pair">
@@ -827,7 +827,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="chips">
       <span>18 nodes</span><span>27 edges</span><span>5 subgraphs</span>
-      <span>grf: 16.71 ms</span><span>mmdc: 1225.4 ms</span>
+      <span>grf: 15.67 ms</span><span>mmdc: 1225.4 ms</span>
     </div>
   </header>
   <div class="pair">
@@ -1095,7 +1095,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="chips">
       <span>10 nodes</span><span>8 edges</span><span>2 subgraphs</span>
-      <span>grf: 5.55 ms</span><span>mmdc: 1377.1 ms</span>
+      <span>grf: 5.37 ms</span><span>mmdc: 1377.1 ms</span>
     </div>
   </header>
   <div class="pair">
@@ -1277,7 +1277,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="chips">
       <span>11 nodes</span><span>11 edges</span><span>0 subgraphs</span>
-      <span>grf: 6.29 ms</span><span>mmdc: 1429.7 ms</span>
+      <span>grf: 6.06 ms</span><span>mmdc: 1429.7 ms</span>
     </div>
   </header>
   <div class="pair">
@@ -1465,7 +1465,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="chips">
       <span>9 nodes</span><span>11 edges</span><span>0 subgraphs</span>
-      <span>grf: 5.13 ms</span><span>mmdc: 1312.1 ms</span>
+      <span>grf: 4.50 ms</span><span>mmdc: 1312.1 ms</span>
     </div>
   </header>
   <div class="pair">
@@ -1653,7 +1653,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="chips">
       <span>31 nodes</span><span>43 edges</span><span>0 subgraphs</span>
-      <span>grf: 7.29 ms</span><span>mmdc: 1368.8 ms</span>
+      <span>grf: 6.17 ms</span><span>mmdc: 1368.8 ms</span>
     </div>
   </header>
   <div class="pair">
@@ -1929,7 +1929,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="chips">
       <span>17 nodes</span><span>18 edges</span><span>1 subgraphs</span>
-      <span>grf: 6.43 ms</span><span>mmdc: 1379.3 ms</span>
+      <span>grf: 5.17 ms</span><span>mmdc: 1379.3 ms</span>
     </div>
   </header>
   <div class="pair">
@@ -2135,7 +2135,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="chips">
       <span>10 nodes</span><span>7 edges</span><span>5 subgraphs</span>
-      <span>grf: 5.25 ms</span><span>mmdc: 1254.1 ms</span>
+      <span>grf: 4.92 ms</span><span>mmdc: 1254.1 ms</span>
     </div>
   </header>
   <div class="pair">
@@ -2316,7 +2316,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="chips">
       <span>7 nodes</span><span>6 edges</span><span>2 subgraphs</span>
-      <span>grf: 4.68 ms</span><span>mmdc: 1185.5 ms</span>
+      <span>grf: 4.54 ms</span><span>mmdc: 1185.5 ms</span>
     </div>
   </header>
   <div class="pair">
@@ -2490,7 +2490,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="chips">
       <span>6 nodes</span><span>18 edges</span><span>4 subgraphs</span>
-      <span>grf: 9.77 ms</span><span>mmdc: 1330.7 ms</span>
+      <span>grf: 9.43 ms</span><span>mmdc: 1330.7 ms</span>
     </div>
   </header>
   <div class="pair">
@@ -2708,7 +2708,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="chips">
       <span>21 nodes</span><span>18 edges</span><span>6 subgraphs</span>
-      <span>grf: 5.27 ms</span><span>mmdc: 1235.8 ms</span>
+      <span>grf: 5.30 ms</span><span>mmdc: 1235.8 ms</span>
     </div>
   </header>
   <div class="pair">
@@ -2928,7 +2928,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="chips">
       <span>17 nodes</span><span>21 edges</span><span>6 subgraphs</span>
-      <span>grf: 8.91 ms</span><span>mmdc: 1228.3 ms</span>
+      <span>grf: 8.28 ms</span><span>mmdc: 1228.3 ms</span>
     </div>
   </header>
   <div class="pair">
@@ -3170,7 +3170,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="chips">
       <span>13 nodes</span><span>19 edges</span><span>6 subgraphs</span>
-      <span>grf: 22.59 ms</span><span>mmdc: 1318.3 ms</span>
+      <span>grf: 20.63 ms</span><span>mmdc: 1318.3 ms</span>
     </div>
   </header>
   <div class="pair">
@@ -3407,7 +3407,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="chips">
       <span>23 nodes</span><span>28 edges</span><span>2 subgraphs</span>
-      <span>grf: 18.40 ms</span><span>mmdc: 1314.0 ms</span>
+      <span>grf: 18.61 ms</span><span>mmdc: 1314.0 ms</span>
     </div>
   </header>
   <div class="pair">
@@ -3670,7 +3670,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="chips">
       <span>20 nodes</span><span>26 edges</span><span>2 subgraphs</span>
-      <span>grf: 17.66 ms</span><span>mmdc: 1022.2 ms</span>
+      <span>grf: 17.69 ms</span><span>mmdc: 1022.2 ms</span>
     </div>
   </header>
   <div class="pair">
@@ -3948,103 +3948,106 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="chips">
       <span>15 nodes</span><span>14 edges</span><span>3 subgraphs</span>
-      <span>grf: 6.88 ms</span><span>mmdc: 1230.2 ms</span>
+      <span>grf: 6.99 ms</span><span>mmdc: 1230.2 ms</span>
     </div>
   </header>
   <div class="pair">
     <div class="pane">
-      <div class="bar grf">grf &mdash; 2 SVG crossings (1 lint), 2209&times;2171px, 0 lint errors</div>
-      <div class="viewport"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2209.11 2171.1" role="img" font-family="Liberation Sans, Noto Sans SC, Helvetica Neue, Arial, sans-serif" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="display:block">
+      <div class="bar grf">grf &mdash; 2 SVG crossings (1 lint), 2239&times;2288px, 0 lint errors</div>
+      <div class="viewport"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2238.9 2287.66" role="img" font-family="SimHei" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="display:block">
   <rect width="100%" height="100%" fill="#ffffff"/>
   <g class="clusters">
-    <rect id="下游分析" class="cluster" x="542.78" y="957.05" width="1650.33" height="1198.05" rx="6" fill="#ffffde" stroke="#aaaa33" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5,4"/>
-    <rect id="基因组比对" class="cluster" x="16" y="168" width="518.78" height="1794.1" rx="6" fill="#ffffde" stroke="#aaaa33" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5,4"/>
-    <rect id="转录组比对" class="cluster" x="1018.21" y="168" width="353.8" height="732.05" rx="6" fill="#ffffde" stroke="#aaaa33" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5,4"/>
+    <rect id="下游分析" class="cluster" x="549.58" y="1007.33" width="1673.32" height="1264.33" rx="2" fill="rgba(242,242,242,0.784)" stroke="#9a9a9a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3"/>
+    <rect id="基因组比对" class="cluster" x="16" y="178" width="525.58" height="1890.66" rx="2" fill="rgba(242,242,242,0.784)" stroke="#9a9a9a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3"/>
+    <rect id="转录组比对" class="cluster" x="1031.01" y="178" width="359" height="769.83" rx="2" fill="rgba(242,242,242,0.784)" stroke="#9a9a9a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3"/>
   </g>
   <g class="edges" fill="none">
-    <path id="edge-0" class="edge" d="M1135.11 338.05 L1135.11 355.05 Q1135.11 363.05 1143.11 363.05 L1157.75 363.05 Q1165.75 363.05 1165.75 371.05 L1165.75 430.55" stroke="#333333" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-    <polygon points="1165.75,432.05 1161.55,423.05 1169.95,423.05" fill="#333333" stroke="none"/>
-    <path id="edge-1" class="edge" d="M1176.55 570.05 L1176.55 626.05 Q1176.55 634.05 1184.55 634.05 L1204.61 634.05 Q1212.61 634.05 1212.61 642.05 L1212.61 701.55" stroke="#333333" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-    <polygon points="1212.61,703.05 1208.41,694.05 1216.81,694.05" fill="#333333" stroke="none"/>
-    <path id="edge-2" class="edge" d="M312.88 338.05 L312.88 360.05 Q312.88 368.05 320.88 368.05 L335.51 368.05 Q343.51 368.05 343.51 376.05 L343.51 391.55" stroke="#333333" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-    <polygon points="343.51,393.05 339.31,384.05 347.71,384.05" fill="#333333" stroke="none"/>
-    <path id="edge-3" class="edge" d="M354.31 609.05 L354.31 631.05 Q354.31 639.05 362.31 639.05 L382.38 639.05 Q390.38 639.05 390.38 647.05 L390.38 662.55" stroke="#333333" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-    <polygon points="390.38,664.05 386.18,655.05 394.58,655.05" fill="#333333" stroke="none"/>
-    <path id="edge-4" class="edge" d="M390.38 919.05 L390.38 973.08 Q390.38 981.08 382.38 981.08 L209.12 981.08 Q201.12 981.08 201.12 989.08 L201.12 1046.1" stroke="#333333" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-    <polygon points="201.12,1047.6 196.92,1038.6 205.32,1038.6" fill="#333333" stroke="none"/>
-    <path id="edge-5" class="edge" d="M190.32 1146.6 L190.32 1188.14 Q190.32 1193.6 184.86 1193.6 L183.65 1193.6 Q178.19 1193.6 178.19 1199.06 L178.19 1219.6" stroke="#333333" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-    <polygon points="178.19,1221.1 173.99,1212.1 182.39,1212.1" fill="#333333" stroke="none"/>
-    <path id="edge-6" class="edge" d="M167.39 1554.1 L167.39 1579.58 Q167.39 1581.6 165.37 1581.6 L164.92 1581.6 Q162.9 1581.6 162.9 1583.62 L162.9 1607.6" stroke="#333333" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-    <polygon points="162.9,1609.1 158.7,1600.1 167.1,1600.1" fill="#333333" stroke="none"/>
-    <path id="edge-7" class="edge" d="M651.95 154 L651.95 188.53 Q651.95 196.53 643.95 196.53 L320.88 196.53 Q312.88 196.53 312.88 204.53 L312.88 237.55" stroke="#333333" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-    <polygon points="312.88,239.05 308.68,230.05 317.08,230.05" fill="#333333" stroke="none"/>
-    <path id="edge-8" class="edge" d="M662.75 154 L662.75 188.53 Q662.75 196.53 670.75 196.53 L1116.31 196.53 Q1124.31 196.53 1124.31 204.53 L1124.31 237.55" stroke="#333333" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-    <polygon points="1124.31,239.05 1120.11,230.05 1128.51,230.05" fill="#333333" stroke="none"/>
-    <path id="edge-9" class="edge" d="M401.18 919.05 L401.18 973.08 Q401.18 981.08 409.18 981.08 L1256.21 981.08 Q1264.21 981.08 1264.21 989.08 L1264.21 1026.6" stroke="#333333" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-    <polygon points="1264.21,1028.1 1260.01,1019.1 1268.41,1019.1" fill="#333333" stroke="none"/>
-    <path id="edge-10" class="edge" d="M162.9 1942.1 L162.9 1961.6 Q162.9 1969.6 170.9 1969.6 L685.88 1969.6 Q693.88 1969.6 693.88 1977.6 L693.88 1995.6" stroke="#333333" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-    <polygon points="693.88,1997.1 689.68,1988.1 698.08,1988.1" fill="#333333" stroke="none"/>
-    <path id="edge-11" class="edge" d="M1223.41 880.05 L1223.41 968.08 Q1223.41 976.08 1231.41 976.08 L1296.44 976.08 Q1304.44 976.08 1304.44 984.08 L1304.44 1000.6 Q1304.44 1008.6 1312.44 1008.6 L1423.44 1008.6 Q1431.44 1008.6 1431.44 1000.6 L1431.44 984.08 Q1431.44 976.08 1439.44 976.08 L1564.21 976.08 Q1572.21 976.08 1572.21 984.08 L1572.21 1046.1" stroke="#333333" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-    <polygon points="1572.21,1047.6 1568.01,1038.6 1576.41,1038.6" fill="#333333" stroke="none"/>
-    <path id="edge-12" class="edge" d="M1232.41 880.05 L1232.41 963.08 Q1232.41 971.08 1240.41 971.08 L1298.8 971.08 Q1304.44 971.08 1304.44 965.44 L1304.44 964.19 Q1304.44 958.55 1310.08 958.55 L1425.8 958.55 Q1431.44 958.55 1431.44 964.19 L1431.44 965.44 Q1431.44 971.08 1437.08 971.08 L1816.21 971.08 Q1824.21 971.08 1824.21 979.08 L1824.21 1046.1" stroke="#333333" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-    <polygon points="1824.21,1047.6 1820.01,1038.6 1828.41,1038.6" fill="#333333" stroke="none"/>
-    <path id="edge-13" class="edge" d="M1241.41 880.05 L1241.41 958.08 Q1241.41 966.08 1249.41 966.08 L2053.21 966.08 Q2061.21 966.08 2061.21 974.08 L2061.21 1065.6" stroke="#333333" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-    <polygon points="2061.21,1067.1 2057.01,1058.1 2065.41,1058.1" fill="#333333" stroke="none"/>
+    <path id="edge-0" class="edge" d="M1149.91 357.33 L1149.91 374.33 Q1149.91 382.33 1157.91 382.33 L1173.04 382.33 Q1181.04 382.33 1181.04 390.33 L1181.04 451.83" stroke="#4a4a4a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="1181.04,453.33 1176.84,444.33 1185.24,444.33" fill="#4a4a4a" stroke="none"/>
+    <path id="edge-1" class="edge" d="M1191.84 601.33 L1191.84 659.33 Q1191.84 667.33 1199.84 667.33 L1220.61 667.33 Q1228.61 667.33 1228.61 675.33 L1228.61 737.33" stroke="#4a4a4a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="1228.61,738.83 1224.41,729.83 1232.81,729.83" fill="#4a4a4a" stroke="none"/>
+    <path id="edge-2" class="edge" d="M316.48 357.33 L316.48 379.33 Q316.48 387.33 324.48 387.33 L339.61 387.33 Q347.61 387.33 347.61 395.33 L347.61 410.83" stroke="#4a4a4a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="347.61,412.33 343.41,403.33 351.81,403.33" fill="#4a4a4a" stroke="none"/>
+    <path id="edge-3" class="edge" d="M358.41 642.33 L358.41 664.33 Q358.41 672.33 366.41 672.33 L387.18 672.33 Q395.18 672.33 395.18 680.33 L395.18 695.83" stroke="#4a4a4a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="395.18,697.33 390.98,688.33 399.38,688.33" fill="#4a4a4a" stroke="none"/>
+    <path id="edge-4" class="edge" d="M395.18 969.33 L395.18 1024.49 Q395.18 1032.49 387.18 1032.49 L211.62 1032.49 Q203.62 1032.49 203.62 1040.49 L203.62 1100.16" stroke="#4a4a4a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="203.62,1101.66 199.42,1092.66 207.82,1092.66" fill="#4a4a4a" stroke="none"/>
+    <path id="edge-5" class="edge" d="M192.82 1207.66 L192.82 1250.57 Q192.82 1256.16 187.23 1256.16 L185.98 1256.16 Q180.39 1256.16 180.39 1261.75 L180.39 1282.16" stroke="#4a4a4a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="180.39,1283.66 176.19,1274.66 184.59,1274.66" fill="#4a4a4a" stroke="none"/>
+    <path id="edge-6" class="edge" d="M169.59 1638.66 L169.59 1664.05 Q169.59 1666.16 167.48 1666.16 L167.01 1666.16 Q164.9 1666.16 164.9 1668.27 L164.9 1692.16" stroke="#4a4a4a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="164.9,1693.66 160.7,1684.66 169.1,1684.66" fill="#4a4a4a" stroke="none"/>
+    <path id="edge-7" class="edge" d="M660.35 164 L660.35 199.67 Q660.35 207.67 652.35 207.67 L324.48 207.67 Q316.48 207.67 316.48 215.67 L316.48 249.83" stroke="#4a4a4a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="316.48,251.33 312.28,242.33 320.68,242.33" fill="#4a4a4a" stroke="none"/>
+    <path id="edge-8" class="edge" d="M671.15 164 L671.15 199.67 Q671.15 207.67 679.15 207.67 L1131.11 207.67 Q1139.11 207.67 1139.11 215.67 L1139.11 249.83" stroke="#4a4a4a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="1139.11,251.33 1134.91,242.33 1143.31,242.33" fill="#4a4a4a" stroke="none"/>
+    <path id="edge-9" class="edge" d="M405.98 969.33 L405.98 1024.49 Q405.98 1032.49 413.98 1032.49 L1272 1032.49 Q1280 1032.49 1280 1040.49 L1280 1079.16" stroke="#4a4a4a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="1280,1080.66 1275.8,1071.66 1284.2,1071.66" fill="#4a4a4a" stroke="none"/>
+    <path id="edge-10" class="edge" d="M164.9 2048.66 L164.9 2068.16 Q164.9 2076.16 172.9 2076.16 L694.68 2076.16 Q702.68 2076.16 702.68 2084.16 L702.68 2102.16" stroke="#4a4a4a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="702.68,2103.66 698.48,2094.66 706.88,2094.66" fill="#4a4a4a" stroke="none"/>
+    <path id="edge-11" class="edge" d="M1239.41 927.83 L1239.41 1019.49 Q1239.41 1027.49 1247.41 1027.49 L1314.74 1027.49 Q1322.74 1027.49 1322.74 1035.49 L1322.74 1053.16 Q1322.74 1061.16 1330.74 1061.16 L1441.74 1061.16 Q1449.74 1061.16 1449.74 1053.16 L1449.74 1035.49 Q1449.74 1027.49 1457.74 1027.49 L1584 1027.49 Q1592 1027.49 1592 1035.49 L1592 1100.16" stroke="#4a4a4a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="1592,1101.66 1587.8,1092.66 1596.2,1092.66" fill="#4a4a4a" stroke="none"/>
+    <path id="edge-12" class="edge" d="M1248.41 927.83 L1248.41 1014.49 Q1248.41 1022.49 1256.41 1022.49 L1316.59 1022.49 Q1322.74 1022.49 1322.74 1016.34 L1322.74 1014.98 Q1322.74 1008.83 1328.89 1008.83 L1443.59 1008.83 Q1449.74 1008.83 1449.74 1014.98 L1449.74 1016.34 Q1449.74 1022.49 1455.89 1022.49 L1840 1022.49 Q1848 1022.49 1848 1030.49 L1848 1100.16" stroke="#4a4a4a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="1848,1101.66 1843.8,1092.66 1852.2,1092.66" fill="#4a4a4a" stroke="none"/>
+    <path id="edge-13" class="edge" d="M1257.41 927.83 L1257.41 1009.49 Q1257.41 1017.49 1265.41 1017.49 L2081 1017.49 Q2089 1017.49 2089 1025.49 L2089 1120.66" stroke="#4a4a4a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="2089,1122.16 2084.8,1113.16 2093.2,1113.16" fill="#4a4a4a" stroke="none"/>
   </g>
   <g class="nodes">
-    <rect id="dedup" class="node" x="556.85" y="16" width="201" height="138" rx="10" fill="#8dd3c7" stroke="#9370db" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect id="Align_cDNA" class="node" x="1038.21" y="239.05" width="183" height="99" rx="10" fill="#8dd3c7" stroke="#9370db" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect id="Quant" class="node" x="1045.65" y="432.05" width="251" height="138" rx="10" fill="#8dd3c7" stroke="#9370db" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect id="Matrix" class="node" x="1084.01" y="703.05" width="268" height="177" rx="10" fill="#bebada" stroke="#9370db" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect id="Align_Genome" class="node" x="215.98" y="239.05" width="183" height="99" rx="10" fill="#8dd3c7" stroke="#9370db" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect id="sc_Asm" class="node" x="212.41" y="393.05" width="273" height="216" rx="10" fill="#8dd3c7" stroke="#9370db" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect id="sc_Asm_2" class="node" x="276.78" y="664.05" width="238" height="255" rx="10" fill="#8dd3c7" stroke="#9370db" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect id="cl_Asm" class="node" x="89.22" y="1047.6" width="213" height="99" rx="10" fill="#fb8072" stroke="#9370db" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect id="merge_Asm" class="node" x="60.29" y="1221.1" width="225" height="333" rx="10" fill="#bebada" stroke="#9370db" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect id="merge_Asm_2" class="node" x="36" y="1609.1" width="243" height="333" rx="10" fill="#bebada" stroke="#9370db" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect id="sc_stat" class="node" x="1133.11" y="1028.1" width="273" height="138" rx="10" fill="#b3de69" stroke="#9370db" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect id="merge_stat" class="node" x="562.78" y="1997.1" width="273" height="138" rx="10" fill="#b3de69" stroke="#9370db" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect id="NGS" class="node" x="1456.11" y="1047.6" width="243" height="99" rx="10" fill="#b3de69" stroke="#9370db" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect id="DR_cluster" class="node" x="1749.11" y="1047.6" width="161" height="99" rx="10" fill="#b3de69" stroke="#9370db" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect id="DEG" class="node" x="1960.11" y="1067.1" width="213" height="60" rx="10" fill="#b3de69" stroke="#9370db" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="dedup" class="node" x="563.25" y="16" width="205" height="148" rx="10" fill="#8dd3c7" stroke="#6e6e6e" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Align_cDNA" class="node" x="1051.01" y="251.33" width="187" height="106" rx="10" fill="#8dd3c7" stroke="#6e6e6e" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Quant" class="node" x="1058.94" y="453.33" width="255" height="148" rx="10" fill="#8dd3c7" stroke="#6e6e6e" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Matrix" class="node" x="1098.01" y="738.83" width="272" height="189" rx="10" fill="#bebada" stroke="#6e6e6e" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Align_Genome" class="node" x="217.58" y="251.33" width="187" height="106" rx="10" fill="#8dd3c7" stroke="#6e6e6e" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="sc_Asm" class="node" x="214.51" y="412.33" width="277" height="230" rx="10" fill="#8dd3c7" stroke="#6e6e6e" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="sc_Asm_2" class="node" x="279.58" y="697.33" width="242" height="272" rx="10" fill="#8dd3c7" stroke="#6e6e6e" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="cl_Asm" class="node" x="89.72" y="1101.66" width="217" height="106" rx="10" fill="#fb8072" stroke="#6e6e6e" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="merge_Asm" class="node" x="60.49" y="1283.66" width="229" height="355" rx="10" fill="#bebada" stroke="#6e6e6e" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="merge_Asm_2" class="node" x="36" y="1693.66" width="247" height="355" rx="10" fill="#bebada" stroke="#6e6e6e" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="sc_stat" class="node" x="1146.9" y="1080.66" width="277" height="148" rx="10" fill="#b3de69" stroke="#6e6e6e" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="merge_stat" class="node" x="569.58" y="2103.66" width="277" height="148" rx="10" fill="#b3de69" stroke="#6e6e6e" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="NGS" class="node" x="1473.9" y="1101.66" width="247" height="106" rx="10" fill="#b3de69" stroke="#6e6e6e" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="DR_cluster" class="node" x="1770.9" y="1101.66" width="165" height="106" rx="10" fill="#b3de69" stroke="#6e6e6e" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="DEG" class="node" x="1985.9" y="1122.16" width="217" height="65" rx="10" fill="#b3de69" stroke="#6e6e6e" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
   <g class="labels">
-    <text id="label-下游分析:title" font-size="28.5" fill="#333333"><tspan x="1310.94" y="993.55">下游分析</tspan></text>
-    <text id="label-基因组比对:title" font-size="28.5" fill="#333333"><tspan x="204.14" y="204.5">基因组比对</tspan></text>
-    <text id="label-转录组比对:title" font-size="28.5" fill="#333333"><tspan x="1123.86" y="204.5">转录组比对</tspan></text>
-    <rect x="1064.97" y="369.05" width="170.91" height="36.32" rx="3" fill="rgba(255,255,255,0.949)"/>
-    <text id="label-edge:0:label" font-size="26.4" fill="#131313"><tspan x="1068.97" y="395.45">Salmon quant</tspan></text>
-    <rect x="1106.93" y="598.73" width="175.29" height="70.64" rx="3" fill="rgba(255,255,255,0.949)"/>
-    <text id="label-edge:1:label" font-size="26.4" fill="#131313"><tspan x="1110.93" y="625.13">merge_counts</tspan><tspan x="1150.57" y="659.45">_tsvs.R</tspan></text>
-    <rect x="271.38" y="349.89" width="113.64" height="36.32" rx="3" fill="rgba(255,255,255,0.949)"/>
-    <text id="label-edge:2:label" font-size="26.4" fill="#131313"><tspan x="275.38" y="376.29">StringTie</tspan></text>
-    <rect x="284.69" y="489.77" width="175.31" height="139.28" rx="3" fill="rgba(255,255,255,0.949)"/>
-    <text id="label-edge:3:label" font-size="26.4" fill="#131313"><tspan x="315.86" y="516.17">SQANTI3</tspan><tspan x="290.89" y="550.49">sqanti3_qc.py</tspan><tspan x="288.69" y="584.81">sqanti3_Rules</tspan><tspan x="325.4" y="619.13">Filter.py</tspan></text>
-    <rect x="214" y="987.08" width="163.5" height="36.32" rx="3" fill="rgba(255,255,255,0.949)"/>
-    <text id="label-edge:4:label" font-size="26.4" fill="#131313"><tspan x="218" y="1013.48">TAMA merge</tspan></text>
-    <rect x="102.5" y="1151.28" width="163.5" height="36.32" rx="3" fill="rgba(255,255,255,0.949)"/>
-    <text id="label-edge:5:label" font-size="26.4" fill="#131313"><tspan x="106.5" y="1177.68">TAMA merge</tspan></text>
-    <rect x="77.49" y="1432.32" width="175.31" height="139.28" rx="3" fill="rgba(255,255,255,0.949)"/>
-    <text id="label-edge:6:label" font-size="26.4" fill="#131313"><tspan x="108.66" y="1458.72">SQANTI3</tspan><tspan x="83.69" y="1493.04">sqanti3_qc.py</tspan><tspan x="81.49" y="1527.36">sqanti3_Rules</tspan><tspan x="118.2" y="1561.68">Filter.py</tspan></text>
-    <rect x="413.19" y="202.53" width="166.45" height="139.28" rx="3" fill="rgba(255,255,255,0.949)"/>
-    <text id="label-edge:7:label" font-size="26.4" fill="#131313"><tspan x="417.19" y="228.93">minimap2 -ax</tspan><tspan x="462.67" y="263.25">splice</tspan><tspan x="445.79" y="297.57">Genome</tspan><tspan x="445.78" y="331.89">mapping</tspan></text>
-    <rect x="808.84" y="202.53" width="169.38" height="139.28" rx="3" fill="rgba(255,255,255,0.949)"/>
-    <text id="label-edge:8:label" font-size="26.4" fill="#131313"><tspan x="814.3" y="228.93">minimap2 -ax</tspan><tspan x="845.11" y="263.25">map-ont</tspan><tspan x="812.84" y="297.57">Transcripome</tspan><tspan x="842.9" y="331.89">mapping</tspan></text>
-    <text id="label-dedup" font-size="30" fill="#131313"><tspan x="582.35" y="56.5">去重后读段</tspan><tspan x="573.14" y="95.5">43,480 /细胞</tspan><tspan x="614.84" y="134.5">(fastq)</tspan></text>
-    <text id="label-Align_cDNA" font-size="30" fill="#131313"><tspan x="1054.71" y="279.55">转录组比对</tspan><tspan x="1090.54" y="318.55">(bam)</tspan></text>
-    <text id="label-Quant" font-size="30" fill="#131313"><tspan x="1061.98" y="472.55">基因/转录本表达</tspan><tspan x="1141.15" y="511.55">定量</tspan><tspan x="1141.99" y="550.55">(tsv)</tspan></text>
-    <text id="label-Matrix" font-size="30" fill="#131313"><tspan x="1130.52" y="743.55">UMI计数矩阵</tspan><tspan x="1100.45" y="782.55">cell-by-gene/isofo</tspan><tspan x="1200.52" y="821.55">rm</tspan><tspan x="1188.85" y="860.55">(tsv)</tspan></text>
-    <text id="label-Align_Genome" font-size="30" fill="#131313"><tspan x="232.48" y="279.55">基因组比对</tspan><tspan x="268.31" y="318.55">(bam)</tspan></text>
-    <text id="label-sc_Asm" font-size="30" fill="#131313"><tspan x="228.91" y="433.55">原始单细胞转录组</tspan><tspan x="266.34" y="472.55">4559 genes,</tspan><tspan x="246.36" y="511.55">5364 isoforms /</tspan><tspan x="318.91" y="550.55">细胞</tspan><tspan x="322.24" y="589.55">(gff)</tspan></text>
-    <text id="label-sc_Asm_2" font-size="30" fill="#131313"><tspan x="305.78" y="704.55">过滤的单细胞</tspan><tspan x="350.78" y="743.55">转录组</tspan><tspan x="313.2" y="782.55">3685 genes,</tspan><tspan x="293.23" y="821.55">4406 isoforms /</tspan><tspan x="365.78" y="860.55">细胞</tspan><tspan x="369.11" y="899.55">(gff)</tspan></text>
-    <text id="label-cl_Asm" font-size="30" fill="#131313"><tspan x="105.72" y="1088.1">细胞系转录组</tspan><tspan x="144.02" y="1127.1">(bed12)</tspan></text>
-    <text id="label-merge_Asm" font-size="30" fill="#131313"><tspan x="82.79" y="1261.6">合并的转录组</tspan><tspan x="76.88" y="1300.6">human: 10429</tspan><tspan x="81.88" y="1339.6">genes, 40712</tspan><tspan x="116.12" y="1378.6">isoforms</tspan><tspan x="86.06" y="1417.6">mouse: 8923</tspan><tspan x="81.88" y="1456.6">genes, 23906</tspan><tspan x="116.12" y="1495.6">isoforms</tspan><tspan x="146.12" y="1534.6">(gff)</tspan></text>
-    <text id="label-merge_Asm_2" font-size="30" fill="#131313"><tspan x="52.5" y="1649.6">质控后的转录组</tspan><tspan x="61.59" y="1688.6">human: 10428</tspan><tspan x="66.58" y="1727.6">genes, 40676</tspan><tspan x="100.83" y="1766.6">isoforms</tspan><tspan x="70.77" y="1805.6">mouse: 8922</tspan><tspan x="66.58" y="1844.6">genes, 23894</tspan><tspan x="100.83" y="1883.6">isoforms</tspan><tspan x="130.83" y="1922.6">(gff)</tspan></text>
-    <text id="label-sc_stat" font-size="30" fill="#131313"><tspan x="1149.61" y="1068.6">单细胞转录组质量</tspan><tspan x="1239.61" y="1107.6">统计</tspan><tspan x="1269.61" y="1146.6"></tspan></text>
-    <text id="label-merge_stat" font-size="30" fill="#131313"><tspan x="579.28" y="2037.6">合并后转录组质量</tspan><tspan x="669.28" y="2076.6">统计</tspan><tspan x="699.28" y="2115.6"></tspan></text>
-    <text id="label-NGS" font-size="30" fill="#131313"><tspan x="1472.61" y="1088.1">与二代测序技术</tspan><tspan x="1547.61" y="1127.1">比较</tspan></text>
-    <text id="label-DR_cluster" font-size="30" fill="#131313"><tspan x="1765.44" y="1088.1">数据降维,</tspan><tspan x="1799.61" y="1127.1">聚类</tspan></text>
-    <text id="label-DEG" font-size="30" fill="#131313"><tspan x="1976.61" y="1107.6">差异表达分析</tspan></text>
+    <rect x="1325.74" y="1011.83" width="121" height="46.33" rx="4" fill="rgba(255,255,255,0.882)"/>
+    <text id="label-下游分析:title" font-size="28.5" fill="#555555"><tspan x="1329.24" y="1044.97">下游分析</tspan></text>
+    <rect x="204.04" y="182.5" width="149.5" height="46.33" rx="4" fill="rgba(255,255,255,0.882)"/>
+    <text id="label-基因组比对:title" font-size="28.5" fill="#555555"><tspan x="207.54" y="215.64">基因组比对</tspan></text>
+    <rect x="1135.76" y="182.5" width="149.5" height="46.33" rx="4" fill="rgba(255,255,255,0.882)"/>
+    <text id="label-转录组比对:title" font-size="28.5" fill="#555555"><tspan x="1139.26" y="215.64">转录组比对</tspan></text>
+    <rect x="1077.52" y="385.83" width="175.91" height="43.43" rx="2" fill="rgba(255,255,255,0.965)" stroke="#bdbdbd" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:0:label" font-size="26.4" fill="#2b2b2b"><tspan x="1084.02" y="415.79">Salmon quant</tspan></text>
+    <rect x="1120.08" y="627.4" width="180.29" height="79.86" rx="2" fill="rgba(255,255,255,0.965)" stroke="#bdbdbd" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:1:label" font-size="26.4" fill="#2b2b2b"><tspan x="1126.58" y="657.36">merge_counts</tspan><tspan x="1166.22" y="693.79">_tsvs.R</tspan></text>
+    <rect x="272.72" y="365.62" width="118.64" height="43.43" rx="2" fill="rgba(255,255,255,0.965)" stroke="#bdbdbd" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:2:label" font-size="26.4" fill="#2b2b2b"><tspan x="279.22" y="395.58">StringTie</tspan></text>
+    <rect x="286.64" y="512.11" width="180.31" height="152.72" rx="2" fill="rgba(255,255,255,0.965)" stroke="#bdbdbd" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:3:label" font-size="26.4" fill="#2b2b2b"><tspan x="320.31" y="542.07">SQANTI3</tspan><tspan x="295.34" y="578.5">sqanti3_qc.py</tspan><tspan x="293.14" y="614.93">sqanti3_Rules</tspan><tspan x="329.85" y="651.36">Filter.py</tspan></text>
+    <rect x="215.15" y="1035.99" width="168.5" height="43.43" rx="2" fill="rgba(255,255,255,0.965)" stroke="#bdbdbd" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:4:label" font-size="26.4" fill="#2b2b2b"><tspan x="221.65" y="1065.95">TAMA merge</tspan></text>
+    <rect x="102.35" y="1209.23" width="168.5" height="43.43" rx="2" fill="rgba(255,255,255,0.965)" stroke="#bdbdbd" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:5:label" font-size="26.4" fill="#2b2b2b"><tspan x="108.85" y="1239.19">TAMA merge</tspan></text>
+    <rect x="77.09" y="1505.94" width="180.31" height="152.72" rx="2" fill="rgba(255,255,255,0.965)" stroke="#bdbdbd" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:6:label" font-size="26.4" fill="#2b2b2b"><tspan x="110.76" y="1535.9">SQANTI3</tspan><tspan x="85.79" y="1572.33">sqanti3_qc.py</tspan><tspan x="83.59" y="1608.76">sqanti3_Rules</tspan><tspan x="120.3" y="1645.19">Filter.py</tspan></text>
+    <rect x="416.69" y="211.16" width="171.45" height="152.72" rx="2" fill="rgba(255,255,255,0.965)" stroke="#bdbdbd" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:7:label" font-size="26.4" fill="#2b2b2b"><tspan x="423.19" y="241.12">minimap2 -ax</tspan><tspan x="468.67" y="277.55">splice</tspan><tspan x="451.79" y="313.98">Genome</tspan><tspan x="451.78" y="350.41">mapping</tspan></text>
+    <rect x="817.94" y="211.16" width="174.38" height="152.72" rx="2" fill="rgba(255,255,255,0.965)" stroke="#bdbdbd" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:8:label" font-size="26.4" fill="#2b2b2b"><tspan x="825.9" y="241.12">minimap2 -ax</tspan><tspan x="856.71" y="277.55">map-ont</tspan><tspan x="824.44" y="313.98">Transcripome</tspan><tspan x="854.5" y="350.41">mapping</tspan></text>
+    <text id="label-dedup" font-size="30" fill="#1a1a1a"><tspan x="590.74" y="59.1">去重后读段</tspan><tspan x="581.53" y="100.5">43,480 /细胞</tspan><tspan x="623.23" y="141.9">(fastq)</tspan></text>
+    <text id="label-Align_cDNA" font-size="30" fill="#1a1a1a"><tspan x="1069.51" y="294.13">转录组比对</tspan><tspan x="1105.34" y="335.53">(bam)</tspan></text>
+    <text id="label-Quant" font-size="30" fill="#1a1a1a"><tspan x="1077.27" y="496.43">基因/转录本表达</tspan><tspan x="1156.44" y="537.83">定量</tspan><tspan x="1157.28" y="579.23">(tsv)</tspan></text>
+    <text id="label-Matrix" font-size="30" fill="#1a1a1a"><tspan x="1146.52" y="781.73">UMI计数矩阵</tspan><tspan x="1116.45" y="823.13">cell-by-gene/isofo</tspan><tspan x="1216.52" y="864.53">rm</tspan><tspan x="1204.85" y="905.93">(tsv)</tspan></text>
+    <text id="label-Align_Genome" font-size="30" fill="#1a1a1a"><tspan x="236.08" y="294.13">基因组比对</tspan><tspan x="271.91" y="335.53">(bam)</tspan></text>
+    <text id="label-sc_Asm" font-size="30" fill="#1a1a1a"><tspan x="233.01" y="455.03">原始单细胞转录组</tspan><tspan x="270.44" y="496.43">4559 genes,</tspan><tspan x="250.46" y="537.83">5364 isoforms /</tspan><tspan x="323.01" y="579.23">细胞</tspan><tspan x="326.34" y="620.63">(gff)</tspan></text>
+    <text id="label-sc_Asm_2" font-size="30" fill="#1a1a1a"><tspan x="310.58" y="740.33">过滤的单细胞</tspan><tspan x="355.58" y="781.73">转录组</tspan><tspan x="318" y="823.13">3685 genes,</tspan><tspan x="298.03" y="864.53">4406 isoforms /</tspan><tspan x="370.58" y="905.93">细胞</tspan><tspan x="373.91" y="947.33">(gff)</tspan></text>
+    <text id="label-cl_Asm" font-size="30" fill="#1a1a1a"><tspan x="108.22" y="1144.46">细胞系转录组</tspan><tspan x="146.52" y="1185.86">(bed12)</tspan></text>
+    <text id="label-merge_Asm" font-size="30" fill="#1a1a1a"><tspan x="84.99" y="1326.76">合并的转录组</tspan><tspan x="79.08" y="1368.16">human: 10429</tspan><tspan x="84.08" y="1409.56">genes, 40712</tspan><tspan x="118.32" y="1450.96">isoforms</tspan><tspan x="88.26" y="1492.36">mouse: 8923</tspan><tspan x="84.08" y="1533.76">genes, 23906</tspan><tspan x="118.32" y="1575.16">isoforms</tspan><tspan x="148.32" y="1616.56">(gff)</tspan></text>
+    <text id="label-merge_Asm_2" font-size="30" fill="#1a1a1a"><tspan x="54.5" y="1736.76">质控后的转录组</tspan><tspan x="63.59" y="1778.16">human: 10428</tspan><tspan x="68.58" y="1819.56">genes, 40676</tspan><tspan x="102.83" y="1860.96">isoforms</tspan><tspan x="72.77" y="1902.36">mouse: 8922</tspan><tspan x="68.58" y="1943.76">genes, 23894</tspan><tspan x="102.83" y="1985.16">isoforms</tspan><tspan x="132.83" y="2026.56">(gff)</tspan></text>
+    <text id="label-sc_stat" font-size="30" fill="#1a1a1a"><tspan x="1165.4" y="1123.76">单细胞转录组质量</tspan><tspan x="1255.4" y="1165.16">统计</tspan><tspan x="1285.4" y="1206.56"></tspan></text>
+    <text id="label-merge_stat" font-size="30" fill="#1a1a1a"><tspan x="588.08" y="2146.76">合并后转录组质量</tspan><tspan x="678.08" y="2188.16">统计</tspan><tspan x="708.08" y="2229.56"></tspan></text>
+    <text id="label-NGS" font-size="30" fill="#1a1a1a"><tspan x="1492.4" y="1144.46">与二代测序技术</tspan><tspan x="1567.4" y="1185.86">比较</tspan></text>
+    <text id="label-DR_cluster" font-size="30" fill="#1a1a1a"><tspan x="1789.23" y="1144.46">数据降维,</tspan><tspan x="1823.4" y="1185.86">聚类</tspan></text>
+    <text id="label-DEG" font-size="30" fill="#1a1a1a"><tspan x="2004.4" y="1165.16">差异表达分析</tspan></text>
   </g>
 </svg>
 </div>
@@ -4062,7 +4065,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="chips">
       <span>18 nodes</span><span>25 edges</span><span>3 subgraphs</span>
-      <span>grf: 21.20 ms</span><span>mmdc: 1246.0 ms</span>
+      <span>grf: 20.57 ms</span><span>mmdc: 1246.0 ms</span>
     </div>
   </header>
   <div class="pair">
@@ -4294,7 +4297,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
     <div class="chips">
       <span>9 nodes</span><span>9 edges</span><span>6 subgraphs</span>
-      <span>grf: 5.15 ms</span><span>mmdc: 1181.2 ms</span>
+      <span>grf: 6.29 ms</span><span>mmdc: 1181.2 ms</span>
     </div>
   </header>
   <div class="pair">

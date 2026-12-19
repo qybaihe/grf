@@ -6,9 +6,9 @@ Deterministic, zero-GPU, pure-Rust Mermaid flowchart layout, SVG/PNG rendering, 
 
 ## Status: Phase 2 (Compound Layout, Verified `--autofix`, 22 Themes & WCAG Contrast Lint)
 
-- **Tests**: `cargo test` passing across the 20-repo real-world corpus suite, compound-ordering / perimeter-port regressions, `--autofix` transforms, semantic-guard anti-cheating checks, lint blind-spot rules, WCAG `low_contrast` checks, and all 22 theme presets + hand-drawn sketch determinism; `cargo clippy --all-targets -- -D warnings` clean.
-- **Stripped release binary (`arm64-apple-darwin`)**: **`< 2,000,000` bytes** with embedded Latin + CJK fonts, 22 canonical theme presets, two-color derivation, hand-drawn sketch renderer, verified `--autofix`, and geometry + WCAG contrast lint.
-- **Phase 2 Benchmark**: 20 complex real-world Mermaid flowcharts vs `@mermaid-js/mermaid-cli` (Chromium): **58 lint / 60 SVG edge crossings** (down from **302 / 298** in Phase 1B, **−80%**, vs Dagre's **54**), **0 geometry lint errors**, **~7 ms** median cold-start SVG render (**>180×** faster than Chromium) — see [`benches/RESULTS.md`](benches/RESULTS.md) and [`benches/gallery.html`](benches/gallery.html).
+- **Tests**: **90 passing** (`cargo test`, covering the 20-repo real-world corpus suite, compound-ordering / perimeter-port regressions, `--autofix` transforms, semantic-guard anti-cheating checks, lint blind-spot rules, WCAG `low_contrast` checks, compact-reader two-color `%%{init}%%` parsing, and all 22 theme presets + hand-drawn sketch determinism); `cargo clippy --all-targets -- -D warnings` clean.
+- **Stripped release binary (`arm64-apple-darwin`)**: **1,894,032 bytes (1.894 MB / 1.806 MiB)** with embedded Latin + CJK fonts, 22 canonical theme presets, two-color derivation, hand-drawn sketch renderer, verified `--autofix`, and geometry + WCAG contrast lint (`< 2,000,000` bytes budget).
+- **Phase 2 Benchmark**: 20 complex real-world Mermaid flowcharts vs `@mermaid-js/mermaid-cli` (Chromium): **58 lint / 60 SVG edge crossings** (down from **302 / 298** in Phase 1B, **−80%**, vs Dagre's **54**), **0 geometry lint errors**, **6.64 ms** median cold-start SVG render (**188.5×** faster than Chromium) — see [`benches/RESULTS.md`](benches/RESULTS.md) and [`benches/gallery.html`](benches/gallery.html).
 - **Verified `grf lint --autofix`**: in-memory re-layout + re-lint + semantic-equivalence guard on every candidate transform; **15 / 15** dogfood cases preserve exact semantics (`14 / 15` reach **0 issues** natively or after `--autofix`, and non-planar `K3,3` drops from **10 → 2** crossings).
 - **Themes & Hand-Drawn Showcase**: 22 canonical presets across 4 families (Editorial & Minimal, Developer IDE, Material & Sketch, CJK / Chinese), all clearing WCAG AA — see [`benches/themes_gallery.html`](benches/themes_gallery.html), [`benches/results/theme_families_editorial.png`](benches/results/theme_families_editorial.png), [`benches/results/theme_families_ide.png`](benches/results/theme_families_ide.png), [`benches/results/theme_families_material.png`](benches/results/theme_families_material.png), [`benches/results/theme_families_cjk.png`](benches/results/theme_families_cjk.png), and `python3 benches/render_themes_gallery.py`.
 - **Pure-Rust dependency tree**: `ttf-parser`, `tiny-skia`, `fdeflate` (direct PNG encoding with const-CRC32), `serde`, `serde_json`. No C libraries, no GPU, no headless browser.
@@ -242,7 +242,7 @@ cargo build --release
 # 校验手工/Agent 修改后的图是否严格保持语义等价（防止删边、`~~~` 隐形边作弊、标签篡改）
 ./target/release/grf lint fixed.mmd --check-semantics diagram.mmd
 
-# 单进程批量渲染（复用字体解析，20 张 SVG 约 115 ms）
+# 单进程批量渲染（复用字体解析，20 张 SVG 约 109 ms）
 ./target/release/grf batch out_svgs/ benches/corpus/*.mmd --format svg
 
 # 运行全部测试与静态检查
@@ -291,6 +291,17 @@ cargo clippy --all-targets -- -D warnings
 | `canvas_void` | `info` | Small disconnected island beside a deep main flow leaving dead canvas quadrants | `compact_island_alignment` |
 | `excessive_spacing` | `warning` / `info` | Bloated `%%{init}%%` `nodeSpacing` / `rankSpacing` beyond label-corridor needs | `reset_excessive_spacing` |
 | `deep_chain_ranks` | `info` | Long skinny unfolded chain (≥ 8 ranks, ≤ 2 nodes/rank, aspect extremity > 2.2) | `fold_deep_chain` |
+| `low_contrast` | `warning` | WCAG 2.x AA contrast on the active theme + inline `style`/`classDef`/`linkStyle`: node/edge/cluster text `< 4.5:1`, node borders & connectors `< 3.0:1` | `adjust_theme_contrast` |
+
+### WCAG Contrast Lint (`low_contrast`)
+
+`grf lint` (and `render --lint`) resolves the active theme (`--theme` / `--theme-file` > `%%{init}%%` > `default`) plus semantic `NodeRole`s and inline `style` / `classDef` / `linkStyle` overrides, alpha-composites fills/halos over the canvas, and flags:
+- Node label text vs effective node fill `< 4.5:1`
+- Edge label text vs effective label background / canvas `< 4.5:1`
+- Subgraph title text vs effective cluster fill (or title halo) `< 4.5:1`
+- Node borders (against canvas or fill) and connectors vs canvas `< 3.0:1`
+
+Each warning emits `fix.action: "adjust_theme_contrast"` with `actual_ratio`, `required_ratio`, `element`, `property`, `foreground`, `background`, a hue-preserving `suggested_color` verified to clear the threshold, and a `recommended_theme` (`editorial` for light canvases, `zinc-dark` for dark). Invisible `~~~` edges and explicit `stroke:none` are exempt. All 22 built-in presets pass with **0 `low_contrast` warnings** across every `examples/themes/*.mmd` template.
 
 ### `grf lint --autofix` & Semantic Guard
 

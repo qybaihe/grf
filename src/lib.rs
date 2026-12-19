@@ -86,9 +86,14 @@ pub fn layout_with_theme(diagram: &Diagram, fonts: &FontSet, theme: &Theme) -> L
     themed_layout(diagram, fonts, &resolved)
 }
 
-/// Runs all deterministic geometry lint rules on a laid-out diagram.
+/// Runs all deterministic geometry and WCAG contrast lint rules on a laid-out diagram.
 pub fn lint(diagram: &Diagram, layout: &LayoutResult) -> LintReport {
     lint::lint(diagram, layout)
+}
+
+/// Runs all deterministic geometry and WCAG contrast lint rules using an explicit [`Theme`].
+pub fn lint_with_theme(diagram: &Diagram, layout: &LayoutResult, theme: &Theme) -> LintReport {
+    lint::lint_with_theme(diagram, layout, theme)
 }
 
 /// Builds the shared vector [`Scene`] consumed by both SVG and PNG renderers.
@@ -184,7 +189,8 @@ impl Engine {
     }
 
     pub fn lint(&self, diagram: &Diagram, layout: &LayoutResult) -> LintReport {
-        lint::lint(diagram, layout)
+        let theme = self.theme_for(diagram);
+        lint::lint_with_theme(diagram, layout, &theme)
     }
 
     pub fn scene(&self, diagram: &Diagram, layout: &LayoutResult) -> Scene {

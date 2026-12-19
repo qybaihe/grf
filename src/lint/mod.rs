@@ -10,8 +10,10 @@ use crate::layout::LayoutResult;
 use crate::lint::report::{
     BoundsSummary, FixHint, LintIssue, LintReport, LintSummary, Severity,
 };
+use crate::scene::Color;
 use crate::shape::{shape_polygon, text_fits_shape};
 use crate::sorted_map::SortedMap;
+use crate::theme::{composite_over, contrast_ratio, suggest_contrast_color, NodeRole, Theme};
 use std::collections::BTreeMap;
 
 macro_rules! jv {
@@ -21,6 +23,15 @@ macro_rules! jv {
 }
 
 pub fn lint(diagram: &Diagram, layout: &LayoutResult) -> LintReport {
+    let theme = crate::theme::resolve_theme(
+        diagram.config.theme.as_deref(),
+        &diagram.config.theme_variables,
+        None,
+    );
+    lint_with_theme(diagram, layout, &theme)
+}
+
+pub fn lint_with_theme(diagram: &Diagram, layout: &LayoutResult, theme: &Theme) -> LintReport {
     let mut issues = Vec::new();
 
     check_node_overlaps(layout, &mut issues);
@@ -35,6 +46,7 @@ pub fn lint(diagram: &Diagram, layout: &LayoutResult) -> LintReport {
     check_disconnected_components_and_void(diagram, layout, &mut issues);
     check_excessive_spacing(diagram, layout, &mut issues);
     check_deep_chain_ranks(layout, &mut issues);
+    check_low_contrast(diagram, layout, theme, &mut issues);
 
     // Deterministic ordering: severity (error > warning > info), then rule code, then element IDs.
     crate::geom::compact_sort(&mut issues, |a, b| {
@@ -1184,6 +1196,338 @@ fn check_deep_chain_ranks(layout: &LayoutResult, issues: &mut Vec<LintIssue>) {
                 ("rank_count", jv!(max_rank)),
                 ("avg_nodes_per_rank", jv!(round2(avg_per_rank))),
                 ("recommended_rank_spacing", jv!(36)),
+            ]),
+        },
+    });
+}
+
+
+/// Flags WCAG 2.x AA contrast failures on rendered text (< 4.5:1) and node/edge
+/// strokes (< 3.0:1), evaluating the active theme plus inline `style`/`classDef`/
+/// `linkStyle` overrides with the exact compositing used by the scene builder.
+#[inline(never)]
+fn check_low_contrast(
+    diagram: &Diagram,
+    layout: &LayoutResult,
+    theme: &Theme,
+    issues: &mut Vec<LintIssue>,
+) {
+    let canvas = composite_over(theme.background, Color::rgb(255, 255, 255));
+    let recommended = if theme.is_dark() { "zinc-dark" } else { "editorial" };
+
+    // Effective cluster fills (outermost first so nested translucent fills composite correctly).
+    let depth_of = |id: &str| -> usize {
+        let mut d = 0;
+        let mut cur = layout.clusters.get(id).and_then(|c| c.scope.as_deref());
+        while let Some(p) = cur {
+            d += 1;
+            cur = layout.clusters.get(p).and_then(|c| c.scope.as_deref());
+        }
+        d
+    };
+    let mut clusters: Vec<_> = layout.clusters.values().collect();
+    crate::geom::compact_sort(&mut clusters, |a, b| {
+        (depth_of(&a.id), &a.id).cmp(&(depth_of(&b.id), &b.id))
+    });
+    let mut cluster_bg: BTreeMap<&str, Color> = BTreeMap::new();
+    for cl in &clusters {
+        let parent_bg = cl
+            .scope
+            .as_deref()
+            .and_then(|p| cluster_bg.get(p).copied())
+            .unwrap_or(canvas);
+        let style = diagram.subgraph_style(&cl.id);
+        let raw_fill = style
+            .fill
+            .as_deref()
+            .and_then(Color::parse)
+            .unwrap_or(theme.cluster_fill);
+        let eff_fill = if theme.cluster_dots.is_some() {
+            parent_bg
+        } else {
+            composite_over(raw_fill, parent_bg)
+        };
+        cluster_bg.insert(cl.id.as_str(), eff_fill);
+
+        if !cl.title.trim().is_empty() && cl.title_text.lines.iter().any(|l| !l.text.trim().is_empty()) {
+            let text_color = style
+                .color
+                .as_deref()
+                .and_then(Color::parse)
+                .unwrap_or(theme.cluster_text);
+            let title_bg = if theme.cluster_title_halo {
+                composite_over(Color::rgba(canvas.r, canvas.g, canvas.b, 225), eff_fill)
+            } else {
+                eff_fill
+            };
+            let loc = Rect::new(
+                cl.title_origin.x,
+                cl.title_origin.y,
+                cl.title_text.width,
+                cl.title_text.height,
+            );
+            push_contrast_issue(
+                issues,
+                "subgraph_title",
+                "color",
+                &format!("{}:title", cl.id),
+                &format!("Subgraph '{}' title", cl.id),
+                text_color,
+                title_bg,
+                4.5,
+                recommended,
+                loc,
+            );
+        }
+    }
+
+    let has_text = |tl: &crate::font::TextLayout| tl.lines.iter().any(|l| !l.text.trim().is_empty());
+
+    for node in &diagram.nodes {
+        let Some(nl) = layout.nodes.get(&node.id) else {
+            continue;
+        };
+        let role = diagram
+            .node_classes
+            .get(&node.id)
+            .and_then(|cs| cs.iter().find_map(|c| NodeRole::from_class(c)))
+            .unwrap_or_else(|| NodeRole::for_shape(node.shape));
+        let rc = theme.node_colors(role);
+        let style = diagram.node_style(&node.id);
+        let parent_bg = node
+            .parent
+            .as_deref()
+            .and_then(|p| cluster_bg.get(p).copied())
+            .unwrap_or(canvas);
+        let raw_fill = style
+            .fill
+            .as_deref()
+            .and_then(Color::parse)
+            .unwrap_or(rc.fill);
+        let eff_fill = composite_over(raw_fill, parent_bg);
+
+        if has_text(&nl.text) {
+            let text_color = style
+                .color
+                .as_deref()
+                .and_then(Color::parse)
+                .unwrap_or(rc.text);
+            let loc = Rect::new(nl.text_origin.x, nl.text_origin.y, nl.text.width, nl.text.height);
+            push_contrast_issue(
+                issues,
+                "node_label",
+                "color",
+                &node.id,
+                &format!("Node '{}' label", node.id),
+                text_color,
+                eff_fill,
+                4.5,
+                recommended,
+                loc,
+            );
+        }
+
+        let stroke = style
+            .stroke
+            .as_deref()
+            .and_then(Color::parse)
+            .unwrap_or(rc.stroke);
+        if stroke.a > 0 && style.stroke_width != Some(0.0) {
+            let r_canvas = contrast_ratio(stroke, canvas);
+            let r_fill = contrast_ratio(stroke, eff_fill);
+            let ratio = r_canvas.max(r_fill);
+            if ratio < 3.0 {
+                let against = if r_canvas >= r_fill { canvas } else { eff_fill };
+                let mut suggested = suggest_contrast_color(stroke, against, 3.0);
+                let other = if r_canvas >= r_fill { eff_fill } else { canvas };
+                if contrast_ratio(suggested, other) < 3.0 {
+                    let alt = suggest_contrast_color(stroke, other, 3.0);
+                    if contrast_ratio(alt, against) >= 3.0 {
+                        suggested = alt;
+                    }
+                }
+                push_contrast_issue_with_suggestion(
+                    issues,
+                    "node_border",
+                    "stroke",
+                    &node.id,
+                    &format!("Node '{}' border", node.id),
+                    stroke,
+                    against,
+                    ratio,
+                    3.0,
+                    suggested,
+                    recommended,
+                    nl.rect,
+                );
+            }
+        }
+    }
+
+    for el in &layout.edges {
+        let Some(edge) = diagram.edges.get(el.id) else {
+            continue;
+        };
+        if edge.line == EdgeLine::Invisible {
+            continue;
+        }
+        let style = diagram.edge_styles.get(&edge.id).cloned().unwrap_or_default();
+        let mut stroke = style
+            .stroke
+            .as_deref()
+            .and_then(Color::parse)
+            .unwrap_or(theme.edge_stroke);
+        if let Some((_, extra)) = style.extra.iter().find(|(k, _)| k == "stroke") {
+            if let Some(c) = Color::parse(extra) {
+                stroke = c;
+            }
+        }
+        let connector_fg = theme.arrow_color.filter(|c| c.a > 0).unwrap_or(stroke);
+        if stroke.a > 0 && style.stroke_width != Some(0.0) {
+            let loc = el
+                .points
+                .first()
+                .map(|p| Rect::new(p.x - 2.0, p.y - 2.0, 4.0, 4.0))
+                .unwrap_or(Rect::new(0.0, 0.0, 0.0, 0.0));
+            let edge_el = format!("edge:{}", el.id);
+            push_contrast_issue(
+                issues,
+                "connector",
+                "stroke",
+                &edge_el,
+                &format!("Connector '{}' -> '{}'", el.from, el.to),
+                connector_fg,
+                canvas,
+                3.0,
+                recommended,
+                loc,
+            );
+        }
+
+        if let (Some(tl), Some(lr)) = (&el.label, el.label_rect) {
+            if has_text(tl) {
+                let text_color = style
+                    .color
+                    .as_deref()
+                    .and_then(Color::parse)
+                    .unwrap_or(theme.edge_text);
+                let raw_bg = style
+                    .fill
+                    .as_deref()
+                    .and_then(Color::parse)
+                    .unwrap_or(theme.label_background);
+                let eff_bg = if raw_bg.a == 0 {
+                    canvas
+                } else {
+                    composite_over(raw_bg, canvas)
+                };
+                let r_bg = contrast_ratio(text_color, eff_bg);
+                let r_canvas = contrast_ratio(text_color, canvas);
+                let (ratio, against) = if r_bg <= r_canvas {
+                    (r_bg, eff_bg)
+                } else {
+                    (r_canvas, canvas)
+                };
+                if ratio < 4.5 {
+                    let edge_el = format!("edge:{}:label", el.id);
+                    push_contrast_issue_with_suggestion(
+                        issues,
+                        "edge_label",
+                        "color",
+                        &edge_el,
+                        &format!("Label on edge '{}' -> '{}'", el.from, el.to),
+                        text_color,
+                        against,
+                        ratio,
+                        4.5,
+                        suggest_contrast_color(text_color, against, 4.5),
+                        recommended,
+                        lr,
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn push_contrast_issue(
+    issues: &mut Vec<LintIssue>,
+    element_kind: &str,
+    property: &str,
+    element_id: &str,
+    label: &str,
+    fg: Color,
+    bg: Color,
+    required: f64,
+    recommended: &str,
+    loc: Rect,
+) {
+    let ratio = contrast_ratio(fg, bg);
+    if ratio < required {
+        let suggested = suggest_contrast_color(fg, bg, required);
+        push_contrast_issue_with_suggestion(
+            issues,
+            element_kind,
+            property,
+            element_id,
+            label,
+            fg,
+            bg,
+            ratio,
+            required,
+            suggested,
+            recommended,
+            loc,
+        );
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn push_contrast_issue_with_suggestion(
+    issues: &mut Vec<LintIssue>,
+    element_kind: &str,
+    property: &str,
+    element_id: &str,
+    label: &str,
+    fg: Color,
+    bg: Color,
+    ratio: f64,
+    required: f64,
+    suggested: Color,
+    recommended: &str,
+    loc: Rect,
+) {
+    let req_str = crate::geom::fmt_fixed(required, 1);
+    issues.push(LintIssue {
+        rule: "low_contrast".to_string(),
+        severity: Severity::Warning,
+        message: format!(
+            "{label} has low contrast {}:1 (< {req_str}:1 WCAG AA) between {} and {}.",
+            crate::geom::fmt_fixed(ratio, 2),
+            fg.to_css(),
+            bg.to_css()
+        ),
+        elements: vec![element_id.to_string()],
+        location: Some(loc.rounded()),
+        points: vec![],
+        fix: FixHint {
+            action: "adjust_theme_contrast".to_string(),
+            suggestion: format!(
+                "Set `{property}: {}` on '{element_id}' to reach >= {req_str}:1 contrast against {}, or switch to a WCAG AA theme such as `{recommended}`.",
+                suggested.to_css(),
+                bg.to_css()
+            ),
+            params: params(vec![
+                ("actual_ratio", jv!(round2(ratio))),
+                ("required_ratio", jv!(required)),
+                ("element", jv!(element_kind)),
+                ("element_id", jv!(element_id)),
+                ("property", jv!(property)),
+                ("foreground", jv!(fg.to_css())),
+                ("background", jv!(bg.to_css())),
+                ("suggested_color", jv!(suggested.to_css())),
+                ("recommended_theme", jv!(recommended)),
             ]),
         },
     });

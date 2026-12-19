@@ -87,14 +87,28 @@ impl Eval {
         if cand.score < self.score {
             return true;
         }
+        let geom_warnings = |r: &LintReport| {
+            r.issues
+                .iter()
+                .filter(|i| i.severity == crate::Severity::Warning && i.rule != "low_contrast")
+                .count()
+        };
+        let cw = geom_warnings(&cand.report);
+        let sw = geom_warnings(&self.report);
         if cs.errors == 0
-            && cs.warnings == 0
+            && cw == 0
+            && sw == 0
             && cs.infos <= s.infos
             && (cand.aspect_ext < self.aspect_ext * 0.88 || cand.node_fill > self.node_fill * 1.15)
         {
             return true;
         }
-        if allow_structural && cs.errors == 0 && cs.warnings == 0 && cand.aspect_ext < self.aspect_ext * 0.75 {
+        if allow_structural
+            && cs.errors == 0
+            && cw == 0
+            && sw == 0
+            && cand.aspect_ext < self.aspect_ext * 0.75
+        {
             return true;
         }
         false

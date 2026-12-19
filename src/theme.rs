@@ -364,6 +364,12 @@ fn lift_contrast(color: Color, anchor: Color, against: Color, min_ratio: f64) ->
     derive_with_contrast(color, anchor, 0.0, against, min_ratio)
 }
 
+/// Suggests the closest hue-preserving darker/lighter adjustment of `color` that
+/// clears `min_ratio` against `against` (with a small safety margin).
+pub fn suggest_contrast_color(color: Color, against: Color, min_ratio: f64) -> Color {
+    derive_with_contrast(color, color, 0.0, against, min_ratio + 0.05)
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct Theme {
     pub name: &'static str,
