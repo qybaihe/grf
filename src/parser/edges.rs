@@ -125,10 +125,8 @@ fn parse_equals_link(s: &str) -> (EdgeLine, Option<String>, usize) {
 }
 
 fn parse_dotted_link(s: &str) -> (EdgeLine, Option<String>, usize) {
-    if s[2..].starts_with(' ') || s[2..].starts_with('\t') {
-        if let Some((text, used)) = scan_inline_text_link(&s[2..], ".-") {
-            return (EdgeLine::Dotted, Some(decode_label(&text)), 2 + used);
-        }
+    if let Some((text, used)) = scan_inline_text_link(&s[2..], ".-") {
+        return (EdgeLine::Dotted, Some(decode_label(&text)), 2 + used);
     }
     let mut i = 2;
     let bytes = s.as_bytes();
@@ -138,7 +136,7 @@ fn parse_dotted_link(s: &str) -> (EdgeLine, Option<String>, usize) {
     (EdgeLine::Dotted, None, i)
 }
 
-/// Scans ` text --> ` or ` text --- ` inline link syntax.
+/// Scans ` text --> `, `--text-->`, or `--"text"-->` inline link syntax.
 /// `s` starts right after the initial 2-char opener (`--`, `==`, `-.`).
 /// `close_base` is `"--"`, `"=="`, or `".-"`.
 fn scan_inline_text_link(s: &str, close_base: &str) -> Option<(String, usize)> {
@@ -152,7 +150,7 @@ fn scan_inline_text_link(s: &str, close_base: &str) -> Option<(String, usize)> {
     let mut search_from = s.len() - trimmed_start.len();
     while let Some(rel) = s[search_from..].find(close_base) {
         let idx = search_from + rel;
-        let before_ok = idx > 0 && s.as_bytes()[idx - 1].is_ascii_whitespace();
+        let before_ok = idx > 0;
         let after = &s[idx + close_base.len()..];
         let mut extra = 0;
         let sep_byte = if close_base == ".-" { b'.' } else { close_base.as_bytes()[0] };
@@ -165,7 +163,8 @@ fn scan_inline_text_link(s: &str, close_base: &str) -> Option<(String, usize)> {
             || after_body.starts_with('o')
             || after_body.starts_with('x')
             || after_body.starts_with(' ')
-            || after_body.starts_with('\t');
+            || after_body.starts_with('\t')
+            || after_body.starts_with('|');
         if before_ok && end_ok {
             let label = s[..idx].trim().to_string();
             return Some((label, idx + close_base.len() + extra));

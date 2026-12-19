@@ -1,4 +1,4 @@
-use crate::geom::{round2, Point, Rect};
+use crate::geom::{Point, Rect};
 use crate::scene::{Color, DrawGeometry, MarkerKind, PathCmd, Scene, ShapePrimitive, StrokeStyle};
 use std::fmt::Write;
 
@@ -284,13 +284,7 @@ fn path_to_svg(cmds: &[PathCmd]) -> String {
 }
 
 pub fn fmt_num(v: f64) -> String {
-    let r = round2(v);
-    if (r - r.round()).abs() < 1e-6 {
-        format!("{}", r.round() as i64)
-    } else {
-        let s = format!("{r:.2}");
-        s.trim_end_matches('0').trim_end_matches('.').to_string()
-    }
+    crate::geom::fmt_fixed(v, 2)
 }
 
 pub fn escape_xml(s: &str) -> String {

@@ -1,0 +1,12 @@
+flowchart TD
+  A[Slow Scan] --> B{Many Row Groups Pruned?}
+  B -- "No" --> C[Check Statistics/Dictionary/Bloom Availability and Predicate Shape]
+  B -- "Yes" --> D{Page selected_ranges Shrink Significantly?}
+  D -- "No" --> E[Check ColumnIndex/OffsetIndex and Data Ordering]
+  D -- "Yes" --> F{Many Rows Filtered by Predicates?}
+  F -- "Yes" --> G[Check Deferred Prefetch and Selection-based Output Materialization]
+  F -- "No" --> H[Low Selectivity: Inspect Decode and I/O Throughput]
+  G --> I{Cache Hits and Small I/O Reasonable?}
+  H --> I
+  I -- "No" --> J[Check FileCache, Page Cache, MergeRange, and Remote Reads]
+  I -- "Yes" --> K[Check Type Conversion, Complex Columns, and Downstream Operators]

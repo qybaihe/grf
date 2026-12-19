@@ -61,7 +61,7 @@ pub struct LayoutResult {
     pub config: DiagramConfig,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum Participant {
     Node(usize),
     Cluster(usize),
@@ -246,7 +246,7 @@ impl<'a> LayoutEngine<'a> {
         self.diagram.effective_direction(id)
     }
 
-    fn layout_scope(&mut self, scope: Option<usize>) {
+        fn layout_scope(&mut self, scope: Option<usize>) {
         let dir = self.scope_dir(scope);
         let cfg = &self.diagram.config;
 
@@ -286,10 +286,10 @@ impl<'a> LayoutEngine<'a> {
         }
 
         let n = participants.len();
-        let part_to_v: BTreeMap<String, usize> = participants
+        let part_to_v: BTreeMap<Participant, usize> = participants
             .iter()
             .enumerate()
-            .map(|(i, p)| (part_key(*p), i))
+            .map(|(i, p)| (*p, i))
             .collect();
 
         let mut local_pairs = Vec::new();
@@ -305,8 +305,8 @@ impl<'a> LayoutEngine<'a> {
             let Some(pt) = self.participant_in(scope, &edge.to) else {
                 continue;
             };
-            let u = part_to_v[&part_key(pf)];
-            let v = part_to_v[&part_key(pt)];
+            let u = part_to_v[&pf];
+            let v = part_to_v[&pt];
             if u == v && pf == pt && pf != Participant::SelfBorder {
                 // True self-loop on this participant (e.g. A --> A or S1 --> S1).
                 self_loops.push((edge.id, pf, pt));
@@ -389,11 +389,29 @@ impl<'a> LayoutEngine<'a> {
         };
         let pad_base = if scope.is_some() { cfg.cluster_padding.max(20.0) } else { 0.0 };
         let channel_extra = if ext_channels > 0 {
-            ext_channels.div_ceil(2) as f64 * 6.0 + 8.0
+            ext_channels.min(10) as f64 * 4.0 + 10.0
         } else {
             0.0
         };
-        let pad_side = pad_base + channel_extra;
+        let forward_pairs: std::collections::BTreeSet<(usize, usize)> = local_pairs
+            .iter()
+            .zip(&reversed)
+            .filter(|&(_, &rev)| !rev)
+            .map(|(&(u, v), _)| (u, v))
+            .collect();
+        let n_ring_backedges = local_pairs
+            .iter()
+            .zip(&reversed)
+            .filter(|&(&(u, v), &rev)| {
+                rev && (ranks[u].abs_diff(ranks[v]) >= 2 || !forward_pairs.contains(&(u, v)))
+            })
+            .count();
+        let ring_extra = if n_ring_backedges > 0 {
+            (n_ring_backedges.min(6) as f64) * 8.0 + 18.0
+        } else {
+            0.0
+        };
+        let pad_side = pad_base + channel_extra + ring_extra;
         let pad_top = if scope.is_some() { pad_side + title_band } else { 0.0 };
         let pad_bottom = pad_side;
         let loop_extra = if self_loops.is_empty() { 0.0 } else { 28.0 };
@@ -421,10 +439,13 @@ impl<'a> LayoutEngine<'a> {
             Rect::new(shift_x, shift_y, 40.0, 24.0)
         };
 
+        let min_cluster_w = scope
+            .map(|si| (self.cluster_titles[si].width + pad_side * 2.0 + 8.0).max(90.0))
+            .unwrap_or(1.0);
         let width = (max_x - min_x) + pad_side * 2.0 + loop_extra;
         let height = (max_y - min_y) + pad_top + pad_bottom + loop_extra;
         let size = Size {
-            width: width.max(if scope.is_some() { 90.0 } else { 1.0 }),
+            width: width.max(min_cluster_w),
             height: height.max(if scope.is_some() { 60.0 + title_band } else { 1.0 }),
         };
 
@@ -681,14 +702,6 @@ impl<'a> LayoutEngine<'a> {
             );
             self.place_scope(Some(si), top_left, nodes, clusters);
         }
-    }
-}
-
-pub(crate) fn part_key(p: Participant) -> String {
-    match p {
-        Participant::Node(i) => format!("n:{i}"),
-        Participant::Cluster(i) => format!("c:{i}"),
-        Participant::SelfBorder => "self".to_string(),
     }
 }
 

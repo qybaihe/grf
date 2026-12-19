@@ -72,16 +72,32 @@ pub fn parse(input: &str) -> Result<Diagram, ParseError> {
         ));
     }
 
-    // Remove implicit forward-referenced nodes that turned out to be subgraph IDs.
+    // Remove implicit forward-referenced nodes that turned out to be subgraph IDs,
+    // transferring any enclosing subgraph scope recorded when the bare ID was seen.
     let subgraph_ids: std::collections::BTreeSet<String> = parser
         .diagram
         .subgraphs
         .iter()
         .map(|s| s.id.clone())
         .collect();
+    let mut scope_hints: Vec<(String, Option<String>)> = Vec::new();
     parser.diagram.nodes.retain(|n| {
-        !subgraph_ids.contains(&n.id) || parser.explicit_nodes.contains(&n.id)
+        let is_implicit_sg = subgraph_ids.contains(&n.id) && !parser.explicit_nodes.contains(&n.id);
+        if is_implicit_sg && n.parent.is_some() {
+            scope_hints.push((n.id.clone(), n.parent.clone()));
+        }
+        !is_implicit_sg
     });
+    for (sg_id, parent) in scope_hints {
+        if parent.as_deref() == Some(sg_id.as_str()) {
+            continue;
+        }
+        if let Some(sg) = parser.diagram.subgraphs.iter_mut().find(|s| s.id == sg_id) {
+            if sg.parent.is_none() {
+                sg.parent = parent;
+            }
+        }
+    }
 
     if parser.default_edge_style != StyleProps::default() {
         for i in 0..parser.diagram.edges.len() {
@@ -140,8 +156,10 @@ impl Parser {
             if let Some((shape, label)) = shape_label {
                 existing.shape = shape;
                 existing.label = label;
-            }
-            if existing.parent.is_none() && parent.is_some() {
+                // Mermaid assigns an implicitly forward-referenced node to the scope
+                // where it first receives an explicit shape/label definition.
+                existing.parent = parent;
+            } else if existing.parent.is_none() && parent.is_some() {
                 existing.parent = parent;
             }
             return;
@@ -288,16 +306,38 @@ impl Parser {
     ) -> Result<Vec<String>, ParseError> {
         let mut ids = Vec::new();
         loop {
-            let (id, shape_label, used) =
-                parse_node_token(remaining).ok_or_else(|| ParseError {
+            let (id, shape_label, used) = parse_node_token(remaining)
+                .map_err(|message| ParseError { line, message })?
+                .ok_or_else(|| ParseError {
                     line,
                     message: format!("expected node identifier near `{remaining}`"),
                 })?;
             if !self.diagram.is_subgraph(&id) {
                 self.ensure_node(&id, shape_label);
             }
-            ids.push(id);
             *remaining = &remaining[used..];
+            let after_node = remaining.trim_start();
+            if let Some(class_rest) = after_node.strip_prefix(":::") {
+                let cls_len = class_rest
+                    .chars()
+                    .take_while(|c| c.is_alphanumeric() || *c == '_' || *c == '-')
+                    .map(char::len_utf8)
+                    .sum::<usize>();
+                if cls_len > 0 {
+                    let cls = &class_rest[..cls_len];
+                    let key = if self.diagram.is_subgraph(&id) {
+                        format!("subgraph:{id}")
+                    } else {
+                        id.clone()
+                    };
+                    let entry = self.diagram.node_classes.entry(key).or_default();
+                    if !entry.iter().any(|c| c == cls) {
+                        entry.push(cls.to_string());
+                    }
+                    *remaining = &class_rest[cls_len..];
+                }
+            }
+            ids.push(id);
             let trimmed = remaining.trim_start();
             if trimmed.starts_with('&') {
                 let ws = remaining.len() - trimmed.len();
@@ -541,7 +581,7 @@ fn parse_subgraph_header(rest: &str) -> (String, String) {
         let title = decode_label(s);
         return (title.clone(), title);
     }
-    if let Some((id, shape_label, _)) = parse_node_token(s) {
+    if let Ok(Some((id, shape_label, _))) = parse_node_token(s) {
         if let Some((_, label)) = shape_label {
             return (id, label);
         }

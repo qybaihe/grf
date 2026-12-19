@@ -27,7 +27,7 @@ impl Point {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct Size {
     pub width: f64,
     pub height: f64,
@@ -165,6 +165,31 @@ pub fn round2(v: f64) -> f64 {
     }
 }
 
+/// Integer-based fixed-point formatter (trailing zeros trimmed) that avoids pulling
+/// `core::fmt::float` (~15 KB) into the stripped release binary.
+#[inline(never)]
+pub fn fmt_fixed(v: f64, decimals: u32) -> String {
+    if !v.is_finite() {
+        return "0".to_string();
+    }
+    let scale = 10i64.pow(decimals.min(6));
+    let scaled = (v * scale as f64).round() as i64;
+    if decimals == 0 || scaled == 0 {
+        return (scaled / scale).to_string();
+    }
+    let abs = scaled.abs();
+    let whole = abs / scale;
+    let frac = abs % scale;
+    let digits = format!("{:0width$}", frac, width = decimals as usize);
+    let trimmed = digits.trim_end_matches('0');
+    let sign = if scaled < 0 { "-" } else { "" };
+    if trimmed.is_empty() {
+        format!("{sign}{whole}")
+    } else {
+        format!("{sign}{whole}.{trimmed}")
+    }
+}
+
 fn cross(o: Point, a: Point, b: Point) -> f64 {
     (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x)
 }
@@ -217,6 +242,74 @@ pub fn segment_intersection(a: Point, b: Point, c: Point, d: Point) -> Option<(P
 
 pub fn segments_cross(a: Point, b: Point, c: Point, d: Point) -> bool {
     segment_intersection(a, b, c, d).is_some()
+}
+
+/// Returns `(point, t_ab, t_cd)` only for proper non-collinear intersections.
+/// Collinear shared-track overlaps are handled separately from transverse crossings.
+pub fn transverse_segment_intersection(a: Point, b: Point, c: Point, d: Point) -> Option<(Point, f64, f64)> {
+    let r_x = b.x - a.x;
+    let r_y = b.y - a.y;
+    let s_x = d.x - c.x;
+    let s_y = d.y - c.y;
+    let denom = r_x * s_y - r_y * s_x;
+    if denom.abs() < 1e-6 {
+        return None;
+    }
+    let qpx = c.x - a.x;
+    let qpy = c.y - a.y;
+    let t = (qpx * s_y - qpy * s_x) / denom;
+    let u = (qpx * r_y - qpy * r_x) / denom;
+    if (-1e-6..=1.0 + 1e-6).contains(&t) && (-1e-6..=1.0 + 1e-6).contains(&u) {
+        Some((a.lerp(b, t), t.clamp(0.0, 1.0), u.clamp(0.0, 1.0)))
+    } else {
+        None
+    }
+}
+
+/// Length of the collinear overlap between two segments (0 if not collinear).
+pub fn collinear_overlap_length(a: Point, b: Point, c: Point, d: Point) -> f64 {
+    let rx = b.x - a.x;
+    let ry = b.y - a.y;
+    let sx = d.x - c.x;
+    let sy = d.y - c.y;
+    let len = (rx * rx + ry * ry).sqrt();
+    if len < 1e-6 || (rx * sy - ry * sx).abs() > 1e-4 * len {
+        return 0.0;
+    }
+    if ((c.x - a.x) * ry - (c.y - a.y) * rx).abs() > 0.5 * len {
+        return 0.0;
+    }
+    let ux = rx / len;
+    let uy = ry / len;
+    let proj = |p: Point| (p.x - a.x) * ux + (p.y - a.y) * uy;
+    let (a0, a1) = (0.0f64, len);
+    let p0 = proj(c);
+    let p1 = proj(d);
+    (a1.min(p0.max(p1)) - a0.max(p0.min(p1))).max(0.0)
+}
+
+pub fn rect_intersects_polygon(rect: &Rect, poly: &[Point]) -> bool {
+    if poly.len() < 3 {
+        return false;
+    }
+    if !rect.intersects(&polygon_bounds(poly)) {
+        return false;
+    }
+    if poly.iter().any(|&p| rect.contains_point(p)) {
+        return true;
+    }
+    let corners = rect.corners();
+    if corners.iter().any(|&c| point_in_polygon(c, poly)) {
+        return true;
+    }
+    for i in 0..4 {
+        let a = corners[i];
+        let b = corners[(i + 1) % 4];
+        if segment_intersects_polygon(a, b, poly) {
+            return true;
+        }
+    }
+    false
 }
 
 pub fn segment_intersects_rect(a: Point, b: Point, rect: &Rect) -> bool {

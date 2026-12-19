@@ -6,6 +6,7 @@ const HELP: &str = r#"grf — pure-Rust Mermaid flowchart renderer & geometry li
 
 USAGE:
     grf render <input.mmd> [-o <out.svg|out.png>] [--format svg|png] [--scale N] [--lint]
+    grf batch <out_dir> <input1.mmd> [input2.mmd ...] [--format svg|png|both] [--scale N]
     grf lint <input.mmd> [--format text|json]
     grf --lint <input.mmd> [--format text|json]
 
@@ -16,6 +17,7 @@ OPTIONS:
     -o, --output <PATH>   Output file path ('-' for stdout). Defaults to stdout for SVG
                           and <input>.png for PNG.
         --format <FMT>    render: svg | png (inferred from -o extension if omitted)
+                          batch:  svg | png | both (default: svg)
                           lint:   text | json (default: text)
         --scale <N>       PNG raster scale factor (default: 2.0)
         --lint            Also run geometry lint during `render` (report on stderr)
@@ -32,6 +34,7 @@ EXIT CODES:
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Command {
     Render,
+    Batch,
     Lint,
     Help,
     Version,
@@ -40,6 +43,7 @@ enum Command {
 struct Args {
     cmd: Command,
     input: Option<String>,
+    batch_args: Vec<String>,
     output: Option<String>,
     format: Option<String>,
     scale: f64,
@@ -70,6 +74,10 @@ where
             return ExitCode::SUCCESS;
         }
         _ => {}
+    }
+
+    if parsed.cmd == Command::Batch {
+        return run_batch(&parsed);
     }
 
     let Some(input_path) = &parsed.input else {
@@ -185,6 +193,82 @@ where
     }
 }
 
+fn run_batch(args: &Args) -> ExitCode {
+    if args.batch_args.len() < 2 {
+        eprintln!("error: `grf batch` requires <out_dir> and at least one <input.mmd>");
+        return ExitCode::from(2);
+    }
+    let fmt = args.format.as_deref().unwrap_or("svg");
+    if !matches!(fmt, "svg" | "png" | "both") {
+        eprintln!("error: unsupported batch format `{fmt}` (expected svg|png|both)");
+        return ExitCode::from(2);
+    }
+    let out_dir = Path::new(&args.batch_args[0]);
+    if let Err(e) = std::fs::create_dir_all(out_dir) {
+        eprintln!("error: failed to create output directory `{out_dir:?}`: {e}");
+        return ExitCode::from(2);
+    }
+    let mut fonts = FontSet::embedded();
+    for font_path in &args.fonts {
+        let bytes = match std::fs::read(font_path) {
+            Ok(b) => b,
+            Err(e) => {
+                eprintln!("error: failed to read font `{font_path}`: {e}");
+                return ExitCode::from(2);
+            }
+        };
+        if let Err(e) = fonts.add_font_bytes(&bytes) {
+            eprintln!("error: failed to load font `{font_path}`: {e}");
+            return ExitCode::from(2);
+        }
+    }
+    let engine = Engine::with_fonts(fonts);
+    for input_path in &args.batch_args[1..] {
+        let source = match read_input(input_path) {
+            Ok(s) => s,
+            Err(e) => {
+                eprintln!("error: failed to read `{input_path}`: {e}");
+                return ExitCode::from(2);
+            }
+        };
+        let diagram = match engine.parse(&source) {
+            Ok(d) => d,
+            Err(e) => {
+                eprintln!("error: {input_path}: {e}");
+                return ExitCode::from(2);
+            }
+        };
+        let layout = engine.layout(&diagram);
+        let stem = Path::new(input_path)
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .unwrap_or("diagram");
+        if fmt == "svg" || fmt == "both" {
+            let out = out_dir.join(format!("{stem}.svg"));
+            if let Err(e) = write_output(&out.to_string_lossy(), engine.render_svg(&diagram, &layout).as_bytes()) {
+                eprintln!("error: failed to write `{out:?}`: {e}");
+                return ExitCode::from(2);
+            }
+        }
+        if fmt == "png" || fmt == "both" {
+            let out = out_dir.join(format!("{stem}.png"));
+            match engine.render_png(&diagram, &layout, args.scale) {
+                Ok(bytes) => {
+                    if let Err(e) = write_output(&out.to_string_lossy(), &bytes) {
+                        eprintln!("error: failed to write `{out:?}`: {e}");
+                        return ExitCode::from(2);
+                    }
+                }
+                Err(e) => {
+                    eprintln!("error: {input_path}: {e}");
+                    return ExitCode::from(2);
+                }
+            }
+        }
+    }
+    ExitCode::SUCCESS
+}
+
 fn resolve_render_format(args: &Args) -> Result<&'static str, String> {
     if let Some(f) = &args.format {
         return match f.as_str() {
@@ -241,6 +325,7 @@ fn parse_args(raw: &[String]) -> Result<Args, String> {
     let mut args = Args {
         cmd: Command::Render,
         input: None,
+        batch_args: Vec::new(),
         output: None,
         format: None,
         scale: 2.0,
@@ -266,6 +351,10 @@ fn parse_args(raw: &[String]) -> Result<Args, String> {
             }
             "lint" if !cmd_set && args.input.is_none() => {
                 args.cmd = Command::Lint;
+                cmd_set = true;
+            }
+            "batch" if !cmd_set && args.input.is_none() => {
+                args.cmd = Command::Batch;
                 cmd_set = true;
             }
             "--lint" => {
@@ -323,13 +412,17 @@ fn parse_args(raw: &[String]) -> Result<Args, String> {
                 return Err(format!("unknown option `{s}`"));
             }
             positional => {
-                if args.input.is_some() {
-                    return Err(format!("unexpected extra argument `{positional}`"));
-                }
-                args.input = Some(positional.to_string());
-                if !cmd_set {
-                    args.cmd = Command::Render;
-                    cmd_set = true;
+                if args.cmd == Command::Batch {
+                    args.batch_args.push(positional.to_string());
+                } else {
+                    if args.input.is_some() {
+                        return Err(format!("unexpected extra argument `{positional}`"));
+                    }
+                    args.input = Some(positional.to_string());
+                    if !cmd_set {
+                        args.cmd = Command::Render;
+                        cmd_set = true;
+                    }
                 }
             }
         }

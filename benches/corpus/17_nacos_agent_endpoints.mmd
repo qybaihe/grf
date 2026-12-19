@@ -1,0 +1,54 @@
+flowchart TB
+    subgraph DEF["管理面：定义写入、版本读取、运行状态查询"]
+        W["① 定义写入<br/>Admin / Console draft<br/>Client publishAgent"]
+        V["② 精确版本读取<br/>getAgentVersion"]
+        VD["AgentVersionDetail"]
+        CI["AgentDefinitionCallInterface<br/>endpointSourceOrder"]
+        W -. "请求携带 callInterfaces；保存版本" .-> CI
+        W -. "返回" .-> VD
+        V -. "返回" .-> VD
+        VD -->|"callInterfaces[]"| CI
+        Q["⑥ getRuntimeEndpoints<br/>Admin / Maintainer / Console"]
+        CV["ConsoleRuntimeEndpointView<br/>另含 namingServiceRef"]
+        S["RuntimeEndpointSnapshot<br/>agentName / protocol / version?"]
+        I["RuntimeEndpointSnapshotItem<br/>state / enabled / healthy / lastUpdatedTime"]
+        Q -. "Admin / Maintainer 返回" .-> S
+        Q -. "Console 返回" .-> CV
+        CV -->|"runtimeEndpointSnapshot"| S
+        S -->|"items[]"| I
+    end
+
+    subgraph DISC["发现面：注册、同步发现、订阅"]
+        P["③ register / deregister<br/>ClientRequest → Batch"]
+        D["④ discoverAgent<br/>AgentReference + Filter"]
+        H["⑤ subscribeAgent<br/>初始查询；变化提示后重查"]
+        X["发现组装<br/>定义选择 / binding 匹配 / 来源顺序 / Filter"]
+        DR["AgentDiscoveryResult<br/>agentName / version / contentDigest"]
+        DC["AgentDiscoveryCallInterface"]
+        ES["EndpointSet<br/>source / sourceRevision"]
+        DE["AgentDiscoveryEndpoint"]
+        H -. "复用 Discover；回调交付完整结果" .-> D
+        D -. "执行" .-> X
+        X -. "生成" .-> DR
+        DR -->|"callInterfaces[]"| DC
+        DC -->|"endpointSets[]：按来源顺序"| ES
+        ES -->|"endpoints[]"| DE
+    end
+
+    R["共享的 Naming 运行事实<br/>发布者贡献 / binding / 状态"]
+    B["base.AbstractAgentCallInterface<br/>protocol / protocolVersion<br/>descriptorMediaType / nativeDescriptor"]
+    E["Endpoint<br/>uri / transport / priority / weight / metadata<br/>healthy：按场景使用"]
+    RB["RuntimeVersionBinding<br/>runtimeVersion / versionRange"]
+
+    CI -. "继承共同协议字段" .-> B
+    DC -. "继承共同协议字段" .-> B
+    CI -->|"declaredEndpoints[]"| E
+    P -->|"请求 endpoints[]"| E
+    P -. "完整替换或整份移除当前发布者贡献" .-> R
+    R -. "按自然键聚合；可按 version 过滤" .-> S
+    CI -. "协议描述 / 声明地址 / 来源顺序" .-> X
+    R -. "运行地址 / 命中的 enabled bindings" .-> X
+    DE -. "继承地址字段" .-> E
+    DE -->|"bindings[]：仅 RUNTIME"| RB
+    I -->|"endpoint"| E
+    I -->|"bindings[]"| RB

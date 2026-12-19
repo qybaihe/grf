@@ -80,13 +80,13 @@ impl LintReport {
         if self.clean {
             let _ = writeln!(
                 out,
-                "grf lint: clean — 0 issues across {} nodes, {} edges, {} clusters ({}x{}, aspect {:.2})",
+                "grf lint: clean — 0 issues across {} nodes, {} edges, {} clusters ({}x{}, aspect {})",
                 self.summary.nodes,
                 self.summary.edges,
                 self.summary.clusters,
                 round2(self.summary.bounds.width),
                 round2(self.summary.bounds.height),
-                self.summary.bounds.aspect_ratio,
+                crate::geom::fmt_fixed(self.summary.bounds.aspect_ratio, 2),
             );
             return out;
         }
@@ -112,16 +112,20 @@ impl LintReport {
             );
             let mut meta = Vec::new();
             if let Some(loc) = issue.location {
+                let f = crate::geom::fmt_fixed;
                 meta.push(format!(
-                    "at ({:.1}, {:.1}) {:.1}x{:.1}",
-                    loc.x, loc.y, loc.width, loc.height
+                    "at ({}, {}) {}x{}",
+                    f(loc.x, 1),
+                    f(loc.y, 1),
+                    f(loc.width, 1),
+                    f(loc.height, 1)
                 ));
             }
             if !issue.points.is_empty() {
                 let pts = issue
                     .points
                     .iter()
-                    .map(|p| format!("({:.1}, {:.1})", p.x, p.y))
+                    .map(|p| format!("({}, {})", crate::geom::fmt_fixed(p.x, 1), crate::geom::fmt_fixed(p.y, 1)))
                     .collect::<Vec<_>>()
                     .join(", ");
                 meta.push(format!("points: {pts}"));

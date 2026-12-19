@@ -1,0 +1,14 @@
+flowchart TB
+    ms[Microservices] -.->|"OTLP<br/>gRPC"| oc-grpc
+    ms -.->|"OTLP<br/>HTTP POST"| oc-http
+    subgraph oc[OTel Collector]
+        oc-grpc[/"OTLP Receiver<br/>grpc://localhost:4317"/]
+        oc-http[/"OTLP HTTP Receiver<br/>localhost:4318"/]
+        oc-proc(Processor)
+        oc-grpc --> oc-proc
+        oc-http --> oc-proc
+    end
+    telemetry-broker(("telemetry-broker<br/>HiveMQ"))
+    schema-view[Tree Schema] --> schema-stored[Stored Schema]
+    wasp-tests --> wasp
+    oc-proc --> gtfs-s[/GTFS Schedule/]

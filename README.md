@@ -4,10 +4,11 @@ Deterministic, zero-GPU, pure-Rust Mermaid flowchart layout, SVG/PNG rendering, 
 
 确定性、零 GPU、纯 Rust 的 Mermaid 流程图布局、SVG/PNG 渲染与几何 Lint 引擎。目标是替代重量级 Chromium（`mermaid-cli`）与 Graphviz，裁剪后发布二进制 `< 2 MB`，并为 AI Agent 提供结构化 `--lint` 几何检查与自动修复建议。
 
-## Status: Phase 1A
+## Status: Phase 1B (Real-World Benchmark & Compatibility)
 
-- **Tests**: 38 passing (`cargo test`), `cargo clippy --all-targets -- -D warnings` clean.
-- **Stripped release binary (`arm64-apple-darwin`)**: **1,958,816 bytes (1.959 MB / 1.868 MiB)** with embedded Latin + CJK fonts; **968,112 bytes (0.923 MiB)** with `--no-default-features`.
+- **Tests**: 55 passing (`cargo test`, including a 20-repo real-world corpus regression suite and `--lint` accuracy regressions), `cargo clippy --all-targets -- -D warnings` clean.
+- **Stripped release binary (`arm64-apple-darwin`)**: **1,992,256 bytes (1.992 MB / 1.900 MiB)** with embedded Latin + CJK fonts (`< 2 MB` budget).
+- **Phase 1B Benchmark**: 20 complex real-world Mermaid flowcharts benchmarked side-by-side against `@mermaid-js/mermaid-cli` (Chromium) — see [`benches/RESULTS.md`](benches/RESULTS.md), [`benches/gallery.html`](benches/gallery.html), and `python3 benches/run_benchmark.py`.
 - **Pure-Rust dependency tree**: `ttf-parser`, `tiny-skia` (+ `png`), `serde`, `serde_json`. No C libraries, no GPU, no headless browser.
 - **WASM-friendly library**: `grf` library uses zero OS/filesystem/network/wall-clock APIs; all file I/O lives in the CLI binary.
 
@@ -27,6 +28,9 @@ cargo build --release
 ./target/release/grf lint examples/login_flow.mmd
 ./target/release/grf lint examples/login_flow.mmd --format json
 ./target/release/grf --lint examples/login_flow.mmd --format json   # alias
+
+# Render many diagrams in a single process (amortizes startup & font loading)
+./target/release/grf batch out_svgs/ benches/corpus/*.mmd --format svg
 
 # Load an external font (.ttf / .otf / .ttc) for rare CJK characters
 ./target/release/grf render diagram.mmd -o out.png --font /path/to/NotoSansCJK.ttc
@@ -77,10 +81,10 @@ cargo clippy --all-targets -- -D warnings
 
 - **Headers & directions**: `flowchart` / `graph` with `TB`, `TD`, `BT`, `LR`, `RL`.
 - **Node shapes**: `[rect]`, `(round)`, `([stadium])`, `[[subroutine]]`, `[(cylinder)]`, `((circle))`, `(((double circle)))`, `>flag]`, `{diamond}`, `{{hexagon}}`, `[/parallelogram/]`, `[\parallelogram_alt\]`, `[/trapezoid\]`, `[\trapezoid_alt/]`, bare IDs.
-- **Labels**: quoted/unquoted, Chinese + English mixed text, Unicode, HTML/Mermaid entities (`&amp;`, `&lt;`, `&#x2713;`, `#9829;`, `&hearts;`), `<br/>` / `<br>` line breaks, automatic Latin word wrap + CJK kinsoku line breaking.
-- **Subgraphs**: `subgraph id [Title]`, `subgraph Title`, nested subgraphs, `direction` overrides, cross-cluster edges, and edges to/from subgraph IDs.
-- **Edges**: `-->`, `---`, `-.->`, `-.-`, `==>`, `===`, `--o`, `--x`, `<-->`, `o--o`, `x--x`, `~~~`, inline labels (`-- text -->`, `-->|text|`, `-. text .->`, `== text ==>`), chains (`A --> B --> C`), groups (`A & B --> C & D`), `;` / newline separators, `%%` comments, `%%{init: ...}%%` (`nodeSpacing`, `rankSpacing`, `curve`, `padding`, `diagramPadding`, `fontSize`).
-- **Styling**: `classDef` (including `default`), `class`, `style`, `linkStyle` (`fill`, `stroke`, `stroke-width`, `stroke-dasharray`, `color`).
+- **Labels**: quoted/unquoted (including multiline unquoted labels with indentation trimming), hyphenated bare IDs (`schema-view`, `oc-grpc`), Chinese + English mixed text, Unicode, HTML/Mermaid entities (`&amp;`, `&lt;`, `&#x2713;`, `#9829;`, `&hearts;`), `<br/>` / `<br>` / `</br>` and quoted `\n` line breaks, inline HTML formatting/link tag stripping (`<i>`, `<b>`, `<span>`, `<a href=...>`), automatic Latin word wrap + word-aware CJK compound/kinsoku line breaking.
+- **Subgraphs**: `subgraph id [Title]`, `subgraph Title`, nested subgraphs, `direction` overrides, cross-cluster edges with cross-aware border ports and gap-corridor stitching, edges to/from subgraph IDs (including edges from a subgraph ID into its own children), forward-referenced subgraph IDs, and explicit-definition scope assignment.
+- **Edges**: `-->`, `---`, `-.->`, `-.-`, `==>`, `===`, `--o`, `--x`, `<-->`, `o--o`, `x--x`, `~~~`, inline labels (`-- text -->`, `--UART-->`, `<--"label"-->`, `-->|text|`, `-. text .->`, `-.retry.->`, `== text ==>`), chains (`A --> B --> C`), groups (`A & B --> C & D`), parallel/bidirectional lane separation, outer-ring cycle backedge routing, `;` / newline separators, `%%` comments, `%%{init: ...}%%` (`nodeSpacing`, `rankSpacing`, `curve`, `padding`, `diagramPadding`, `fontSize`).
+- **Styling**: `classDef` (including `default`), `class`, inline `:::class` shorthand, `style`, `linkStyle` (`fill`, `stroke`, `stroke-width`, `stroke-dasharray`, `color`), `click` links (safely ignored).
 
 ## Geometry Lint Rules (`--lint`)
 
@@ -89,10 +93,12 @@ cargo clippy --all-targets -- -D warnings
 | `node_overlap` | `error` | Convex shape-polygon collision between nodes | `increase_node_spacing` / `increase_rank_spacing` |
 | `text_overflow` | `error` | Label bounding box outside shape interior | `shorten_label_or_wrap` |
 | `edge_node_collision` | `error` | Edge segment crossing an unrelated node polygon | `reroute_or_reorder` |
-| `edge_crossing` | `warning` | Transverse edge-edge intersections + exact points & total count | `reorder_or_reverse_edge` |
-| `edge_label_overlap` | `warning` | Edge label colliding with nodes, cluster titles, edges, or other labels | `disambiguate_edge_labels` |
+| `edge_crossing` | `warning` | True transverse edge-edge intersections (excluding shared-port fan corridors & collinear overlaps) | `reorder_or_reverse_edge` |
+| `edge_overlap` | `info` | Unrelated edges sharing a collinear routed channel segment | `increase_node_spacing` |
+| `edge_label_overlap` | `warning` | Edge label colliding with convex node shapes, cluster titles, edges, or other labels (with numeric axis/pixel spacing targets) | `shorten_edge_label_or_increase_spacing` / `separate_parallel_edges` |
+| `edge_cluster_title_collision` | `warning` | Routed edge passing through a subgraph title | `reroute_around_cluster_title` |
 | `subgraph_overlap` | `error` | Child outside cluster, cluster title collision, or sibling cluster overlap | `fix_nesting` / `increase_title_clearance` |
-| `aspect_ratio` | `info` | Extreme width/height ratio with concrete direction switch | `change_direction` |
+| `aspect_ratio` | `info` | Symmetric extreme width/height ratio with in-memory simulated direction check (snake-layout hint when flipping would ping-pong) | `change_direction` / `snake_or_fold_layout` |
 
 ### Sample `grf lint --format json`
 
@@ -137,7 +143,7 @@ cargo clippy --all-targets -- -D warnings
 ```
 src/
   lib.rs            Public API: parse, layout, lint, render_svg, render_png, Engine
-  cli.rs / main.rs  Native CLI (render, lint, --lint alias, stdin/stdout, --font)
+  cli.rs / main.rs  Native CLI (render, batch, lint, --lint alias, stdin/stdout, --font)
   ast.rs            Diagram, NodeShape, Direction, Edge, Subgraph, StyleProps, Config
   geom.rs           Point/Rect, segment intersections, SAT convex polygon overlap, rays
   font.rs           ttf-parser metrics, kerning, EAW fallback, Latin + CJK wrapping
@@ -165,15 +171,15 @@ src/
 
 ## Font Strategy & Native == WASM Determinism
 
-- **Measurement**: `ttf-parser` reads real horizontal glyph advances and `kern` pairs from two bundled SIL OFL 1.1 fonts: Liberation Sans 2.1.5 (subset, ~73 KB) and Noto Sans SC Common-3000 (subset, ~968 KB; see `assets/fonts/README.md`).
+- **Measurement**: `ttf-parser` reads real horizontal glyph advances and `kern` pairs from two bundled SIL OFL 1.1 fonts: Liberation Sans 2.1.5 (subset, ~73 KB) and Noto Sans SC Common-3000 (subset, ~971 KB including enclosed numerals `①–⑩` and benchmark-uncovered CJK glyphs; see `assets/fonts/README.md`).
 - **CJK coverage & size trade-off**: a full CJK font is 7–16 MB, which alone would exceed the 2 MB budget. The embedded 3,000-character subset covers >99% of everyday Chinese labels plus CJK punctuation, kana, fullwidth forms, and symbols. Any uncovered codepoint deterministically falls back to East Asian Width (`1.0 em` for Wide/Fullwidth, `0.0 em` for zero-width marks, `0.6 em` otherwise) and renders a subtle fallback box in PNG unless an external font is supplied via `--font` / `FontSet::add_font_bytes`.
 - **Native == WASM**: host OS font lookup is never performed implicitly, no randomness or `HashMap` iteration order affects output (`BTreeMap` everywhere), layout coordinates are rounded to 0.01 px, and SVG/PNG both consume the exact same `Scene` and `FontSet`. Compiling with `--no-default-features` drops the CJK subset for a **968 KB** binary while keeping identical fallback metrics.
 - **PNG rasterization**: `tiny-skia` (BSD-3-Clause, pure Rust CPU anti-aliasing) rasterizes shared `Scene` paths and `ttf-parser` glyph outlines, encoding PNG via `tiny-skia`'s pure-Rust `png` backend.
 
-## Known Gaps & Phase 1B Roadmap
+## Known Gaps & Roadmap
 
-1. **Benchmark vs `mermaid-cli`**: evaluate layout quality, SVG size, render latency, and lint precision/recall on 20+ real open-source Mermaid flowcharts; tune spacing/curve defaults against Mermaid's dagre output.
-2. **Blind-test `--lint` auto-fix loop**: run a sub-agent given only broken `.mmd` + `grf lint --format json` output to measure automated fix convergence (e.g. `aspect_ratio` direction switch, spacing increases, label wrapping, edge reordering).
-3. **Residual edge crossings on cyclic/non-planar graphs**: dense cyclic graphs (e.g. `07_cycles_state_machine.mmd`, `10_microservices.mmd`) can still retain a few edge-edge crossings; next step is hyperedge/port-side assignment and backedge outer-ring routing.
-4. **Extended Mermaid coverage**: `flowchart-elk` style edges, markdown strings, `click` links, full theme variables, and optional WOFF2-compressed CJK font feature.
+1. ~~Benchmark vs `mermaid-cli`~~ **Done in Phase 1B**: see [`benches/RESULTS.md`](benches/RESULTS.md) for 20-repo corpus results, methodology, visual comparisons, and remaining layout gaps.
+2. **Residual edge crossings on dense cyclic/compound graphs**: Mermaid's Dagre compound layout still produces fewer crossings on heavily cyclic multi-cluster graphs (e.g. `04_ragflow_syncer`, `12_riscv32i_core`); next step is full compound border-dummy crossing minimization and arbitrary-side port assignment.
+3. **Blind-test `--lint` auto-fix loop**: run a sub-agent given only broken `.mmd` + `grf lint --format json` output to measure automated fix convergence.
+4. **Extended Mermaid coverage**: `flowchart-elk`, markdown strings, interactive `click` links in SVG, full theme variables, and optional WOFF2-compressed CJK font feature.
 5. **WASM packaging**: publish an npm/WASM wrapper (`wasm-bindgen`) and CI matrix checking `cargo check --target wasm32-unknown-unknown`.

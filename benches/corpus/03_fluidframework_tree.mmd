@@ -1,0 +1,45 @@
+flowchart
+    direction TB
+    subgraph package ["@fluidframework/tree"]
+        direction TB
+        subgraph core ["core libraries"]
+            direction TB
+            schema-view
+            forest-->schema-stored
+            rebase-->tree
+            schema-stored-->dependency-tracking
+            schema-view-->schema-stored
+            dependency-tracking
+            forest-->tree
+            revertible-->rebase
+        end
+        core-->events-->util
+        core-->id-compressor-->util
+        core-->codec-->util
+        feature-->shared-tree-core
+        shared-tree-core-->core
+        shared-tree-->simple-tree
+        simple-tree-->feature
+        external-utilities-->feature
+        subgraph feature ["feature-libraries"]
+            direction TB
+            flex-tree-->contextuallyTyped
+            flex-tree-->node-key
+            defaultRebaser
+            contextuallyTyped-->defaultFieldKinds
+            defaultSchema-->defaultFieldKinds-->modular-schema
+            forestIndex-->treeTextCursor
+            modular-schema
+            node-key-->modular-schema
+            node-key-->defaultFieldKinds
+            object-forest-->mapTreeCursor-->treeCursorUtils
+            chunked-forest-->treeCursorUtils
+            schemaIndex
+            sequence-change-family-->treeTextCursor
+        end
+        subgraph domains
+            JSON
+        end
+        domains-->simple-tree
+    end
+    package-->runtime["Fluid runtime"]

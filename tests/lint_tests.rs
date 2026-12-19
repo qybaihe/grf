@@ -93,7 +93,10 @@ fn detects_subgraph_overlap_and_containment_violation() {
 
 #[test]
 fn detects_aspect_ratio_with_direction_hint() {
-    let d = parse("flowchart LR\nA1[A] --> A2[B] --> A3[C] --> A4[D] --> A5[E] --> A6[F] --> A7[G] --> A8[H]").unwrap();
+    let d = parse(
+        "flowchart LR\nR[Root] --> A1[Alpha One] --> A2[Alpha Two] --> A3[Alpha Three] --> A4[Alpha Four] --> A5[Alpha Five]\nR --> B1[Beta One] --> B2[Beta Two] --> B3[Beta Three] --> B4[Beta Four] --> B5[Beta Five]",
+    )
+    .unwrap();
     let l = layout(&d);
     let r = lint(&d, &l);
     let issue = r.issues.iter().find(|i| i.rule == "aspect_ratio").expect("aspect_ratio issue");
@@ -102,6 +105,20 @@ fn detects_aspect_ratio_with_direction_hint() {
         issue.fix.params.get("recommended_direction").and_then(|v| v.as_str()),
         Some("TB")
     );
+    let sim = issue.fix.params.get("simulated_aspect_ratio").and_then(|v| v.as_f64()).unwrap();
+    assert!((1.0 / 3.5..=3.5).contains(&sim), "simulated TB aspect {sim} should clear threshold");
+}
+
+#[test]
+fn linear_chain_aspect_ratio_avoids_direction_ping_pong() {
+    let d = parse("flowchart LR\nA1[A] --> A2[B] --> A3[C] --> A4[D] --> A5[E] --> A6[F] --> A7[G] --> A8[H]").unwrap();
+    let l = layout(&d);
+    let r = lint(&d, &l);
+    let issue = r.issues.iter().find(|i| i.rule == "aspect_ratio").expect("aspect_ratio issue");
+    assert_eq!(issue.fix.action, "snake_or_fold_layout");
+    assert!(issue.fix.suggestion.contains("subgraphs"));
+    let sim = issue.fix.params.get("simulated_aspect_ratio").and_then(|v| v.as_f64()).unwrap();
+    assert!(sim < 1.0 / 3.5 || sim > 3.5, "linear chain flipped to TB stays extreme: {sim}");
 }
 
 #[test]

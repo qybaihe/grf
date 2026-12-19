@@ -37,7 +37,7 @@ pub fn build_scene_with_theme(diagram: &Diagram, layout: &LayoutResult, theme: &
         d
     };
     let mut cluster_list: Vec<_> = layout.clusters.values().collect();
-    cluster_list.sort_by_key(|c| (depth_of(&c.id), c.id.clone()));
+    cluster_list.sort_unstable_by_key(|c| (depth_of(&c.id), c.id.clone()));
     for cl in cluster_list {
         let style = diagram.subgraph_style(&cl.id);
         let fill = style
@@ -321,9 +321,6 @@ pub fn edge_path_cmds(pts: &[Point], curve: CurveMode) -> Vec<PathCmd> {
         }
     }
     let pts = dedup.as_slice();
-    if pts.len() == 1 {
-        return vec![PathCmd::MoveTo(pts[0])];
-    }
     if pts.len() == 1 {
         return vec![PathCmd::MoveTo(pts[0])];
     }

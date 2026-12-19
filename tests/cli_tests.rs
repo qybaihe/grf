@@ -70,6 +70,33 @@ fn cli_lint_text_json_and_alias() {
 }
 
 #[test]
+fn cli_batch_svg_and_both() {
+    let dir = scratch_dir("batch");
+    let out_dir = dir.join("out");
+    let f1 = fixture("03_nested_subgraphs.mmd");
+    let f2 = fixture("04_cjk_mixed.mmd");
+    let status = Command::new(bin())
+        .args([
+            "batch",
+            out_dir.to_str().unwrap(),
+            f1.to_str().unwrap(),
+            f2.to_str().unwrap(),
+            "--format",
+            "both",
+            "--scale",
+            "1",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    for stem in ["03_nested_subgraphs", "04_cjk_mixed"] {
+        assert!(out_dir.join(format!("{stem}.svg")).exists());
+        assert!(out_dir.join(format!("{stem}.png")).exists());
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
 fn cli_parse_error_and_usage_exit_codes() {
     let dir = scratch_dir("bad");
     let bad = dir.join("bad.mmd");
