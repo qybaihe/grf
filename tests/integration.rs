@@ -249,9 +249,36 @@ fn svg_and_png_outputs_valid_for_all_fixtures() {
         let h = u32::from_be_bytes(png[20..24].try_into().unwrap());
         assert_eq!(w, (scene.width * scale).ceil() as u32);
         assert_eq!(h, (scene.height * scale).ceil() as u32);
-        let decoded = tiny_skia::Pixmap::decode_png(&png).expect("PNG should decode");
-        assert_eq!(decoded.width(), w);
-        assert!(decoded.pixels().iter().any(|p| p.red() < 200 || p.green() < 200));
+        let mut pos = 8usize;
+        let mut saw_ihdr = false;
+        let mut idat = Vec::new();
+        while pos + 12 <= png.len() {
+            let clen = u32::from_be_bytes(png[pos..pos + 4].try_into().unwrap()) as usize;
+            let ctype = &png[pos + 4..pos + 8];
+            let cdata = &png[pos + 8..pos + 8 + clen];
+            match ctype {
+                b"IHDR" => {
+                    assert_eq!(u32::from_be_bytes(cdata[0..4].try_into().unwrap()), w);
+                    assert_eq!(u32::from_be_bytes(cdata[4..8].try_into().unwrap()), h);
+                    assert_eq!(cdata[8], 8);
+                    assert_eq!(cdata[9], 6);
+                    saw_ihdr = true;
+                }
+                b"IDAT" => idat.extend_from_slice(cdata),
+                _ => {}
+            }
+            pos += 12 + clen;
+        }
+        assert!(saw_ihdr, "missing IHDR");
+        let raw = miniz_oxide::inflate::decompress_to_vec_zlib(&idat).expect("valid zlib IDAT");
+        assert_eq!(raw.len(), (w as usize * 4 + 1) * h as usize);
+        let stride = w as usize * 4 + 1;
+        let has_ink = (0..h as usize).any(|r| {
+            raw[r * stride + 1..(r + 1) * stride]
+                .as_chunks::<4>().0.iter()
+                .any(|px| px[0] < 200 || px[1] < 200)
+        });
+        assert!(has_ink, "expected rendered ink pixels");
     }
 }
 

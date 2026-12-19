@@ -37,7 +37,7 @@ pub fn build_scene_with_theme(diagram: &Diagram, layout: &LayoutResult, theme: &
         d
     };
     let mut cluster_list: Vec<_> = layout.clusters.values().collect();
-    cluster_list.sort_unstable_by_key(|c| (depth_of(&c.id), c.id.clone()));
+    crate::geom::compact_sort(&mut cluster_list, |a, b| (depth_of(&a.id), &a.id).cmp(&(depth_of(&b.id), &b.id)));
     for cl in cluster_list {
         let style = diagram.subgraph_style(&cl.id);
         let fill = style
@@ -247,7 +247,7 @@ pub fn parse_dash(s: &str) -> Vec<f64> {
     let vals: Vec<f64> = s
         .split(|c: char| c == ',' || c.is_whitespace())
         .filter(|t| !t.is_empty())
-        .filter_map(|t| t.trim_end_matches("px").parse::<f64>().ok())
+        .filter_map(|t| crate::geom::parse_decimal(t.trim_end_matches("px")))
         .filter(|&v| v > 0.0)
         .collect();
     if vals.is_empty() {

@@ -51,6 +51,7 @@ REPRESENTATIVE = [
     "02_airflow_retry_policies",
     "04_ragflow_syncer",
     "08_argo_workflows_tracing",
+    "12_riscv32i_core",
     "13_phaser3_rex_layers",
     "16_velora_order_fulfillment",
 ]
@@ -315,17 +316,242 @@ def refresh_pngs_only() -> None:
     print(f"Updated PNG pass counts: grf={g_pass}/20, mmdc={m_pass}/20", flush=True)
 
 
+def build_composites_pillow(charts: list[dict]) -> None:
+    """Chrome-free side-by-side PNG cards using `grf` PNG + `qlmanage` SVG rasterization + Pillow."""
+    from PIL import Image, ImageDraw, ImageFont
+
+    mmdc_png_dir = OUT_DIR / "mmdc_png"
+    mmdc_png_dir.mkdir(parents=True, exist_ok=True)
+    font_path = None
+    for cand in [
+        "/System/Library/Fonts/Supplemental/Arial.ttf",
+        "/System/Library/Fonts/Helvetica.ttc",
+    ]:
+        if Path(cand).exists():
+            font_path = cand
+            break
+
+    def get_font(sz: int):
+        if font_path:
+            try:
+                return ImageFont.truetype(font_path, sz)
+            except Exception:
+                pass
+        return ImageFont.load_default()
+
+    f_title = get_font(22)
+    f_meta = get_font(15)
+    f_tag = get_font(16)
+
+    for cid in REPRESENTATIVE:
+        c = next(x for x in charts if x["id"] == cid)
+        gg = c["grf_svg_geom"]
+        mg = c.get("mmdc_svg_geom", {"width": 1200, "height": 800})
+        aspect = max(gg["width"] / max(gg["height"], 1), mg["width"] / max(mg["height"], 1))
+        pw = 900 if aspect < 1.6 else 1050
+        ph = int(min(1100, max(420, pw / max(aspect, 0.35))))
+        m_svg = OUT_DIR / "mmdc" / f"{cid}.svg"
+        m_png = mmdc_png_dir / f"{cid}.png"
+        subprocess.run(
+            ["qlmanage", "-t", "-s", str(max(pw, ph) * 2), "-o", str(mmdc_png_dir), str(m_svg)],
+            capture_output=True,
+        )
+        generated = mmdc_png_dir / f"{cid}.svg.png"
+        if generated.exists():
+            generated.replace(m_png)
+        g_png = OUT_DIR / "grf" / f"{cid}.png"
+        card_w = pw * 2 + 36
+        card_h = ph + 108
+        card = Image.new("RGB", (card_w, card_h), "#f6f8fa")
+        draw = ImageDraw.Draw(card)
+        draw.text((16, 12), f"{cid} — {c['repo']}", fill="#1f2328", font=f_title)
+        meta = f"{c['nodes']} nodes · {c['edges']} edges · {c['subgraphs']} subgraphs · {c['license']}"
+        mw_text = draw.textlength(meta, font=f_meta)
+        draw.text((card_w - mw_text - 16, 16), meta, fill="#57606a", font=f_meta)
+        for idx, (img_path, label, badge, color) in enumerate([
+            (g_png, "grf (pure Rust)", f"{c['grf']['svg_stats']['median_ms']:.2f} ms · {c['grf_crossings_svg']} crossings", "#0a5c36"),
+            (m_png, "mermaid-cli (Chromium)", f"{c['mmdc']['svg_stats']['median_ms']:.0f} ms · {c['mmdc_crossings_svg']} crossings", "#5a32a3"),
+        ]):
+            x0 = 12 + idx * (pw + 12)
+            y0 = 48
+            draw.rounded_rectangle([x0, y0, x0 + pw, y0 + ph + 36], radius=8, fill="#ffffff", outline="#d0d7de")
+            draw.rectangle([x0 + 1, y0 + 1, x0 + pw - 1, y0 + 32], fill="#fbfcfd")
+            draw.text((x0 + 10, y0 + 8), label, fill=color, font=f_tag)
+            bw = draw.textlength(badge, font=f_tag)
+            draw.text((x0 + pw - bw - 10, y0 + 8), badge, fill=color, font=f_tag)
+            if img_path.exists():
+                im = Image.open(img_path).convert("RGB")
+                im.thumbnail((pw - 16, ph - 14), Image.Resampling.LANCZOS)
+                card.paste(im, (x0 + (pw - im.width) // 2, y0 + 36 + (ph - im.height) // 2))
+        card.save(RESULTS_DIR / f"compare_{cid}.png")
+
+
+def run_reuse_mmdc(args: argparse.Namespace) -> None:
+    """Phase 2A refresh: re-render/re-time only `grf`, reusing cached Phase 1B mmdc SVGs & timings."""
+    metrics_path = RESULTS_DIR / "metrics.json"
+    prev = json.loads(metrics_path.read_text(encoding="utf-8"))
+    prev_charts = {c["id"]: c for c in prev["charts"]}
+
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    (OUT_DIR / "grf").mkdir(exist_ok=True)
+    (OUT_DIR / "mmdc").mkdir(exist_ok=True)
+    (OUT_DIR / "timing").mkdir(exist_ok=True)
+    if not args.skip_build:
+        subprocess.run(["cargo", "build", "--release"], cwd=ROOT, check=True)
+    grf_bytes = GRF_BIN.stat().st_size
+    print(f"grf Phase 2A stripped release binary: {grf_bytes:,} bytes", flush=True)
+
+    env_info = dict(prev["summary"]["environment"])
+    env_info.update({
+        "date_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "grf_binary_bytes": grf_bytes,
+        "grf_git_sha": run_cmd(["git", "rev-parse", "--short", "HEAD"]).stdout.strip(),
+        "phase": "2A",
+    })
+    manifest = json.loads((CORPUS_DIR / "manifest.json").read_text(encoding="utf-8"))
+    warmup_mmd = str(CORPUS_DIR / manifest[0]["file"])
+    timed([str(GRF_BIN), "render", warmup_mmd, "-o", str(OUT_DIR / "timing" / "warmup_grf.svg")])
+
+    charts = []
+    for idx, entry in enumerate(manifest):
+        cid = entry["id"]
+        old = prev_charts[cid]
+        mmd = str(CORPUS_DIR / entry["file"])
+        g_tmp = str(OUT_DIR / "timing" / f"{cid}_grf.svg")
+        g_cmd = [str(GRF_BIN), "render", mmd, "-o", g_tmp]
+        g_samples = []
+        for _ in range(args.grf_runs):
+            dt, rc = timed(g_cmd)
+            if rc == 0:
+                g_samples.append(dt)
+        g_rss = peak_rss_bytes(g_cmd)
+        g_svg = OUT_DIR / "grf" / f"{cid}.svg"
+        g_png = OUT_DIR / "grf" / f"{cid}.png"
+        m_svg = OUT_DIR / "mmdc" / f"{cid}.svg"
+        g_svg_rc = subprocess.run([str(GRF_BIN), "render", mmd, "-o", str(g_svg)], cwd=ROOT, capture_output=True).returncode
+        g_png_rc = subprocess.run([str(GRF_BIN), "render", mmd, "-o", str(g_png), "--scale", "2"], cwd=ROOT, capture_output=True).returncode
+        lint_proc = run_cmd([str(GRF_BIN), "lint", mmd, "--format", "json"])
+        lint = json.loads(lint_proc.stdout) if lint_proc.returncode in (0, 1) else {"summary": {}}
+        ls = lint.get("summary", {})
+        g_geom = analyze_svg(g_svg)
+        m_geom = old.get("mmdc_svg_geom") or (analyze_svg(m_svg) if m_svg.exists() else {})
+        m_med = old["mmdc"]["svg_stats"]["median_ms"]
+        g_med = statistics.median(g_samples) * 1000.0
+        rec = {
+            **entry,
+            "nodes": ls.get("nodes", entry.get("nodes")),
+            "edges": ls.get("edges", entry.get("edges")),
+            "subgraphs": ls.get("clusters", entry.get("subgraphs")),
+            "grf": {
+                "svg_ok": g_svg_rc == 0,
+                "png_ok": g_png_rc == 0,
+                "timed_failures": 0,
+                "svg_samples_ms": [round(x * 1000, 3) for x in g_samples],
+                "svg_stats": stats(g_samples),
+                "peak_rss_bytes": g_rss,
+            },
+            "mmdc": old["mmdc"],
+            "grf_lint_errors": ls.get("errors", -1),
+            "grf_lint_warnings": ls.get("warnings", -1),
+            "grf_lint_infos": ls.get("infos", -1),
+            "grf_crossings_lint": ls.get("total_edge_crossings", -1),
+            "grf_crossings_svg": g_geom.get("edge_crossings", -1),
+            "grf_svg_geom": g_geom,
+            "mmdc_crossings_svg": m_geom.get("edge_crossings", old["mmdc_crossings_svg"]),
+            "mmdc_svg_geom": m_geom,
+            "phase1b_grf_crossings_lint": old.get("phase1b_grf_crossings_lint", old["grf_crossings_lint"]),
+            "phase1b_grf_crossings_svg": old.get("phase1b_grf_crossings_svg", old["grf_crossings_svg"]),
+            "speedup": round(m_med / g_med, 2),
+        }
+        charts.append(rec)
+        print(
+            f"[{idx+1:2d}/20] {cid:30s} grf={g_med:6.2f}ms (rss={g_rss/1e6:4.1f}MB) "
+            f"cross={rec['grf_crossings_lint']}/{rec['grf_crossings_svg']} (1B:{old['grf_crossings_lint']}/{old['grf_crossings_svg']}) "
+            f"vs mmdc={rec['mmdc_crossings_svg']}",
+            flush=True,
+        )
+
+    all_mmds = [str(CORPUS_DIR / e["file"]) for e in manifest]
+    batch_grf_single, batch_grf_both, batch_grf_seq = [], [], []
+    for rep in range(3):
+        dt, _ = timed([str(GRF_BIN), "batch", str(OUT_DIR / "timing" / "grf_batch"), *all_mmds, "--format", "svg"])
+        batch_grf_single.append(dt)
+        if rep < 2:
+            dt, _ = timed([str(GRF_BIN), "batch", str(OUT_DIR / "timing" / "grf_batch_both"), *all_mmds, "--format", "both", "--scale", "2"])
+            batch_grf_both.append(dt)
+            t0 = time.perf_counter()
+            for i, m in enumerate(all_mmds):
+                subprocess.run([str(GRF_BIN), "render", m, "-o", str(OUT_DIR / "timing" / f"seq_g_{i}.svg")], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            batch_grf_seq.append(time.perf_counter() - t0)
+
+    g_meds = [c["grf"]["svg_stats"]["median_ms"] for c in charts]
+    m_meds = [c["mmdc"]["svg_stats"]["median_ms"] for c in charts]
+    ratios = [c["speedup"] for c in charts]
+    g_rsss = [c["grf"]["peak_rss_bytes"] for c in charts]
+    old_summary = prev["summary"]
+    summary = {
+        "environment": env_info,
+        "methodology": {
+            "grf_runs_per_chart": args.grf_runs,
+            "mmdc_runs_per_chart": "reused from Phase 1B (5 interleaved runs/chart)",
+            "crossings": "grf: `grf lint` + svg_geometry.py on grf SVG; mmdc: cached Phase 1B svg_geometry.py",
+        },
+        "compatibility": {
+            "grf_svg_pass": sum(1 for c in charts if c["grf"]["svg_ok"]),
+            "grf_png_pass": sum(1 for c in charts if c["grf"]["png_ok"]),
+            "mmdc_svg_pass": old_summary["compatibility"]["mmdc_svg_pass"],
+            "mmdc_png_pass": old_summary["compatibility"]["mmdc_png_pass"],
+            "total": len(charts),
+        },
+        "grf_cold_start": percentile_agg(g_meds),
+        "mmdc_cold_start": old_summary["mmdc_cold_start"],
+        "speedup_median_of_ratios": round(statistics.median(ratios), 2),
+        "speedup_ratio_of_sums": round(sum(m_meds) / sum(g_meds), 2),
+        "grf_peak_rss_median_mb": round(statistics.median(g_rsss) / 1e6, 2),
+        "grf_peak_rss_max_mb": round(max(g_rsss) / 1e6, 2),
+        "mmdc_peak_rss_median_mb": old_summary["mmdc_peak_rss_median_mb"],
+        "mmdc_peak_rss_max_mb": old_summary["mmdc_peak_rss_max_mb"],
+        "grf_total_lint_crossings": sum(c["grf_crossings_lint"] for c in charts),
+        "grf_total_svg_crossings": sum(c["grf_crossings_svg"] for c in charts),
+        "mmdc_total_svg_crossings": old_summary["mmdc_total_svg_crossings"],
+        "grf_total_lint_errors": sum(c["grf_lint_errors"] for c in charts),
+        "phase1b_grf_total_lint_crossings": old_summary.get("phase1b_grf_total_lint_crossings", old_summary["grf_total_lint_crossings"]),
+        "phase1b_grf_total_svg_crossings": old_summary.get("phase1b_grf_total_svg_crossings", old_summary["grf_total_svg_crossings"]),
+        "batch_20_charts": {
+            "grf_sequential_processes_svg": stats(batch_grf_seq),
+            "grf_single_process_batch_svg": stats(batch_grf_single),
+            "grf_single_process_batch_svg_and_png2x": stats(batch_grf_both),
+            "mmdc_sequential_processes_svg": old_summary["batch_20_charts"]["mmdc_sequential_processes_svg"],
+            "mmdc_warm_browser_batch_svg": old_summary["batch_20_charts"]["mmdc_warm_browser_batch_svg"],
+        },
+    }
+    metrics_path.write_text(
+        json.dumps({"summary": summary, "charts": charts}, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    build_gallery(charts, summary, OUT_DIR)
+    print(f"Wrote {metrics_path} and {BENCHES / 'gallery.html'}", flush=True)
+    if not args.skip_composites:
+        build_composites_pillow(charts)
+        print(f"Wrote side-by-side PNGs to {RESULTS_DIR}", flush=True)
+    print(json.dumps({k: v for k, v in summary.items() if k not in ("environment", "methodology")}, indent=2))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--grf-runs", type=int, default=7)
     ap.add_argument("--mmdc-runs", type=int, default=5)
     ap.add_argument("--skip-build", action="store_true")
     ap.add_argument("--skip-composites", action="store_true")
+    ap.add_argument("--reuse-mmdc", action="store_true", help="Reuse cached mmdc SVGs and metrics; re-time only grf")
     ap.add_argument("--refresh-pngs", action="store_true", help="Only re-render untimed PNGs and update metrics.json")
     args = ap.parse_args()
 
     if args.refresh_pngs:
         refresh_pngs_only()
+        return
+    if args.reuse_mmdc:
+        run_reuse_mmdc(args)
         return
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)

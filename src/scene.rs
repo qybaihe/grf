@@ -54,7 +54,7 @@ impl Color {
                 let r = parts[0].parse().ok()?;
                 let g = parts[1].parse().ok()?;
                 let b = parts[2].parse().ok()?;
-                let a_f: f64 = parts[3].parse().ok()?;
+                let a_f: f64 = crate::geom::parse_decimal(parts[3])?;
                 return Some(Self::rgba(r, g, b, (a_f.clamp(0.0, 1.0) * 255.0).round() as u8));
             }
         }

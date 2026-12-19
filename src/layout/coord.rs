@@ -33,6 +33,20 @@ pub fn assign_coordinates(
     node_sep: f64,
     rank_sep: f64,
 ) -> CoordResult {
+    assign_coordinates_compound(graph, sizes, dir, node_sep, rank_sep, None, 0.0, None)
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn assign_coordinates_compound(
+    graph: &LayeredGraph,
+    sizes: &[Size],
+    dir: Direction,
+    node_sep: f64,
+    rank_sep: f64,
+    adj_extra: Option<&[Vec<f64>]>,
+    spacer_width: f64,
+    rank_seps: Option<&[f64]>,
+) -> CoordResult {
     let layer_count = graph.layers.len();
     let n = graph.rank_of.len();
     let mut coords = vec![(0.0, 0.0); n];
@@ -49,7 +63,11 @@ pub fn assign_coordinates(
     let cross_ext: Vec<f64> = (0..n)
         .map(|v| {
             if graph.is_dummy[v] {
-                0.0
+                if graph.dummy_of[v].is_none() {
+                    spacer_width
+                } else {
+                    0.0
+                }
             } else {
                 cross_size(sizes[v], dir)
             }
@@ -71,34 +89,34 @@ pub fn assign_coordinates(
             coords[v].1 = (start + end) * 0.5;
         }
         if r + 1 < layer_count {
-            gaps.push(end + rank_sep * 0.5);
-            cursor = end + rank_sep;
+            let rs = rank_seps.and_then(|v| v.get(r)).copied().unwrap_or(rank_sep);
+            gaps.push(end + rs * 0.5);
+            cursor = end + rs;
         } else {
             cursor = end;
         }
     }
 
-    let min_gap = |a: usize, b: usize| -> f64 {
-        let base = (cross_ext[a] + cross_ext[b]) * 0.5;
-        let extra = if graph.is_dummy[a] && graph.is_dummy[b] {
-            dummy_sep
-        } else if graph.is_dummy[a] || graph.is_dummy[b] {
-            node_sep * 0.55
-        } else {
-            node_sep
-        };
-        base + extra
-    };
-
     // Initial left-packed placement per layer, centered.
     let mut x = vec![0.0f64; n];
-    for layer in &graph.layers {
+    for (r, layer) in graph.layers.iter().enumerate() {
+        let extra_row = adj_extra.and_then(|ae| ae.get(r));
         let mut cur = 0.0;
         for (i, &v) in layer.iter().enumerate() {
             if i == 0 {
                 cur = cross_ext[v] * 0.5;
             } else {
-                cur += min_gap(layer[i - 1], v);
+                let a = layer[i - 1];
+                let base = (cross_ext[a] + cross_ext[v]) * 0.5;
+                let extra = if graph.is_dummy[a] && graph.is_dummy[v] {
+                    dummy_sep
+                } else if graph.is_dummy[a] || graph.is_dummy[v] {
+                    node_sep * 0.55
+                } else {
+                    node_sep
+                };
+                let cpad = extra_row.and_then(|row| row.get(i)).copied().unwrap_or(0.0);
+                cur += base + extra + cpad;
             }
             x[v] = cur;
         }
@@ -115,10 +133,10 @@ pub fn assign_coordinates(
     // Neighbor-median alignment passes (down then up), enforcing separation.
     for _ in 0..10 {
         for r in 1..layer_count {
-            relax_layer(graph, r, &mut x, &cross_ext, &min_gap, true);
+            relax_layer(graph, r, &mut x, &cross_ext, adj_extra, node_sep, dummy_sep, true);
         }
         for r in (0..layer_count.saturating_sub(1)).rev() {
-            relax_layer(graph, r, &mut x, &cross_ext, &min_gap, false);
+            relax_layer(graph, r, &mut x, &cross_ext, adj_extra, node_sep, dummy_sep, false);
         }
     }
 
@@ -159,12 +177,15 @@ pub fn assign_coordinates(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn relax_layer(
     graph: &LayeredGraph,
     r: usize,
     x: &mut [f64],
     cross_ext: &[f64],
-    min_gap: &dyn Fn(usize, usize) -> f64,
+    adj_extra: Option<&[Vec<f64>]>,
+    node_sep: f64,
+    dummy_sep: f64,
     from_above: bool,
 ) {
     let layer = &graph.layers[r];
@@ -172,6 +193,20 @@ fn relax_layer(
     if m == 0 {
         return;
     }
+    let extra_row = adj_extra.and_then(|ae| ae.get(r));
+    let gap_at = |i: usize| -> f64 {
+        let a = layer[i - 1];
+        let b = layer[i];
+        let base = (cross_ext[a] + cross_ext[b]) * 0.5;
+        let extra = if graph.is_dummy[a] && graph.is_dummy[b] {
+            dummy_sep
+        } else if graph.is_dummy[a] || graph.is_dummy[b] {
+            node_sep * 0.55
+        } else {
+            node_sep
+        };
+        base + extra + extra_row.and_then(|row| row.get(i)).copied().unwrap_or(0.0)
+    };
     let mut desired = vec![0.0; m];
     for (i, &v) in layer.iter().enumerate() {
         let mut neigh = Vec::new();
@@ -185,7 +220,7 @@ fn relax_layer(
         if neigh.is_empty() {
             desired[i] = x[v];
         } else {
-            neigh.sort_unstable_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+            crate::geom::compact_sort(&mut neigh, |a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
             let mid = neigh.len() / 2;
             desired[i] = if neigh.len() % 2 == 1 {
                 neigh[mid]
@@ -198,24 +233,18 @@ fn relax_layer(
     // Forward pass: clamp against left neighbor.
     let mut new_x = desired.clone();
     for i in 1..m {
-        let min_pos = new_x[i - 1] + min_gap(layer[i - 1], layer[i]);
+        let min_pos = new_x[i - 1] + gap_at(i);
         if new_x[i] < min_pos {
             new_x[i] = min_pos;
         }
     }
     // Backward pass: pull right-shifted vertices back toward desired without violating gaps.
     for i in (0..m.saturating_sub(1)).rev() {
-        let max_pos = new_x[i + 1] - min_gap(layer[i], layer[i + 1]);
+        let max_pos = new_x[i + 1] - gap_at(i + 1);
         if new_x[i] > max_pos {
             new_x[i] = max_pos;
         } else if desired[i] < new_x[i] {
-            new_x[i] = desired[i].max(
-                if i > 0 {
-                    new_x[i - 1] + min_gap(layer[i - 1], layer[i])
-                } else {
-                    f64::NEG_INFINITY
-                },
-            );
+            new_x[i] = desired[i].max(if i > 0 { new_x[i - 1] + gap_at(i) } else { f64::NEG_INFINITY });
         }
     }
     // Recenter layer drift around its previous center if unconstrained.
@@ -229,7 +258,7 @@ fn relax_layer(
     }
     // Ensure hard separation after drift.
     for i in 1..m {
-        let min_pos = x[layer[i - 1]] + min_gap(layer[i - 1], layer[i]);
+        let min_pos = x[layer[i - 1]] + gap_at(i);
         if x[layer[i]] < min_pos {
             x[layer[i]] = min_pos;
         }

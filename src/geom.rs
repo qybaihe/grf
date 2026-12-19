@@ -165,6 +165,72 @@ pub fn round2(v: f64) -> f64 {
     }
 }
 
+/// Compact decimal float parser for CSS/Mermaid numeric attributes, avoiding
+/// `core::num::dec2flt` (~14 KB of Eisel-Lemire tables) in the release binary.
+pub fn parse_decimal(s: &str) -> Option<f64> {
+    let s = s.trim();
+    if s.is_empty() {
+        return None;
+    }
+    let bytes = s.as_bytes();
+    let mut i = 0usize;
+    let mut neg = false;
+    if bytes[0] == b'-' || bytes[0] == b'+' {
+        neg = bytes[0] == b'-';
+        i += 1;
+    }
+    let mut val = 0.0f64;
+    let mut digits = 0usize;
+    while i < bytes.len() && bytes[i].is_ascii_digit() {
+        val = val * 10.0 + (bytes[i] - b'0') as f64;
+        digits += 1;
+        i += 1;
+    }
+    if i < bytes.len() && bytes[i] == b'.' {
+        i += 1;
+        let mut scale = 0.1f64;
+        while i < bytes.len() && bytes[i].is_ascii_digit() {
+            val += (bytes[i] - b'0') as f64 * scale;
+            scale *= 0.1;
+            digits += 1;
+            i += 1;
+        }
+    }
+    if digits == 0 {
+        return None;
+    }
+    if i < bytes.len() && (bytes[i] == b'e' || bytes[i] == b'E') {
+        i += 1;
+        let mut eneg = false;
+        if i < bytes.len() && (bytes[i] == b'-' || bytes[i] == b'+') {
+            eneg = bytes[i] == b'-';
+            i += 1;
+        }
+        let start = i;
+        let mut exp = 0u32;
+        while i < bytes.len() && bytes[i].is_ascii_digit() {
+            exp = (exp * 10 + (bytes[i] - b'0') as u32).min(24);
+            i += 1;
+        }
+        if i == start {
+            return None;
+        }
+        let mut factor = 1.0f64;
+        for _ in 0..exp {
+            factor *= 10.0;
+        }
+        if eneg {
+            val /= factor;
+        } else {
+            val *= factor;
+        }
+    }
+    if i != bytes.len() {
+        return None;
+    }
+    Some(if neg { -val } else { val })
+}
+
 /// Integer-based fixed-point formatter (trailing zeros trimmed) that avoids pulling
 /// `core::fmt::float` (~15 KB) into the stripped release binary.
 #[inline(never)]
@@ -188,6 +254,50 @@ pub fn fmt_fixed(v: f64, decimals: u32) -> String {
     } else {
         format!("{sign}{whole}.{trimmed}")
     }
+}
+
+/// Deterministic total-order sort that avoids instantiating `core::slice::sort`
+/// (`quicksort` + `smallsort`, ~2 KB each) for every element/comparator type.
+/// Small slices (<= 32, the common case in flowchart layers) use direct insertion
+/// sort; larger slices sort a `u32` index permutation through one shared `dyn`
+/// comparator instantiation and permute in place.
+#[inline]
+pub fn compact_sort<T, F>(slice: &mut [T], mut cmp: F)
+where
+    F: FnMut(&T, &T) -> std::cmp::Ordering,
+{
+    let n = slice.len();
+    if n <= 1 {
+        return;
+    }
+    if n <= 32 {
+        for i in 1..n {
+            let mut j = i;
+            while j > 0 && cmp(&slice[j], &slice[j - 1]).is_lt() {
+                slice.swap(j, j - 1);
+                j -= 1;
+            }
+        }
+        return;
+    }
+    let mut perm: Vec<u32> = (0..n as u32).collect();
+    sort_indices_shared(&mut perm, &mut |a, b| cmp(&slice[a as usize], &slice[b as usize]));
+    let mut inv = vec![0u32; n];
+    for (i, &p) in perm.iter().enumerate() {
+        inv[p as usize] = i as u32;
+    }
+    for i in 0..n {
+        while inv[i] as usize != i {
+            let j = inv[i] as usize;
+            slice.swap(i, j);
+            inv.swap(i, j);
+        }
+    }
+}
+
+#[inline(never)]
+fn sort_indices_shared(perm: &mut [u32], cmp: &mut dyn FnMut(u32, u32) -> std::cmp::Ordering) {
+    perm.sort_unstable_by(|&a, &b| cmp(a, b));
 }
 
 fn cross(o: Point, a: Point, b: Point) -> f64 {

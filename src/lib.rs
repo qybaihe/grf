@@ -6,6 +6,7 @@
 //! `wasm32-unknown-unknown` targets.
 
 pub mod ast;
+pub mod autofix;
 pub mod font;
 pub mod geom;
 pub mod layout;
@@ -13,9 +14,12 @@ pub mod lint;
 pub mod parser;
 pub mod render;
 pub mod scene;
+pub mod semantics;
 pub mod shape;
+mod sorted_map;
 
 pub use ast::{ArrowHead, Diagram, Direction, Edge, EdgeLine, Node, NodeShape, StyleProps, Subgraph};
+pub use crate::autofix::{autofix, AppliedFix, AutofixResult};
 pub use font::FontSet;
 pub use geom::{Point, Rect, Size};
 pub use layout::LayoutResult;

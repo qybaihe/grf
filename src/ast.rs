@@ -200,7 +200,7 @@ impl StyleProps {
                     "stroke" => props.stroke = Some(val),
                     "stroke-width" => {
                         let cleaned = val.trim_end_matches("px").trim();
-                        if let Ok(w) = cleaned.parse::<f64>() {
+                        if let Some(w) = crate::geom::parse_decimal(cleaned) {
                             props.stroke_width = Some(w);
                         }
                     }

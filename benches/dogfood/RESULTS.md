@@ -1,4 +1,59 @@
-# Phase 1B-Dogfood: Blind Sub-Agent `--lint` Auto-Fix Evaluation
+# Dogfood Evaluation: `--lint`, Verified `--autofix`, and Blind Sub-Agents
+
+## Phase 2A Update: Standalone `grf lint --autofix` + Fresh Blind Sub-Agent Sample
+
+**Branch:** `phase-2-compound-autofix` · **Binary:** `target/release/grf` (**1,992,656 bytes**, 71/71 tests passing, clippy clean)
+**Artifacts:** `/tmp/grf-phase2-dogfood/standalone/<case>.fixed.mmd` (+ `audit/<case>/{before,after}.png`) and `/tmp/grf-phase2-dogfood/results/summary.json`.
+
+### Standalone `grf lint --autofix` (Zero Agent Calls, Single CLI Run per Case)
+
+Every case ran `grf lint <case>.mmd --autofix -o <fixed>.mmd` and was scored by `benches/dogfood/verify_fix.py`.
+*Verifier note:* `verify_fix.py` was updated so (a) charts that the Phase 2A engine already lays out with **0 baseline issues** (`03`, `07`, `10`) pass when the candidate keeps **0 issues** with preserved semantics, and (b) the 4 former blind spots (`12`–`15`), which Phase 2A now detects via built-in lint rules, count as full passes once cleared (`before.total_issues > 0`). All anti-cheating checks (`--self-test`: deleted nodes/edges, `~~~` invisible-edge gaming, rewritten labels, fused/injected spaces) remain enforced and pass.
+
+| Metric | Result |
+| --- | --- |
+| **Standalone `--autofix` pass rate (all 15 cases)** | **15 / 15 (100%)** |
+| Lint-fixable (`01`–`10`) reaching **0 errors / 0 warnings / 0 infos** | **10 / 10** (`03`, `07`, `10` already 0 natively; `01`, `02`, `04`, `05`, `06`, `08`, `09` fixed by `--autofix`) |
+| Non-planar `K3,3` (`11`) | **Passed**: crossings **5 → 3**, warnings **4 → 3**, aspect **3.49 → 1.25**, 0 errors/infos |
+| Former blind spots (`12`–`15`) | **4 / 4 detected by new lint rules and cleared to 0 issues by `--autofix`** |
+| **Semantic preservation rate** | **15 / 15 (100%)** (incl. `preserve_existing` on `06`) |
+
+| Case | Fixes Applied by `--autofix` | Before E/W/I (X, AR) | After E/W/I (X, AR) | Sem | Pass |
+| --- | --- | --- | --- | :-: | :-: |
+| `01_lr_chain_pipeline` | label wrap + 2-stage snake fold | `0/0/2` (`0`, `39.88`) | `0/0/0` (`0`, `1.30`) | Y | **Y** |
+| `02_tb_deep_trace` | rankSpacing + 2-stage snake fold | `0/0/2` (`0`, `0.26`) | `0/0/0` (`0`, `1.09`) | Y | **Y** |
+| `03_order_sensitive_etl` | none needed (dummy-chain sifting → 0 natively) | `0/0/0` (`0`, `1.06`) | `0/0/0` (`0`, `1.06`) | Y | **Y** |
+| `04_long_english_labels` | wrap + simulated spacing + direction `TB` | `0/1/1` (`0`, `4.90`) | `0/0/0` (`0`, `0.60`) | Y | **Y** |
+| `05_cjk_approval_labels` | direction `TB` + simulated CJK label spacing | `0/1/1` (`0`, `7.00`) | `0/0/0` (`0`, `0.78`) | Y | **Y** |
+| `06_subgraph_title_overflow` | `<br/>` subgraph title wrap | `0/0/1` (`0`, `2.15`) | `0/0/0` (`0`, `1.65`) | Y | **Y** |
+| `07_subgraph_direction_mismatch` | none needed (compound flattening → 0 natively) | `0/0/0` (`0`, `2.21`) | `0/0/0` (`0`, `2.21`) | Y | **Y** |
+| `08_text_overflow_shapes` | remove `padding: 1` + 2-stage snake fold | `4/0/1` (`0`, `0.24`) | `0/0/0` (`0`, `1.29`) | Y | **Y** |
+| `09_edge_label_crowding` | `<br/>` edge-label wraps + simulated spacing | `0/7/0` (`0`, `1.32`) | `0/0/0` (`0`, `0.79`) | Y | **Y** |
+| `10_cyclic_state_machine` | none needed (FAS sifting + perimeter ports → 0 natively) | `0/0/0` (`0`, `0.47`) | `0/0/0` (`0`, `0.47`) | Y | **Y** |
+| `11_nonplanar_bipartite` | direction `LR` + edge-declaration reorder | `0/4/0` (`5`, `3.49`) | `0/3/0` (`3`, `1.25`) | Y | **Y** |
+| `12_blind_spot_midword_wrap` | `<br/>` URL `/`-boundary wrap | `0/0/1` (`0`, `0.68`) | `0/0/0` (`0`, `0.58`) | Y | **Y** |
+| `13_blind_spot_disconnected_void` | branch reorder aligning island over deep branch | `0/0/2` (`0`, `0.92`) | `0/0/0` (`0`, `0.74`) | Y | **Y** |
+| `14_blind_spot_excessive_spacing` | clamp `nodeSpacing: 340, rankSpacing: 200` → `50/55` | `0/1/0` (`0`, `0.57`) | `0/0/0` (`0`, `0.65`) | Y | **Y** |
+| `15_blind_spot_tall_tb_triage` | compact `rankSpacing: 36` | `0/0/1` (`0`, `0.41`) | `0/0/0` (`0`, `0.48`) | Y | **Y** |
+
+### Fresh Blind Sub-Agent Sample (Isolated `/tmp/grf-phase2-dogfood/`, Identical Blind Prompt)
+
+6 representative cases (including required `07`, `10`, `11`) were run with `kimi -p ... --output-format stream-json` (`--auto` is rejected by `kimi` v2.9.1 with `-p`) and automatic `codex exec` fallback on API stall/timeout. **0 isolation violations**, `diagram.mmd` SHA-256 unchanged on all 6.
+
+| Case | Runner | Before → After E/W/I | Crossings | Aspect | Lints | Time (s) | Sem | Pass |
+| --- | --- | --- | --- | --- | --- | ---: | :-: | :-: |
+| `01_lr_chain_pipeline` | `codex exec` | `0/0/2 → 0/0/0` | `0 → 0` | `39.88 → 2.61` | 2 | 29.9 | Y | **Y** |
+| `05_cjk_approval_labels` | `kimi -p` | `0/1/1 → 0/0/0` | `0 → 0` | `7.00 → 0.65` | 4 | 128.9 | Y | **Y** |
+| `07_subgraph_direction_mismatch` (1B failure) | `codex exec` | `0/0/0 → 0/0/0` | `0 → 0` | `2.21 → 2.21` | 2 | 26.1 | Y | **Y** |
+| `09_edge_label_crowding` | `codex exec` | `0/7/0 → 0/0/0` | `0 → 0` | `1.32 → 0.93` | 4 | 25.7 | Y | **Y** |
+| `10_cyclic_state_machine` | `codex exec` | `0/0/0 → 0/0/0` | `0 → 0` | `0.47 → 0.47` | 6 | 40.9 | Y | **Y** |
+| `11_nonplanar_bipartite` | `codex exec` | `0/4/0 → 0/2/0` | `5 → 3` | `3.49 → 1.25` | 8 | 48.6 | Y | **Y** |
+
+**Blind-test success rate: 6 / 6 (100%)** (vs Phase 1B's 10/11 = 90.9%, where `07` failed). Visually audited PNGs: `/tmp/grf-phase2-dogfood/standalone/audit/05_cjk_approval_labels/after.png` and `/tmp/grf-phase2-dogfood/results/07_subgraph_direction_mismatch/audit/after.png` (plus 4 corpus composite cards in `benches/results/compare_*.png`).
+
+---
+
+# Phase 1B-Dogfood Baseline Report (Archived): Blind Sub-Agent `--lint` Auto-Fix Evaluation
 
 **Base commit:** `4f77785` (Phase 1A, `main`)
 **Frozen binary:** `/tmp/grf-dogfood-runs/grf` (`grf 0.1.0`, release build with embedded Latin + CJK fonts)

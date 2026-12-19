@@ -5,29 +5,40 @@ use std::process::ExitCode;
 const HELP: &str = r#"grf — pure-Rust Mermaid flowchart renderer & geometry linter
 
 USAGE:
-    grf render <input.mmd> [-o <out.svg|out.png>] [--format svg|png] [--scale N] [--lint]
+    grf render <input.mmd> [-o <out.svg|out.png>] [--format svg|png] [--scale N] [--lint] [--autofix]
     grf batch <out_dir> <input1.mmd> [input2.mmd ...] [--format svg|png|both] [--scale N]
-    grf lint <input.mmd> [--format text|json]
+    grf lint <input.mmd> [--format text|json] [--autofix [-o <fixed.mmd>] [--dry-run]]
+                         [--check-semantics <original.mmd>] [--preserve-subgraphs]
     grf --lint <input.mmd> [--format text|json]
 
 ARGS:
-    <input.mmd>           Path to a Mermaid flowchart file, or '-' for stdin
+    <input.mmd>                  Path to a Mermaid flowchart file, or '-' for stdin
 
 OPTIONS:
-    -o, --output <PATH>   Output file path ('-' for stdout). Defaults to stdout for SVG
-                          and <input>.png for PNG.
-        --format <FMT>    render: svg | png (inferred from -o extension if omitted)
-                          batch:  svg | png | both (default: svg)
-                          lint:   text | json (default: text)
-        --scale <N>       PNG raster scale factor (default: 2.0)
-        --lint            Also run geometry lint during `render` (report on stderr)
-        --font <PATH>     Load an extra .ttf/.otf/.ttc font (e.g. full CJK coverage)
-    -h, --help            Print help
-    -V, --version         Print version
+    -o, --output <PATH>          Output file path ('-' for stdout). Defaults to stdout for SVG,
+                                 <input>.png for PNG, and <input>.fixed.mmd for `lint --autofix`.
+        --format <FMT>           render: svg | png (inferred from -o extension if omitted)
+                                 batch:  svg | png | both (default: svg)
+                                 lint:   text | json (default: text)
+        --scale <N>              PNG raster scale factor (default: 2.0)
+        --lint                   Also run geometry lint during `render` (report on stderr)
+        --autofix                Apply in-memory verified, semantics-preserving fixes
+                                 (lint: writes <input>.fixed.mmd unless --dry-run or -o;
+                                  render: fixes in memory before rendering)
+        --dry-run                With `lint --autofix`: print planned fixes and before/after
+                                 metrics without writing any file
+        --check-semantics <PATH> Verify candidate <input.mmd> preserves exact nodes, labels
+                                 (whitespace/<br/> normalized), directed edges, and no `~~~`
+                                 invisible-edge gaming relative to <original.mmd>
+        --preserve-subgraphs     With --check-semantics: also require identical subgraph IDs,
+                                 titles, and node membership
+        --font <PATH>            Load an extra .ttf/.otf/.ttc font (e.g. full CJK coverage)
+    -h, --help                   Print help
+    -V, --version                Print version
 
 EXIT CODES:
-    0   Success (and no lint errors)
-    1   Lint reported geometry errors
+    0   Success (no lint errors; semantics preserved if checked)
+    1   Lint reported geometry errors or semantic-equivalence check failed
     2   Parse, IO, or CLI usage error
 "#;
 
@@ -48,6 +59,10 @@ struct Args {
     format: Option<String>,
     scale: f64,
     lint: bool,
+    autofix: bool,
+    dry_run: bool,
+    check_semantics: Option<String>,
+    preserve_subgraphs: bool,
     fonts: Vec<String>,
 }
 
@@ -120,27 +135,122 @@ where
 
     match parsed.cmd {
         Command::Lint => {
-            let report = engine.lint(&diagram, &layout);
             let json = parsed.format.as_deref() == Some("json");
-            if json {
-                println!("{}", report.to_json_pretty());
-            } else {
-                print!("{}", report.to_text());
+            let mut sem_errors: Vec<String> = Vec::new();
+            let mut sem_checked = false;
+            if let Some(orig_path) = &parsed.check_semantics {
+                sem_checked = true;
+                let orig_src = match read_input(orig_path) {
+                    Ok(s) => s,
+                    Err(e) => {
+                        eprintln!("error: failed to read `{orig_path}`: {e}");
+                        return ExitCode::from(2);
+                    }
+                };
+                let orig_diag = match engine.parse(&orig_src) {
+                    Ok(d) => d,
+                    Err(e) => {
+                        eprintln!("error: {orig_path}: {e}");
+                        return ExitCode::from(2);
+                    }
+                };
+                let policy = if parsed.preserve_subgraphs {
+                    grf::semantics::SubgraphPolicy::PreserveExisting
+                } else {
+                    grf::semantics::SubgraphPolicy::Flexible
+                };
+                sem_errors = grf::semantics::compare_semantics(&orig_diag, &diagram, policy);
             }
-            if report.summary.errors > 0 {
+
+            if parsed.autofix {
+                let base_report = engine.lint(&diagram, &layout);
+                let res = grf::autofix::autofix_analyzed(&engine, &source, diagram, layout, base_report);
+                let out_path = parsed.output.clone().unwrap_or_else(|| {
+                    if input_path == "-" {
+                        "-".to_string()
+                    } else {
+                        Path::new(input_path)
+                            .with_extension("fixed.mmd")
+                            .to_string_lossy()
+                            .into_owned()
+                    }
+                });
+                let wrote = if !parsed.dry_run {
+                    if let Err(e) = write_output(&out_path, res.fixed_source.as_bytes()) {
+                        eprintln!("error: failed to write `{out_path}`: {e}");
+                        return ExitCode::from(2);
+                    }
+                    true
+                } else {
+                    false
+                };
+                let summary_text = format_autofix_text(&res, if parsed.dry_run { None } else { Some(&out_path) }, &sem_errors, sem_checked);
+                if out_path == "-" && wrote {
+                    if json {
+                        let payload = format_autofix_json(&res, Some(&out_path), &sem_errors, sem_checked);
+                        eprintln!("{payload}");
+                    } else {
+                        eprint!("{summary_text}");
+                    }
+                } else if json {
+                    let payload = format_autofix_json(&res, if parsed.dry_run { None } else { Some(&out_path) }, &sem_errors, sem_checked);
+                    if write_output("-", payload.as_bytes()).is_err() {}
+                } else if write_output("-", summary_text.as_bytes()).is_err() {}
+                if res.after.summary.errors > 0 || !sem_errors.is_empty() || !res.semantics_preserved {
+                    return ExitCode::from(1);
+                }
+                return ExitCode::SUCCESS;
+            }
+
+            let report = engine.lint(&diagram, &layout);
+            let text = if json {
+                if sem_checked {
+                    format_semantic_lint_json(&report, &sem_errors)
+                } else {
+                    report.to_json_pretty()
+                }
+            } else {
+                let mut t = report.to_text();
+                if sem_checked {
+                    if sem_errors.is_empty() {
+                        t.push_str("\n[SEMANTICS] OK — nodes, labels, directed edges, and visibility preserved.\n");
+                    } else {
+                        t.push_str("\n[SEMANTICS] FAILED:\n");
+                        for e in &sem_errors {
+                            t.push_str(&format!("  - {e}\n"));
+                        }
+                    }
+                }
+                t
+            };
+            let _ = write_output("-", text.as_bytes());
+            if report.summary.errors > 0 || !sem_errors.is_empty() {
                 ExitCode::from(1)
             } else {
                 ExitCode::SUCCESS
             }
         }
         Command::Render => {
+            let (diagram, layout) = if parsed.autofix {
+                let report = engine.lint(&diagram, &layout);
+                let res = grf::autofix::autofix_analyzed(&engine, &source, diagram, layout, report);
+                let summary = format_autofix_text(&res, None, &[], false);
+                eprint!("{summary}");
+                let d = match engine.parse(&res.fixed_source) {
+                    Ok(d) => d,
+                    Err(e) => {
+                        eprintln!("error: autofix produced invalid diagram: {e}");
+                        return ExitCode::from(2);
+                    }
+                };
+                let l = engine.layout(&d);
+                (d, l)
+            } else {
+                (diagram, layout)
+            };
             let lint_report = if parsed.lint {
                 let report = engine.lint(&diagram, &layout);
-                if parsed.format.as_deref() == Some("json") && parsed.output.is_none() {
-                    eprintln!("{}", report.to_text());
-                } else {
-                    eprint!("{}", report.to_text());
-                }
+                eprint!("{}", report.to_text());
                 Some(report)
             } else {
                 None
@@ -205,7 +315,7 @@ fn run_batch(args: &Args) -> ExitCode {
     }
     let out_dir = Path::new(&args.batch_args[0]);
     if let Err(e) = std::fs::create_dir_all(out_dir) {
-        eprintln!("error: failed to create output directory `{out_dir:?}`: {e}");
+        eprintln!("error: failed to create output directory `{}`: {e}", out_dir.display());
         return ExitCode::from(2);
     }
     let mut fonts = FontSet::embedded();
@@ -246,7 +356,7 @@ fn run_batch(args: &Args) -> ExitCode {
         if fmt == "svg" || fmt == "both" {
             let out = out_dir.join(format!("{stem}.svg"));
             if let Err(e) = write_output(&out.to_string_lossy(), engine.render_svg(&diagram, &layout).as_bytes()) {
-                eprintln!("error: failed to write `{out:?}`: {e}");
+                eprintln!("error: failed to write `{}`: {e}", out.display());
                 return ExitCode::from(2);
             }
         }
@@ -309,8 +419,10 @@ fn write_output(path: &str, bytes: &[u8]) -> std::io::Result<()> {
     if path == "-" {
         use std::io::Write;
         let mut stdout = std::io::stdout().lock();
-        stdout.write_all(bytes)?;
-        stdout.flush()
+        match stdout.write_all(bytes).and_then(|_| stdout.flush()) {
+            Err(e) if e.kind() == std::io::ErrorKind::BrokenPipe => Ok(()),
+            other => other,
+        }
     } else {
         if let Some(parent) = Path::new(path).parent() {
             if !parent.as_os_str().is_empty() {
@@ -319,6 +431,138 @@ fn write_output(path: &str, bytes: &[u8]) -> std::io::Result<()> {
         }
         std::fs::write(path, bytes)
     }
+}
+
+fn format_autofix_text(
+    res: &grf::AutofixResult,
+    written: Option<&str>,
+    sem_errors: &[String],
+    sem_checked: bool,
+) -> String {
+    use std::fmt::Write;
+    let mut out = String::new();
+    let mode = if written.is_some() { "autofix" } else { "autofix (dry-run)" };
+    let _ = writeln!(
+        out,
+        "grf {mode}: {} fix(es) applied | semantics_preserved={}",
+        res.applied.len(),
+        res.semantics_preserved
+    );
+    for f in &res.applied {
+        let _ = writeln!(out, "  [{}] {}", f.rule, f.description);
+    }
+    if res.applied.is_empty() {
+        let _ = writeln!(out, "  (no safe verified improvement found)");
+    }
+    let bs = &res.before.summary;
+    let as_ = &res.after.summary;
+    let _ = writeln!(
+        out,
+        "Before: E={} W={} I={} crossings={} aspect={} bounds={}x{}",
+        bs.errors,
+        bs.warnings,
+        bs.infos,
+        bs.total_edge_crossings,
+        grf::geom::fmt_fixed(bs.bounds.aspect_ratio, 2),
+        bs.bounds.width as i64,
+        bs.bounds.height as i64
+    );
+    let _ = writeln!(
+        out,
+        "After:  E={} W={} I={} crossings={} aspect={} bounds={}x{}",
+        as_.errors,
+        as_.warnings,
+        as_.infos,
+        as_.total_edge_crossings,
+        grf::geom::fmt_fixed(as_.bounds.aspect_ratio, 2),
+        as_.bounds.width as i64,
+        as_.bounds.height as i64
+    );
+    if let Some(p) = written {
+        let _ = writeln!(out, "Wrote: {p}");
+    }
+    if sem_checked {
+        if sem_errors.is_empty() {
+            out.push_str("[SEMANTICS] OK\n");
+        } else {
+            out.push_str("[SEMANTICS] FAILED\n");
+            for e in sem_errors {
+                let _ = writeln!(out, "  - {e}");
+            }
+        }
+    }
+    out.push('\n');
+    out.push_str(&res.after.to_text());
+    out
+}
+
+fn format_autofix_json(
+    res: &grf::AutofixResult,
+    written: Option<&str>,
+    sem_errors: &[String],
+    sem_checked: bool,
+) -> String {
+    use grf::lint::report::write_json_str;
+    let mut out = String::from("{\n  \"changed\": ");
+    out.push_str(if res.changed { "true" } else { "false" });
+    out.push_str(",\n  \"semantics_preserved\": ");
+    out.push_str(if res.semantics_preserved { "true" } else { "false" });
+    out.push_str(",\n  \"output\": ");
+    if let Some(p) = written {
+        write_json_str(&mut out, p);
+    } else {
+        out.push_str("null");
+    }
+    out.push_str(",\n  \"applied\": [");
+    for (i, f) in res.applied.iter().enumerate() {
+        if i > 0 {
+            out.push(',');
+        }
+        out.push_str("\n    {\"rule\": ");
+        write_json_str(&mut out, &f.rule);
+        out.push_str(", \"description\": ");
+        write_json_str(&mut out, &f.description);
+        out.push('}');
+    }
+    if !res.applied.is_empty() {
+        out.push('\n');
+    }
+    out.push_str("  ],\n  \"semantics_ok\": ");
+    out.push_str(if sem_errors.is_empty() { "true" } else { "false" });
+    if sem_checked {
+        out.push_str(",\n  \"semantic_errors\": [");
+        for (i, e) in sem_errors.iter().enumerate() {
+            if i > 0 {
+                out.push_str(", ");
+            }
+            write_json_str(&mut out, e);
+        }
+        out.push(']');
+    }
+    out.push_str(",\n  \"before\": ");
+    out.push_str(&res.before.to_json_pretty());
+    out.push_str(",\n  \"after\": ");
+    out.push_str(&res.after.to_json_pretty());
+    out.push_str("\n}");
+    out
+}
+
+fn format_semantic_lint_json(report: &grf::LintReport, sem_errors: &[String]) -> String {
+    use grf::lint::report::write_json_str;
+    let base = report.to_json_pretty();
+    let trimmed = base.trim_end().strip_suffix('}').unwrap_or(&base);
+    let mut out = trimmed.to_string();
+    out.push_str(",\n  \"semantics_ok\": ");
+    out.push_str(if sem_errors.is_empty() { "true" } else { "false" });
+    out.push_str(",\n  \"semantic_errors\": [");
+    for (i, e) in sem_errors.iter().enumerate() {
+        if i > 0 {
+            out.push_str(", ");
+        }
+        write_json_str(&mut out, e);
+    }
+    out.push_str("]\n}");
+    out
 }
 
 fn parse_args(raw: &[String]) -> Result<Args, String> {
@@ -330,6 +574,10 @@ fn parse_args(raw: &[String]) -> Result<Args, String> {
         format: None,
         scale: 2.0,
         lint: false,
+        autofix: false,
+        dry_run: false,
+        check_semantics: None,
+        preserve_subgraphs: false,
         fonts: Vec::new(),
     };
     let mut cmd_set = false;
@@ -365,6 +613,23 @@ fn parse_args(raw: &[String]) -> Result<Args, String> {
                     args.lint = true;
                 }
             }
+            "--autofix" => {
+                args.autofix = true;
+            }
+            "--dry-run" => {
+                args.dry_run = true;
+            }
+            "--preserve-subgraphs" => {
+                args.preserve_subgraphs = true;
+            }
+            "--check-semantics" => {
+                i += 1;
+                let val = raw.get(i).ok_or_else(|| "missing value for `--check-semantics`".to_string())?;
+                args.check_semantics = Some(val.clone());
+            }
+            s if s.starts_with("--check-semantics=") => {
+                args.check_semantics = Some(s["--check-semantics=".len()..].to_string());
+            }
             "-o" | "--output" => {
                 i += 1;
                 let val = raw.get(i).ok_or_else(|| format!("missing value for `{a}`"))?;
@@ -378,9 +643,8 @@ fn parse_args(raw: &[String]) -> Result<Args, String> {
             "--scale" => {
                 i += 1;
                 let val = raw.get(i).ok_or_else(|| "missing value for `--scale`".to_string())?;
-                args.scale = val
-                    .parse::<f64>()
-                    .map_err(|_| format!("invalid --scale value `{val}`"))?;
+                args.scale = grf::geom::parse_decimal(val)
+                    .ok_or_else(|| format!("invalid --scale value `{val}`"))?;
             }
             "--font" => {
                 i += 1;
@@ -392,9 +656,8 @@ fn parse_args(raw: &[String]) -> Result<Args, String> {
             }
             s if s.starts_with("--scale=") => {
                 let val = &s["--scale=".len()..];
-                args.scale = val
-                    .parse::<f64>()
-                    .map_err(|_| format!("invalid --scale value `{val}`"))?;
+                args.scale = grf::geom::parse_decimal(val)
+                    .ok_or_else(|| format!("invalid --scale value `{val}`"))?;
             }
             s if s.starts_with("--font=") => {
                 args.fonts.push(s["--font=".len()..].to_string());

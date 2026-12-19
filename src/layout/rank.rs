@@ -152,7 +152,7 @@ fn compact_ranks(rank: &mut [usize], edges: &[(usize, usize)]) {
         }
         tree_edges.remove(ti);
         tree_edges.push(enter);
-        tree_edges.sort_unstable();
+        crate::geom::compact_sort(&mut tree_edges, |a, b| a.cmp(b));
     }
     let min_r = r.iter().copied().min().unwrap_or(0);
     for (dst, src) in rank.iter_mut().zip(r) {

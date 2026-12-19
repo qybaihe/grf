@@ -1,4 +1,68 @@
-# Phase 1B Benchmark: `grf` vs `mermaid-cli` (Chromium) on 20 Real-World Mermaid Flowcharts
+# Benchmark: `grf` vs `mermaid-cli` (Chromium) on 20 Real-World Mermaid Flowcharts
+
+> **Phase 2A Update (`phase-2-compound-autofix`)**: compound border-dummy crossing minimization, N/S/E/W perimeter-port candidate routing, chain-weighted cycle sifting, compact diamond sizing, and `grf lint --autofix` cut total SVG crossings from **298 → 60** (**−79.9%**, target ≤ 70, vs Dagre's **54**) with **0 geometry lint errors** across all 20 charts. The Phase 1B report is preserved below for comparison.
+
+---
+
+## Phase 2A Comparison (Compound Ordering + Perimeter Ports + Verified `--autofix`)
+
+**Branch:** `phase-2-compound-autofix` · **Methodology:** `python3 benches/run_benchmark.py --reuse-mmdc` (7 fresh cold-start `grf` runs/chart + `/usr/bin/time -l` RSS; cached Phase 1B `mermaid-cli` SVGs/timings reused verbatim so only `grf` changed).
+
+### Headline Phase 2A Metrics
+
+| Metric | Phase 1B `grf` | **Phase 2A `grf`** | `mermaid-cli` (Dagre) |
+| --- | ---: | ---: | ---: |
+| **Total edge crossings (`grf lint` / SVG parser)** | 302 / 298 | **58 / 60** | **54** |
+| Geometry lint errors (20 charts) | 0 | **0** | n/a |
+| Charts with 0 SVG crossings | 4 / 20 | **12 / 20** | 11 / 20 |
+| **Stripped release binary (with embedded Latin + CJK)** | 1,992,256 B | **1,992,656 B** (`< 2,000,000` B) | 379,395,065 B |
+| **Median cold-start SVG (20-chart medians)** | 8.19 ms | **9.25 ms** (sum 241.0 ms) | 1,283.12 ms (25,572.9 ms) |
+| Cold-start speedup (median of per-chart ratios) | 159.8× | **146.3×** | 1× |
+| Peak RSS (median / max) | 5.21 / 5.42 MB | **5.26 / 5.51 MB** | 245.72 / 253.43 MB |
+| `grf batch` (20 SVGs, single process) | 52.7 ms | **135.0 ms** (compound + perimeter sweeps) | 9,151.2 ms (warm Chrome) |
+| Tests / clippy | 55 passing / clean | **71 passing / clean** | — |
+
+### Per-Chart Phase 2A Results
+
+| Chart | `grf` med (p95) ms | `mmdc` med ms | Speedup | `grf` RSS MB | 1B Cross (lint/SVG) | **2A Cross (lint/SVG)** | `mmdc` SVG | `grf` Area kpx² (AR) | `mmdc` Area kpx² (AR) |
+| --- | ---: | ---: | ---: | ---: | :-: | :-: | :-: | ---: | ---: |
+| `01_otel_demo_ja` | 9.34 (12.93) | 1350.7 | 144.6× | 5.39 | 12 / 18 | **2 / 2** | 0 | 5931 (1.92) | 3093 (0.73) |
+| `02_airflow_retry_policies` | 12.19 (12.86) | 1401.4 | 115.0× | 5.36 | 7 / 7 | **3 / 3** | 1 | 2857 (1.51) | 2683 (0.64) |
+| `03_fluidframework_tree` | 7.44 (8.27) | 1182.2 | 158.8× | 5.23 | 0 / 0 | **0 / 0** | 0 | 2628 (0.86) | 1849 (0.60) |
+| `04_ragflow_syncer` | 19.61 (25.83) | 1225.4 | 62.5× | 5.46 | 111 / 102 | **1 / 1** | 0 | 6266 (0.54) | 2568 (8.23) |
+| `05_rustc_opaque_types` | 7.09 (10.02) | 1377.1 | 194.3× | 5.01 | 0 / 0 | **0 / 0** | 0 | 645 (1.08) | 798 (0.52) |
+| `06_doris_parquet_scan` | 8.68 (9.44) | 1429.7 | 164.6× | 5.08 | 0 / 0 | **0 / 0** | 0 | 1927 (1.14) | 1184 (0.42) |
+| `07_k8s_authorization` | 7.04 (7.74) | 1312.1 | 186.4× | 5.13 | 1 / 1 | **0 / 0** | 0 | 1274 (4.25) | 1034 (4.13) |
+| `08_argo_workflows_tracing` | 9.25 (9.63) | 1368.8 | 148.0× | 5.41 | 39 / 39 | **39 / 39** | 36 | 1614 (3.75) | 1917 (2.31) |
+| `09_llama_synthetic_data` | 7.19 (7.73) | 1379.3 | 191.9× | 5.23 | 2 / 5 | **0 / 0** | 0 | 2362 (1.71) | 1732 (0.76) |
+| `10_roslyn_language_server` | 6.44 (7.52) | 1254.1 | 194.7× | 4.98 | 2 / 2 | **0 / 0** | 1 | 2292 (3.35) | 838 (0.53) |
+| `11_shifu_deviceshifu_bt` | 6.06 (6.77) | 1185.5 | 195.6× | 4.98 | 4 / 4 | **0 / 0** | 0 | 373 (2.64) | 350 (1.00) |
+| `12_riscv32i_core` | 12.17 (12.63) | 1330.7 | 109.3× | 5.31 | 47 / 45 | **4 / 5** | 2 | 474 (1.44) | 806 (6.75) |
+| `13_phaser3_rex_layers` | 6.51 (6.76) | 1235.8 | 189.7× | 5.18 | 3 / 2 | **0 / 0** | 0 | 1183 (0.29) | 1179 (0.95) |
+| `14_kestrel_monitoring` | 10.92 (11.60) | 1228.3 | 112.5× | 5.39 | 15 / 15 | **0 / 0** | 0 | 1910 (1.22) | 1833 (5.59) |
+| `15_databus_transit` | 24.75 (25.36) | 1318.3 | 53.3× | 5.42 | 11 / 13 | **1 / 1** | 1 | 1423 (0.71) | 2415 (0.33) |
+| `16_velora_order_fulfillment` | 22.85 (25.05) | 1314.0 | 57.5× | 5.49 | 9 / 10 | **0 / 0** | 1 | 3972 (0.87) | 2929 (0.30) |
+| `17_nacos_agent_endpoints` | 22.25 (24.31) | 1022.2 | 45.9× | 5.51 | 15 / 13 | **7 / 7** | 10 | 2844 (1.88) | 4658 (0.61) |
+| `18_scanseq2_pipeline` | 9.25 (11.63) | 1230.2 | 133.0× | 5.28 | 6 / 7 | **1 / 2** | 0 | 4796 (1.02) | 4080 (0.25) |
+| `19_hitcon_badge_menu` | 25.37 (25.84) | 1246.0 | 49.1× | 5.32 | 8 / 8 | **0 / 0** | 2 | 720 (2.80) | 1945 (1.23) |
+| `20_dbt_fuel_prices` | 6.60 (7.11) | 1181.2 | 178.9× | 4.98 | 10 / 7 | **0 / 0** | 0 | 748 (2.13) | 643 (4.12) |
+| **Total / Median** | **9.25 med** | **1283.1 med** | **146.3× med** | **5.29 med** | **302 / 298** | **58 / 60** | **54** | — | — |
+
+### Key Engine Changes in Phase 2A
+1. **Flattened compound layout with border/spacer dummies (`src/layout/compound.rs`)**: same-direction subgraph trees are laid out in a single unified Sugiyama graph instead of contracting each subgraph into one opaque vertex. Cluster border/spacer dummies keep each cluster contiguous across its rank span; laminar barycenter/median sweeps + block/dummy-chain sifting (`src/layout/order.rs`) order inter-cluster edges jointly; an exact sibling-disjointness solver guarantees **0 `subgraph_overlap`**.
+2. **N/S/E/W perimeter-port candidate router (`src/layout/route.rs`)**: cycles, long bypasses, dense fan-outs, and self-loops evaluate orthogonal perimeter candidates (direct side-port U-routes + gap-assisted routes with outer terminal bands) scored against node polygons, cluster titles, and committed edges, replacing the blind outer-ring fallback. Cluster-title grazes use tiny local segment jogs rather than full perimeter detours.
+3. **Chain-weighted FAS + vertex-insertion sifting (`src/layout/dag.rs`)**: sole-exit merge/trunk edges and pass-through pipeline links are weighted higher than hub feedback edges, then refined by exact O(passes·n·E) vertex-insertion sifting.
+4. **Compact diamonds & binary-size engineering**: rhombus-exact diamond sizing (`src/shape.rs`) cut `06_doris` area by 19% and `07_k8s` by 30% with zero `text_overflow`. Built-in `miniz_oxide` zlib PNG encoder, compact `%%{init}%%` JSON reader, `parse_decimal`, `SortedMap`, and `compact_sort` kept the stripped binary at **1,992,656 bytes** while adding `--autofix`, `semantics.rs`, and 5 new lint rules.
+5. **Verified `grf lint --autofix` + `--check-semantics` + 4 blind-spot rules**: see [`benches/dogfood/RESULTS.md`](dogfood/RESULTS.md) for the 15/15 standalone `--autofix` and 6/6 fresh blind sub-agent results.
+
+### Remaining Gaps After Phase 2A
+- **Dense bipartite fan-out (`08_argo_workflows_tracing`)**: 39 SVG crossings vs Dagre's 36 (bipartite optimum ~33); adjacent-rank 5×10 fans still route primarily through shared gap tracks.
+- **Staircase aspect on multi-stage rank-sharing clusters (`04_ragflow_syncer`, `01_otel_demo_ja`)**: enforcing strict sibling-cluster disjointness when sibling rank spans interleave produces a taller/narrower staircase (`0.54:1` on `04_ragflow`) than Dagre's `8.23:1` ribbon, though with only 1–2 crossings and 0 collisions.
+- **Visual audit**: regenerated cards `benches/results/compare_{01_otel_demo_ja,02_airflow_retry_policies,04_ragflow_syncer,08_argo_workflows_tracing,12_riscv32i_core,13_phaser3_rex_layers,16_velora_order_fulfillment}.png` and `benches/gallery.html` were visually inspected (`04`, `12`, `01`, `16`, plus dogfood `05` and `07` audit PNGs).
+
+---
+
+# Phase 1B Baseline Report (Archived)
 
 **Branch:** `phase-1b-bench` · **Final engine commit:** `b4dd444` (benchmarked binary SHA `b4dd444`)
 **Corpus:** 20 complex Mermaid `flowchart` / `graph` diagrams extracted verbatim from 20 distinct permissively licensed open-source repositories (`benches/corpus/*.mmd`, pinned commit SHAs in `benches/corpus/manifest.json`).

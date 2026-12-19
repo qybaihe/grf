@@ -35,6 +35,11 @@ pub struct FontSet {
     faces: Vec<FontFace>,
 }
 
+#[inline(never)]
+fn parse_face(data: &[u8], index: u32) -> Option<ttf_parser::Face<'_>> {
+    ttf_parser::Face::parse(data, index).ok()
+}
+
 impl Default for FontSet {
     fn default() -> Self {
         Self::embedded()
@@ -86,7 +91,7 @@ impl FontSet {
 
     fn with_parsed_face<R>(&self, idx: usize, f: impl FnOnce(&ttf_parser::Face<'_>) -> R) -> Option<R> {
         let face = self.faces.get(idx)?;
-        let parsed = ttf_parser::Face::parse(&face.data, face.index).ok()?;
+        let parsed = parse_face(&face.data, face.index)?;
         Some(f(&parsed))
     }
 

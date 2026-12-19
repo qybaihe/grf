@@ -28,8 +28,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import verify_fix  # noqa: E402
 
-RUNS_ROOT = "/tmp/grf-dogfood-runs"
-FROZEN_GRF = os.path.join(RUNS_ROOT, "grf")
+RUNS_ROOT = os.environ.get("GRF_DOGFOOD_ROOT", "/tmp/grf-dogfood-runs")
+FROZEN_GRF = os.environ.get("GRF_BIN", os.path.join(RUNS_ROOT, "grf"))
 EMPTY_SKILLS = os.path.join(RUNS_ROOT, "empty-skills")
 KIMI_BIN = "/opt/homebrew/bin/kimi"
 AST_DUMP = os.path.join(RUNS_ROOT, "ast_dump")
@@ -99,7 +99,8 @@ def audit_tool_call(name, args_text):
         try:
             parsed = json.loads(args_text)
             p = parsed.get("path", "") or parsed.get("file_path", "")
-            if p.startswith("/") and not p.startswith("/tmp/grf-dogfood-runs/") and not p.startswith("/private/tmp/grf-dogfood-runs/"):
+            allowed_prefixes = (RUNS_ROOT.rstrip("/") + "/", "/private" + RUNS_ROOT.rstrip("/") + "/")
+            if p.startswith("/") and not any(p.startswith(ap) for ap in allowed_prefixes):
                 hits.append(f"absolute_path:{p}")
             if ".." in p.split("/"):
                 hits.append(f"parent_traversal:{p}")
@@ -274,7 +275,7 @@ def run_single_case(case_id, timeout, max_lint_calls):
             kimi_rc, elapsed, timed_out = run_with_timeout(kimi_cmd, case_dir, timeout, jsonl_path, err_path)
             err_text = open(err_path, encoding="utf-8", errors="replace").read() if os.path.exists(err_path) else ""
             quota_or_api_error = bool(re.search(r"quota|rate.?limit|unauthorized|authentication|401|429|402|insufficient", err_text, re.I))
-            if kimi_rc == 0 or (os.path.exists(jsonl_path) and os.path.getsize(jsonl_path) > 100 and not quota_or_api_error):
+            if not timed_out and (kimi_rc == 0 or (os.path.exists(jsonl_path) and os.path.getsize(jsonl_path) > 100 and not quota_or_api_error)):
                 runner_used = "kimi -p (v2.9.1 headless; --auto rejected by CLI)"
                 rc = kimi_rc
             else:

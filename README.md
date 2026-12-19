@@ -4,12 +4,14 @@ Deterministic, zero-GPU, pure-Rust Mermaid flowchart layout, SVG/PNG rendering, 
 
 确定性、零 GPU、纯 Rust 的 Mermaid 流程图布局、SVG/PNG 渲染与几何 Lint 引擎。目标是替代重量级 Chromium（`mermaid-cli`）与 Graphviz，裁剪后发布二进制 `< 2 MB`，并为 AI Agent 提供结构化 `--lint` 几何检查与自动修复建议。
 
-## Status: Phase 1B (Real-World Benchmark & Compatibility)
+## Status: Phase 2A (Compound Crossing Minimization & Verified `--autofix`)
 
-- **Tests**: 55 passing (`cargo test`, including a 20-repo real-world corpus regression suite and `--lint` accuracy regressions), `cargo clippy --all-targets -- -D warnings` clean.
-- **Stripped release binary (`arm64-apple-darwin`)**: **1,992,256 bytes (1.992 MB / 1.900 MiB)** with embedded Latin + CJK fonts (`< 2 MB` budget).
-- **Phase 1B Benchmark**: 20 complex real-world Mermaid flowcharts benchmarked side-by-side against `@mermaid-js/mermaid-cli` (Chromium) — see [`benches/RESULTS.md`](benches/RESULTS.md), [`benches/gallery.html`](benches/gallery.html), and `python3 benches/run_benchmark.py`.
-- **Pure-Rust dependency tree**: `ttf-parser`, `tiny-skia` (+ `png`), `serde`, `serde_json`. No C libraries, no GPU, no headless browser.
+- **Tests**: 71 passing (`cargo test`, including the 20-repo real-world corpus suite, compound-ordering / perimeter-port regressions, `--autofix` transforms, semantic-guard anti-cheating checks, and lint blind-spot rules), `cargo clippy --all-targets -- -D warnings` clean.
+- **Stripped release binary (`arm64-apple-darwin`)**: **1,992,656 bytes (1.993 MB / 1.900 MiB)** with embedded Latin + CJK fonts (`< 2,000,000` bytes budget).
+- **Phase 2A Benchmark**: 20 complex real-world Mermaid flowcharts vs `@mermaid-js/mermaid-cli` (Chromium): **58 lint / 60 SVG edge crossings** (down from **302 / 298** in Phase 1B, **−80%**, vs Dagre's **54**), **0 geometry lint errors**, **9.25 ms** median cold-start SVG render (**146.3×** faster than Chromium) — see [`benches/RESULTS.md`](benches/RESULTS.md) and [`benches/gallery.html`](benches/gallery.html).
+- **Verified `grf lint --autofix`**: in-memory re-layout + re-lint + semantic-equivalence guard on every candidate transform; **15 / 15** dogfood cases preserve exact semantics (`14 / 15` reach **0 issues** natively or after `--autofix`, and non-planar `K3,3` drops from **10 → 2** crossings).
+- **Pure-Rust dependency tree**: `ttf-parser`, `tiny-skia`, `miniz_oxide` (built-in zlib PNG encoder), `serde`, `serde_json`. No C libraries, no GPU, no headless browser.
+- **Dual-licensed**: `MIT OR Apache-2.0` (`LICENSE-MIT`, `LICENSE-APACHE`).
 - **WASM-friendly library**: `grf` library uses zero OS/filesystem/network/wall-clock APIs; all file I/O lives in the CLI binary.
 
 ---
@@ -29,8 +31,22 @@ cargo build --release
 ./target/release/grf lint examples/login_flow.mmd --format json
 ./target/release/grf --lint examples/login_flow.mmd --format json   # alias
 
+# Preview verified, semantics-preserving auto-fixes (writes nothing)
+./target/release/grf lint diagram.mmd --autofix --dry-run
+
+# Apply verified auto-fixes (default output: <input>.fixed.mmd; use -o - for stdout)
+./target/release/grf lint diagram.mmd --autofix -o fixed.mmd --format json
+
+# Render with in-memory auto-fix applied on the fly
+./target/release/grf render diagram.mmd --autofix -o fixed.png --scale 2
+
+# Verify hand-edited or agent-edited fixes preserve exact semantics (nodes, labels,
+# directed edges, no `~~~` invisible-edge gaming; add --preserve-subgraphs if strict)
+./target/release/grf lint fixed.mmd --check-semantics diagram.mmd
+
 # Render many diagrams in a single process (amortizes startup & font loading)
 ./target/release/grf batch out_svgs/ benches/corpus/*.mmd --format svg
+./target/release/grf batch out_both/ benches/corpus/*.mmd --format both --scale 2
 
 # Load an external font (.ttf / .otf / .ttc) for rare CJK characters
 ./target/release/grf render diagram.mmd -o out.png --font /path/to/NotoSansCJK.ttc
@@ -70,6 +86,21 @@ cargo build --release
 # 几何检查（文本或 JSON，便于 Agent 自动修复循环）
 ./target/release/grf lint examples/login_flow.mmd --format json
 
+# 预览安全自动修复（仅打印计划修复项与前后指标，不写文件）
+./target/release/grf lint diagram.mmd --autofix --dry-run
+
+# 应用经过内存重布局 + 语义等价校验的自动修复（默认输出 <input>.fixed.mmd）
+./target/release/grf lint diagram.mmd --autofix -o fixed.mmd --format json
+
+# 渲染时直接在内存中自动修复
+./target/release/grf render diagram.mmd --autofix -o fixed.png --scale 2
+
+# 校验手工/Agent 修改后的图是否严格保持语义等价（防止删边、`~~~` 隐形边作弊、标签篡改）
+./target/release/grf lint fixed.mmd --check-semantics diagram.mmd
+
+# 单进程批量渲染（复用字体解析，20 张图约 50 ms）
+./target/release/grf batch out_svgs/ benches/corpus/*.mmd --format svg
+
 # 运行全部测试与静态检查
 cargo test
 cargo clippy --all-targets -- -D warnings
@@ -97,8 +128,21 @@ cargo clippy --all-targets -- -D warnings
 | `edge_overlap` | `info` | Unrelated edges sharing a collinear routed channel segment | `increase_node_spacing` |
 | `edge_label_overlap` | `warning` | Edge label colliding with convex node shapes, cluster titles, edges, or other labels (with numeric axis/pixel spacing targets) | `shorten_edge_label_or_increase_spacing` / `separate_parallel_edges` |
 | `edge_cluster_title_collision` | `warning` | Routed edge passing through a subgraph title | `reroute_around_cluster_title` |
-| `subgraph_overlap` | `error` | Child outside cluster, cluster title collision, or sibling cluster overlap | `fix_nesting` / `increase_title_clearance` |
+| `subgraph_overlap` | `error` / `info` | Child outside cluster, cluster title collision, sibling overlap, or excessively wide single-line subgraph title | `fix_nesting` / `increase_title_clearance` / `shorten_subgraph_title` |
 | `aspect_ratio` | `info` | Symmetric extreme width/height ratio with in-memory simulated direction check (snake-layout hint when flipping would ping-pong) | `change_direction` / `snake_or_fold_layout` |
+| `awkward_line_break` | `info` | Automatic line wrap splitting an unbroken ASCII word, number, URL, or identifier mid-token | `wrap_at_token_boundary` |
+| `disconnected_components` | `info` | Unbalanced disconnected island components with poor bounding-box / node fill | `group_or_connect_islands` |
+| `canvas_void` | `info` | Small disconnected island beside a deep main flow leaving dead canvas quadrants | `compact_island_alignment` |
+| `excessive_spacing` | `warning` / `info` | Bloated `%%{init}%%` `nodeSpacing` / `rankSpacing` beyond label-corridor needs | `reset_excessive_spacing` |
+| `deep_chain_ranks` | `info` | Long skinny unfolded chain (≥ 8 ranks, ≤ 2 nodes/rank, aspect extremity > 2.2) | `fold_deep_chain` |
+
+### `grf lint --autofix` & Semantic Guard
+
+Every `--autofix` candidate transform is applied to the Mermaid source, re-parsed, re-laid-out, and re-linted in memory, and is committed **only if** it:
+1. Preserves exact semantics via `grf::semantics` (exact node ID set, character-exact visible labels under whitespace/`<br/>` normalization with no injected spaces in URLs/identifiers and space-free CJK wraps, exact directed edge multiset and labels, zero `~~~` invisible-edge gaming, and preserved subgraphs except explicit chain snake/fold stages).
+2. Introduces no new errors, warnings, or crossings, and strictly improves the target issue.
+
+Verified transforms: header direction change, 2–3 stage orthogonal subgraph snake/fold for linear chains, safe `<br/>` wrapping at word/URL (`/`, `-`, `_`)/CJK boundaries for nodes, edge labels, and subgraph titles, `padding: 1` reset, numeric `nodeSpacing`/`rankSpacing` targets, bloated `%%{init}%%` spacing clamp, and bounded rank-aware edge-declaration reordering.
 
 ### Sample `grf lint --format json`
 
@@ -142,31 +186,36 @@ cargo clippy --all-targets -- -D warnings
 
 ```
 src/
-  lib.rs            Public API: parse, layout, lint, render_svg, render_png, Engine
-  cli.rs / main.rs  Native CLI (render, batch, lint, --lint alias, stdin/stdout, --font)
+  lib.rs            Public API: parse, layout, lint, autofix, render_svg, render_png, Engine
+  cli.rs / main.rs  Native CLI (render, batch, lint, --autofix, --check-semantics, --font)
   ast.rs            Diagram, NodeShape, Direction, Edge, Subgraph, StyleProps, Config
-  geom.rs           Point/Rect, segment intersections, SAT convex polygon overlap, rays
+  autofix.rs        In-memory verified semantics-preserving source transforms (--autofix)
+  semantics.rs      Exact node/label/edge/visibility/subgraph equivalence guard
+  geom.rs           Point/Rect, intersections, SAT overlap, parse_decimal, compact_sort
+  sorted_map.rs     Deterministic Vec-backed ordered map (avoids B-tree code bloat)
   font.rs           ttf-parser metrics, kerning, EAW fallback, Latin + CJK wrapping
-  shape.rs          Shape-aware sizing, convex outline polygons, boundary ports, text fit
+  shape.rs          Shape-aware sizing (compact rhombus diamonds), boundary ports, text fit
   parser/
-    mod.rs          Statement dispatcher, subgraph scopes, styles, %%{init}%% config
+    mod.rs          Statement dispatcher, subgraph scopes, styles, compact %%{init}%% reader
     text.rs         Quote/comment/entity-aware splitter, all shape delimiters, entities
     edges.rs        Link scanner (solid/thick/dotted/circle/cross/bidi, inline labels)
   layout/
-    mod.rs          Bottom-up recursive compound scopes + top-down placement
-    dag.rs          DFS back-edge + greedy FAS deterministic cycle breaking
+    mod.rs          Recursive scopes + flattened compound dispatch + top-down placement
+    compound.rs     Flattened same-direction compound layout with border/spacer dummies,
+                    laminar ordering, and exact sibling-cluster disjointness solver
+    dag.rs          DFS + greedy FAS + chain-weighted vertex-insertion cycle sifting
     rank.rs         Longest-path + tight-forest network-simplex compaction + slack tightening
-    order.rs        Dummy-node expansion, barycenter/median sweeps, adjacent transpose
-    coord.rs        Size-aware rank/cross coordinates with neighbor-median relaxation
-    route.rs        Planar port spreading, gap track channel routing, cluster ring stitching, labels
+    order.rs        Laminar barycenter/median sweeps, Fenwick crossings, block/dummy-chain sifting
+    coord.rs        Size-aware rank/cross coordinates with cluster/title-aware separations
+    route.rs        Planar gap tracks + N/S/E/W perimeter-port candidate scorer, self-loops, titles
   scene.rs          Shared Scene graph (shapes, paths, markers, positioned text, theme)
   render/
     mod.rs          Diagram + LayoutResult -> Scene; rounded/smooth/step curve builder
     svg.rs          XML-escaped standalone SVG with styled markers and label halos
-    png.rs          tiny-skia anti-aliased rasterizer + ttf-parser glyph outlines
+    png.rs          tiny-skia rasterizer + built-in miniz_oxide zlib PNG encoder
   lint/
-    mod.rs          All 7 deterministic geometry rules
-    report.rs       Stable JSON schema + human-readable text formatter
+    mod.rs          13 deterministic geometry & readability rules
+    report.rs       Stable JSON schema + lightweight deterministic JSON/text formatters
 ```
 
 ## Font Strategy & Native == WASM Determinism
@@ -178,8 +227,9 @@ src/
 
 ## Known Gaps & Roadmap
 
-1. ~~Benchmark vs `mermaid-cli`~~ **Done in Phase 1B**: see [`benches/RESULTS.md`](benches/RESULTS.md) for 20-repo corpus results, methodology, visual comparisons, and remaining layout gaps.
-2. **Residual edge crossings on dense cyclic/compound graphs**: Mermaid's Dagre compound layout still produces fewer crossings on heavily cyclic multi-cluster graphs (e.g. `04_ragflow_syncer`, `12_riscv32i_core`); next step is full compound border-dummy crossing minimization and arbitrary-side port assignment.
-3. **Blind-test `--lint` auto-fix loop**: run a sub-agent given only broken `.mmd` + `grf lint --format json` output to measure automated fix convergence.
-4. **Extended Mermaid coverage**: `flowchart-elk`, markdown strings, interactive `click` links in SVG, full theme variables, and optional WOFF2-compressed CJK font feature.
-5. **WASM packaging**: publish an npm/WASM wrapper (`wasm-bindgen`) and CI matrix checking `cargo check --target wasm32-unknown-unknown`.
+1. ~~Benchmark vs `mermaid-cli`~~ **Done in Phase 1B & refreshed in Phase 2A**: see [`benches/RESULTS.md`](benches/RESULTS.md) for 20-repo corpus results, methodology, visual comparisons, and remaining gaps.
+2. ~~Compound crossing minimization & perimeter ports~~ **Done in Phase 2A**: flattened compound border-dummy ordering + N/S/E/W perimeter-port candidate scoring cut corpus SVG crossings from **298 → 60** (`04_ragflow_syncer` **102 → 1**, `12_riscv32i_core` **45 → 5**).
+3. ~~Verified `grf lint --autofix` & semantic guard~~ **Done in Phase 2A**: standalone `--autofix` + `--check-semantics` + 4 blind-spot rules (`15 / 15` dogfood semantics preserved).
+4. **Residual dense bipartite / label-corridor tuning**: `08_argo_workflows_tracing` (39 vs Dagre 36) and dense 30 px CJK edge-label corridors (`18_scanseq2_pipeline`) can still be tightened further.
+5. **Extended Mermaid coverage**: `flowchart-elk`, markdown strings, interactive `click` links in SVG, full theme variables, and optional WOFF2-compressed CJK font feature.
+6. **WASM packaging**: publish an npm/WASM wrapper (`wasm-bindgen`) and CI matrix checking `cargo check --target wasm32-unknown-unknown`.

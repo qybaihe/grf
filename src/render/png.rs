@@ -19,7 +19,10 @@ impl std::error::Error for RenderError {}
 
 pub fn render_png(scene: &Scene, fonts: &FontSet, scale: f64) -> Result<Vec<u8>, RenderError> {
     if !scale.is_finite() || scale <= 0.0 || scale > 16.0 {
-        return Err(RenderError(format!("invalid scale {scale} (expected 0 < scale <= 16)")));
+        return Err(RenderError(format!(
+            "invalid scale {} (expected 0 < scale <= 16)",
+            crate::geom::fmt_fixed(scale, 2)
+        )));
     }
     let pw = (scene.width * scale).ceil().max(1.0);
     let ph = (scene.height * scale).ceil().max(1.0);
@@ -107,9 +110,61 @@ pub fn render_png(scene: &Scene, fonts: &FontSet, scale: f64) -> Result<Vec<u8>,
         }
     }
 
-    pixmap
-        .encode_png()
-        .map_err(|e| RenderError(format!("PNG encoding failed: {e}")))
+    Ok(encode_pixmap_png(&pixmap))
+}
+
+pub(crate) fn encode_pixmap_png(pixmap: &Pixmap) -> Vec<u8> {
+    let w = pixmap.width();
+    let h = pixmap.height();
+    let src = pixmap.data();
+    let stride = w as usize * 4;
+    let mut raw = Vec::with_capacity((stride + 1) * h as usize);
+    for row in 0..h as usize {
+        raw.push(0u8);
+        let line = &src[row * stride..(row + 1) * stride];
+        for px in line.as_chunks::<4>().0 {
+            let a = px[3] as u32;
+            if a == 255 || a == 0 {
+                if a == 255 {
+                    raw.extend_from_slice(px);
+                } else {
+                    raw.extend_from_slice(&[0, 0, 0, 0]);
+                }
+            } else {
+                raw.push(((px[0] as u32 * 255 + a / 2) / a) as u8);
+                raw.push(((px[1] as u32 * 255 + a / 2) / a) as u8);
+                raw.push(((px[2] as u32 * 255 + a / 2) / a) as u8);
+                raw.push(px[3]);
+            }
+        }
+    }
+    let compressed = miniz_oxide::deflate::compress_to_vec_zlib(&raw, 6);
+    let mut out = Vec::with_capacity(compressed.len() + 64);
+    out.extend_from_slice(b"\x89PNG\r\n\x1a\n");
+    let mut ihdr = [0u8; 13];
+    ihdr[0..4].copy_from_slice(&w.to_be_bytes());
+    ihdr[4..8].copy_from_slice(&h.to_be_bytes());
+    ihdr[8] = 8;
+    ihdr[9] = 6;
+    write_png_chunk(&mut out, *b"IHDR", &ihdr);
+    write_png_chunk(&mut out, *b"IDAT", &compressed);
+    write_png_chunk(&mut out, *b"IEND", &[]);
+    out
+}
+
+fn write_png_chunk(out: &mut Vec<u8>, kind: [u8; 4], data: &[u8]) {
+    out.extend_from_slice(&(data.len() as u32).to_be_bytes());
+    out.extend_from_slice(&kind);
+    out.extend_from_slice(data);
+    let mut crc = 0xffff_ffffu32;
+    for &b in kind.iter().chain(data.iter()) {
+        crc ^= b as u32;
+        for _ in 0..8 {
+            let mask = (crc & 1).wrapping_neg();
+            crc = (crc >> 1) ^ (0xedb8_8320u32 & mask);
+        }
+    }
+    out.extend_from_slice(&(!crc).to_be_bytes());
 }
 
 struct GlyphPathBuilder {

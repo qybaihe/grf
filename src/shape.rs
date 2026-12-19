@@ -26,10 +26,15 @@ pub fn shape_size(shape: NodeShape, text: Size, pad: f64) -> Size {
             let d = if shape == NodeShape::DoubleCircle { d + 12.0 } else { d };
             Size { width: d, height: d }
         }
-        NodeShape::Diamond => Size {
-            width: 2.0 * (text.width + 2.0 * px) + 1.35 * text.height,
-            height: 2.0 * (text.height + 2.0 * py) + 0.65 * text.width,
-        },
+        NodeShape::Diamond => {
+            let a = text.width + 2.0 * (pad * 1.5).max(2.5);
+            let b = text.height + 2.0 * (pad * 1.4).max(2.5);
+            let k = (a / b).clamp(1.15, 2.0);
+            Size {
+                width: (a + k * b).max(64.0),
+                height: (b + a / k).max(48.0),
+            }
+        }
         NodeShape::Hexagon => {
             let cut = h * 0.24;
             Size {
