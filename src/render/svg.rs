@@ -19,10 +19,29 @@ pub fn render_svg(scene: &Scene) -> String {
     );
     s.push('\n');
 
+    if let Some(grid) = &scene.grid {
+        let (minor, major) = crate::render::sketch::grid_path_cmds(scene.width, scene.height, grid);
+        for (cmds, col, w) in [(minor, grid.minor_color, 0.7), (major, grid.major_color, 1.0)] {
+            if !cmds.is_empty() {
+                let _ = writeln!(
+                    s,
+                    r##"  <path class="grid" d="{}" fill="none" stroke="{}" stroke-width="{}"/>"##,
+                    path_to_svg(&cmds),
+                    col.to_css(),
+                    fmt_num(w),
+                );
+            }
+        }
+    }
+
     if !scene.clusters.is_empty() {
         s.push_str("  <g class=\"clusters\">\n");
-        for c in &scene.clusters {
-            write_shape(&mut s, c, "cluster");
+        for (i, c) in scene.clusters.iter().enumerate() {
+            if let Some(cfg) = &scene.sketch {
+                write_sketch_shape(&mut s, c, i, cfg, "cluster", true);
+            } else {
+                write_shape(&mut s, c, "cluster");
+            }
         }
         s.push_str("  </g>\n");
     }
@@ -34,19 +53,36 @@ pub fn render_svg(scene: &Scene) -> String {
                 continue;
             }
             let cmds = crate::render::edge_path_cmds(&e.points, e.curve);
-            let _ = write!(
-                s,
-                r##"    <path id="edge-{}" class="edge" d="{}"{}/>"##,
-                e.id,
-                path_to_svg(&cmds),
-                stroke_attrs(&e.stroke),
-            );
-            s.push('\n');
-            if let Some(m) = &e.start_marker {
-                write_marker(&mut s, m);
-            }
-            if let Some(m) = &e.end_marker {
-                write_marker(&mut s, m);
+            if let Some(cfg) = &scene.sketch {
+                let key = format!("edge:{}:{}:{}", e.id, e.from, e.to);
+                for st in crate::render::sketch::sketch_open_path(&key, 0x33, &cmds, &e.stroke, cfg) {
+                    let _ = writeln!(
+                        s,
+                        r##"    <path class="edge" d="{}"{}/>"##,
+                        path_to_svg(&st.cmds),
+                        stroke_attrs(&StrokeStyle { color: st.color, width: st.width, dash: e.stroke.dash.clone() }),
+                    );
+                }
+                for (mi, m) in [&e.start_marker, &e.end_marker].into_iter().enumerate() {
+                    if let Some(m) = m {
+                        write_sketch_marker(&mut s, &key, mi as u64, m, cfg);
+                    }
+                }
+            } else {
+                let _ = write!(
+                    s,
+                    r##"    <path id="edge-{}" class="edge" d="{}"{}/>"##,
+                    e.id,
+                    path_to_svg(&cmds),
+                    stroke_attrs(&e.stroke),
+                );
+                s.push('\n');
+                if let Some(m) = &e.start_marker {
+                    write_marker(&mut s, m);
+                }
+                if let Some(m) = &e.end_marker {
+                    write_marker(&mut s, m);
+                }
             }
         }
         s.push_str("  </g>\n");
@@ -54,8 +90,12 @@ pub fn render_svg(scene: &Scene) -> String {
 
     if !scene.nodes.is_empty() {
         s.push_str("  <g class=\"nodes\">\n");
-        for n in &scene.nodes {
-            write_shape(&mut s, n, "node");
+        for (i, n) in scene.nodes.iter().enumerate() {
+            if let Some(cfg) = &scene.sketch {
+                write_sketch_shape(&mut s, n, i, cfg, "node", false);
+            } else {
+                write_shape(&mut s, n, "node");
+            }
         }
         s.push_str("  </g>\n");
     }
@@ -65,14 +105,22 @@ pub fn render_svg(scene: &Scene) -> String {
         for t in &scene.texts {
             if let Some(bg) = t.background {
                 if bg.a > 0 {
+                    let pad = t.label_padding;
+                    let stroke_attr = t
+                        .label_border
+                        .as_ref()
+                        .map(stroke_attrs)
+                        .unwrap_or_default();
                     let _ = write!(
                         s,
-                        r##"    <rect x="{}" y="{}" width="{}" height="{}" rx="3" fill="{}"/>"##,
-                        fmt_num(t.bounds.x),
-                        fmt_num(t.bounds.y),
-                        fmt_num(t.bounds.width),
-                        fmt_num(t.bounds.height),
+                        r##"    <rect x="{}" y="{}" width="{}" height="{}" rx="{}" fill="{}"{}/>"##,
+                        fmt_num(t.bounds.x - pad),
+                        fmt_num(t.bounds.y - pad),
+                        fmt_num(t.bounds.width + pad * 2.0),
+                        fmt_num(t.bounds.height + pad * 2.0),
+                        fmt_num(t.label_radius),
                         bg.to_css(),
+                        stroke_attr,
                     );
                     s.push('\n');
                 }
@@ -177,6 +225,80 @@ fn write_shape(s: &mut String, shape: &ShapePrimitive, class: &str) {
         }
     }
     s.push('\n');
+}
+
+fn write_sketch_shape(
+    s: &mut String,
+    shape: &ShapePrimitive,
+    idx: usize,
+    cfg: &crate::theme::SketchConfig,
+    class: &str,
+    is_cluster: bool,
+) {
+    let key = shape.id.as_deref().unwrap_or(class);
+    let sk = crate::render::sketch::sketch_shape(
+        key,
+        0x100 + idx as u64,
+        &shape.geometry,
+        shape.fill,
+        shape.stroke.as_ref(),
+        cfg,
+        is_cluster,
+    );
+    let id_attr = shape
+        .id
+        .as_ref()
+        .map(|id| format!(r##" id="{}""##, escape_xml(id)))
+        .unwrap_or_default();
+    if let Some((cmds, col)) = sk.fill {
+        let _ = writeln!(
+            s,
+            r##"    <path{} class="{}" d="{}" fill="{}" stroke="none"/>"##,
+            id_attr,
+            class,
+            path_to_svg(&cmds),
+            col.to_css(),
+        );
+    }
+    if let Some(h) = sk.hatch {
+        let _ = writeln!(
+            s,
+            r##"    <path class="{}-hatch" d="{}" fill="none"{}/>"##,
+            class,
+            path_to_svg(&h.cmds),
+            stroke_attrs(&StrokeStyle { color: h.color, width: h.width, dash: None }),
+        );
+    }
+    let dash = shape.stroke.as_ref().and_then(|st| st.dash.clone());
+    for st in sk.strokes {
+        let _ = writeln!(
+            s,
+            r##"    <path class="{}" d="{}" fill="none"{}/>"##,
+            class,
+            path_to_svg(&st.cmds),
+            stroke_attrs(&StrokeStyle { color: st.color, width: st.width, dash: dash.clone() }),
+        );
+    }
+}
+
+fn write_sketch_marker(s: &mut String, key: &str, idx: u64, marker: &MarkerKind, cfg: &crate::theme::SketchConfig) {
+    let (fill, strokes) = crate::render::sketch::sketch_marker(key, 0x200 + idx, marker, cfg);
+    if let Some((cmds, col)) = fill {
+        let _ = writeln!(
+            s,
+            r##"    <path d="{}" fill="{}" stroke="none"/>"##,
+            path_to_svg(&cmds),
+            col.to_css(),
+        );
+    }
+    for st in strokes {
+        let _ = writeln!(
+            s,
+            r##"    <path d="{}" fill="none"{}/>"##,
+            path_to_svg(&st.cmds),
+            stroke_attrs(&StrokeStyle { color: st.color, width: st.width, dash: None }),
+        );
+    }
 }
 
 fn write_marker(s: &mut String, marker: &MarkerKind) {

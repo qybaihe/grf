@@ -1,0 +1,15 @@
+flowchart TB
+    Alert([监控告警触发 Alert]) --> Triage{核心链路受损?<br/>Core Impact?}
+    Triage -->|是 P0| Page[电话呼叫值班<br/>Page On-call]
+    Triage -->|否 P2| Ticket[创建工单<br/>Create Ticket]
+    Page --> DBCheck{数据库异常?<br/>DB Failure?}
+    DBCheck -->|主库超时| Failover[[切换只读副本<br/>Failover Replica]]
+    DBCheck -->|应用异常| DeployCheck{近期有发布?<br/>Recent Deploy?}
+    DeployCheck -->|是 Yes| Rollback[一键回滚版本<br/>Rollback]
+    DeployCheck -->|否 No| Scale[扩容限流降级<br/>Scale & Degrade]
+    Failover --> Observe{指标恢复?<br/>Recovered?}
+    Rollback --> Observe
+    Scale --> Observe
+    Observe -.->|未恢复 Escalate| Page
+    Observe -->|恢复 Stable| Postmortem((复盘归档 Review))
+    Ticket --> Postmortem

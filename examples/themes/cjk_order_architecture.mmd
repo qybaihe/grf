@@ -1,0 +1,28 @@
+flowchart TB
+    Client([客户端 App / Web]) --> GW{{API 网关}}
+
+    subgraph Edge["接入层 Edge"]
+        GW --> Auth[[统一鉴权 Auth]]
+        GW --> Limit[限流熔断 Rate Limit]
+    end
+
+    subgraph Services["核心微服务 Core Services"]
+        direction TB
+        Order[订单服务 Order] --> Inv[库存服务 Inventory]
+        Order --> Pay[支付服务 Payment]
+        Order --> Risk{风控通过?}
+    end
+
+    subgraph Data["数据与消息基础设施 Data"]
+        DB[(订单库 Orders DB)]
+        Cache[(Redis 缓存)]
+        MQ[[事件总线 Event Bus]]
+    end
+
+    Auth --> Order
+    Limit --> Order
+    Inv --> Cache
+    Pay --> MQ
+    Risk -->|通过| DB
+    Risk -.->|拦截告警| MQ
+    DB --> Done([下单成功])

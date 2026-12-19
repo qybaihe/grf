@@ -1,0 +1,10 @@
+flowchart LR
+    Push([Git Push / PR]) --> Build[构建产物<br/>Build & Package]
+    Build --> Test[[单元与集成测试<br/>Unit + E2E Tests]]
+    Test --> Sec{安全扫描通过?<br/>Security Scan}
+    Sec -.->|高危漏洞 Block| Fail([通知修复 Notify])
+    Sec -->|通过 Pass| Stage[预发部署<br/>Staging Deploy]
+    Stage --> Canary{金丝雀指标正常?<br/>Canary 10%}
+    Canary -.->|异常回滚 Rollback| Stage
+    Canary -->|健康 Healthy| Prod[(生产制品库<br/>Artifact Registry)]
+    Prod --> Release((全量发布<br/>Production))

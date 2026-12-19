@@ -35,32 +35,88 @@ pub fn render_png(scene: &Scene, fonts: &FontSet, scale: f64) -> Result<Vec<u8>,
 
     let xf = Transform::from_scale(scale as f32, scale as f32);
 
-    for shape in &scene.clusters {
-        draw_shape(&mut pixmap, shape, xf);
+    if let Some(grid) = &scene.grid {
+        let (minor, major) = crate::render::sketch::grid_path_cmds(scene.width, scene.height, grid);
+        for (cmds, col, w) in [(minor, grid.minor_color, 0.7), (major, grid.major_color, 1.0)] {
+            if let Some(path) = cmds_to_path(&cmds) {
+                stroke_path(&mut pixmap, &path, &StrokeStyle { color: col, width: w, dash: None }, xf);
+            }
+        }
+    }
+
+    for (i, shape) in scene.clusters.iter().enumerate() {
+        if let Some(cfg) = &scene.sketch {
+            draw_sketch_shape(&mut pixmap, shape, i, cfg, "cluster", true, xf);
+        } else {
+            draw_shape(&mut pixmap, shape, xf);
+        }
     }
     for edge in &scene.edges {
         if edge.invisible {
             continue;
         }
         let cmds = crate::render::edge_path_cmds(&edge.points, edge.curve);
-        if let Some(path) = cmds_to_path(&cmds) {
-            stroke_path(&mut pixmap, &path, &edge.stroke, xf);
-        }
-        if let Some(m) = &edge.start_marker {
-            draw_marker(&mut pixmap, m, xf);
-        }
-        if let Some(m) = &edge.end_marker {
-            draw_marker(&mut pixmap, m, xf);
+        if let Some(cfg) = &scene.sketch {
+            let key = format!("edge:{}:{}:{}", edge.id, edge.from, edge.to);
+            for st in crate::render::sketch::sketch_open_path(&key, 0x33, &cmds, &edge.stroke, cfg) {
+                if let Some(path) = cmds_to_path(&st.cmds) {
+                    stroke_path(
+                        &mut pixmap,
+                        &path,
+                        &StrokeStyle { color: st.color, width: st.width, dash: edge.stroke.dash.clone() },
+                        xf,
+                    );
+                }
+            }
+            for (mi, m) in [&edge.start_marker, &edge.end_marker].into_iter().enumerate() {
+                if let Some(m) = m {
+                    let (fill, strokes) = crate::render::sketch::sketch_marker(&key, 0x200 + mi as u64, m, cfg);
+                    if let Some((fcmds, col)) = fill {
+                        if let Some(path) = cmds_to_path(&fcmds) {
+                            fill_path(&mut pixmap, &path, col, xf);
+                        }
+                    }
+                    for st in strokes {
+                        if let Some(path) = cmds_to_path(&st.cmds) {
+                            stroke_path(&mut pixmap, &path, &StrokeStyle { color: st.color, width: st.width, dash: None }, xf);
+                        }
+                    }
+                }
+            }
+        } else {
+            if let Some(path) = cmds_to_path(&cmds) {
+                stroke_path(&mut pixmap, &path, &edge.stroke, xf);
+            }
+            if let Some(m) = &edge.start_marker {
+                draw_marker(&mut pixmap, m, xf);
+            }
+            if let Some(m) = &edge.end_marker {
+                draw_marker(&mut pixmap, m, xf);
+            }
         }
     }
-    for shape in &scene.nodes {
-        draw_shape(&mut pixmap, shape, xf);
+    for (i, shape) in scene.nodes.iter().enumerate() {
+        if let Some(cfg) = &scene.sketch {
+            draw_sketch_shape(&mut pixmap, shape, i, cfg, "node", false, xf);
+        } else {
+            draw_shape(&mut pixmap, shape, xf);
+        }
     }
     for text in &scene.texts {
         if let Some(bg) = text.background {
             if bg.a > 0 {
-                if let Some(path) = rounded_rect_path(&text.bounds, 3.0) {
+                let pad = text.label_padding;
+                let rect = Rect::new(
+                    text.bounds.x - pad,
+                    text.bounds.y - pad,
+                    text.bounds.width + pad * 2.0,
+                    text.bounds.height + pad * 2.0,
+                );
+                if let Some(path) = rounded_rect_path(&rect, text.label_radius) {
                     fill_path(&mut pixmap, &path, bg, xf);
+                    if let Some(border) = &text.label_border {
+                        stroke_path(&mut pixmap, &path, border, xf);
+                    }
                 }
             }
         }
@@ -107,9 +163,106 @@ pub fn render_png(scene: &Scene, fonts: &FontSet, scale: f64) -> Result<Vec<u8>,
         }
     }
 
-    pixmap
-        .encode_png()
-        .map_err(|e| RenderError(format!("PNG encoding failed: {e}")))
+    let width = pixmap.width();
+    let height = pixmap.height();
+    let mut rgba = Vec::with_capacity(pixmap.data().len());
+    for px in pixmap.pixels() {
+        let c = px.demultiply();
+        rgba.extend_from_slice(&[c.red(), c.green(), c.blue(), c.alpha()]);
+    }
+    encode_rgba_png(width, height, &rgba)
+}
+
+const CRC_TABLE: [u32; 256] = {
+    let mut table = [0u32; 256];
+    let mut n = 0usize;
+    while n < 256 {
+        let mut c = n as u32;
+        let mut k = 0;
+        while k < 8 {
+            c = if c & 1 != 0 { 0xedb8_8320 ^ (c >> 1) } else { c >> 1 };
+            k += 1;
+        }
+        table[n] = c;
+        n += 1;
+    }
+    table
+};
+
+fn crc32_update(mut crc: u32, bytes: &[u8]) -> u32 {
+    for &b in bytes {
+        crc = CRC_TABLE[((crc ^ b as u32) & 0xff) as usize] ^ (crc >> 8);
+    }
+    crc
+}
+
+fn write_png_chunk(out: &mut Vec<u8>, kind: &[u8; 4], data: &[u8]) {
+    out.extend_from_slice(&(data.len() as u32).to_be_bytes());
+    out.extend_from_slice(kind);
+    out.extend_from_slice(data);
+    let crc = !crc32_update(crc32_update(!0u32, kind), data);
+    out.extend_from_slice(&crc.to_be_bytes());
+}
+
+fn encode_rgba_png(width: u32, height: u32, rgba: &[u8]) -> Result<Vec<u8>, RenderError> {
+    let stride = width as usize * 4;
+    if rgba.len() != stride.saturating_mul(height as usize) {
+        return Err(RenderError("invalid RGBA buffer length".to_string()));
+    }
+    let mut raw = Vec::with_capacity(rgba.len() + height as usize);
+    let zero_row = vec![0u8; stride];
+    let mut prev: &[u8] = &zero_row;
+    let mut sub_buf = vec![0u8; stride];
+    let mut up_buf = vec![0u8; stride];
+    for row in rgba.chunks_exact(stride) {
+        let (mut sum_none, mut sum_sub, mut sum_up) = (0u64, 0u64, 0u64);
+        for i in 0..stride {
+            let v = row[i];
+            let left = if i >= 4 { row[i - 4] } else { 0 };
+            let s = v.wrapping_sub(left);
+            let u = v.wrapping_sub(prev[i]);
+            sub_buf[i] = s;
+            up_buf[i] = u;
+            sum_none += (v as i8).unsigned_abs() as u64;
+            sum_sub += (s as i8).unsigned_abs() as u64;
+            sum_up += (u as i8).unsigned_abs() as u64;
+        }
+        if sum_none <= sum_sub && sum_none <= sum_up {
+            raw.push(0);
+            raw.extend_from_slice(row);
+        } else if sum_sub <= sum_up {
+            raw.push(1);
+            raw.extend_from_slice(&sub_buf);
+        } else {
+            raw.push(2);
+            raw.extend_from_slice(&up_buf);
+        }
+        prev = row;
+    }
+
+    let mut idat = fdeflate::compress_to_vec(&raw);
+    if idat.len() > fdeflate::StoredOnlyCompressor::<std::io::Cursor<Vec<u8>>>::compressed_size(raw.len()) {
+        let mut sc = fdeflate::StoredOnlyCompressor::new(std::io::Cursor::new(Vec::new()))
+            .map_err(|e| RenderError(format!("PNG encoder init failed: {e}")))?;
+        sc.write_data(&raw)
+            .map_err(|e| RenderError(format!("PNG encode failed: {e}")))?;
+        idat = sc
+            .finish()
+            .map_err(|e| RenderError(format!("PNG finish failed: {e}")))?
+            .into_inner();
+    }
+
+    let mut out = Vec::with_capacity(idat.len() + 64);
+    out.extend_from_slice(b"\x89PNG\r\n\x1a\n");
+    let mut ihdr = [0u8; 13];
+    ihdr[0..4].copy_from_slice(&width.to_be_bytes());
+    ihdr[4..8].copy_from_slice(&height.to_be_bytes());
+    ihdr[8] = 8;
+    ihdr[9] = 6;
+    write_png_chunk(&mut out, b"IHDR", &ihdr);
+    write_png_chunk(&mut out, b"IDAT", &idat);
+    write_png_chunk(&mut out, b"IEND", &[]);
+    Ok(out)
 }
 
 struct GlyphPathBuilder {
@@ -167,6 +320,43 @@ fn draw_missing_glyph(pixmap: &mut Pixmap, pen_x: f32, baseline_y: f32, size_px:
                 ..Stroke::default()
             };
             pixmap.stroke_path(&path, &paint, &stroke, Transform::identity(), None);
+        }
+    }
+}
+
+fn draw_sketch_shape(
+    pixmap: &mut Pixmap,
+    shape: &crate::scene::ShapePrimitive,
+    idx: usize,
+    cfg: &crate::theme::SketchConfig,
+    class: &str,
+    is_cluster: bool,
+    xf: Transform,
+) {
+    let key = shape.id.as_deref().unwrap_or(class);
+    let sk = crate::render::sketch::sketch_shape(
+        key,
+        0x100 + idx as u64,
+        &shape.geometry,
+        shape.fill,
+        shape.stroke.as_ref(),
+        cfg,
+        is_cluster,
+    );
+    if let Some((cmds, col)) = sk.fill {
+        if let Some(path) = cmds_to_path(&cmds) {
+            fill_path(pixmap, &path, col, xf);
+        }
+    }
+    if let Some(h) = sk.hatch {
+        if let Some(path) = cmds_to_path(&h.cmds) {
+            stroke_path(pixmap, &path, &StrokeStyle { color: h.color, width: h.width, dash: None }, xf);
+        }
+    }
+    let dash = shape.stroke.as_ref().and_then(|st| st.dash.clone());
+    for st in sk.strokes {
+        if let Some(path) = cmds_to_path(&st.cmds) {
+            stroke_path(pixmap, &path, &StrokeStyle { color: st.color, width: st.width, dash: dash.clone() }, xf);
         }
     }
 }
