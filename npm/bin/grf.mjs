@@ -8,7 +8,7 @@ if (res.error) {
   console.error(
     `grf native binary not found (${res.error.message}).\n` +
       "Install it in one line:\n" +
-      "  curl -fsSL https://qybaihe.github.io/grf/install.sh | sh -s -- --setup\n" +
+      "  curl -fsSL https://raw.githubusercontent.com/qybaihe/grf/main/install.sh | sh -s -- --setup\n" +
       "Or set GRF_BIN=/path/to/grf"
   );
   process.exit(1);

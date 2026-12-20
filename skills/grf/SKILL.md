@@ -13,11 +13,11 @@ Use `grf` whenever you write, render, or repair a Mermaid **flowchart** (`flowch
 2. If absent, install the SHA-256 verified binary and configure MCP + Skill in one shot:
    - **macOS / Linux**:
      ```sh
-     curl -fsSL https://qybaihe.github.io/grf/install.sh | sh -s -- --setup
+     curl -fsSL https://raw.githubusercontent.com/qybaihe/grf/main/install.sh | sh -s -- --setup
      ```
    - **Windows (PowerShell)**:
      ```powershell
-     $env:GRF_SETUP_ARGS="--setup"; irm https://qybaihe.github.io/grf/install.ps1 | iex
+     $env:GRF_SETUP_ARGS="--setup"; irm https://raw.githubusercontent.com/qybaihe/grf/main/install.ps1 | iex
      ```
 3. Verify immediately: `grf doctor --verify-handshake`.
 

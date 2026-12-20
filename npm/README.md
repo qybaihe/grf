@@ -37,7 +37,7 @@ If `pkg/` WASM artifacts have not been generated yet (e.g. working from a source
 Install the native binary + MCP + Agent Skill in one shot:
 
 ```sh
-curl -fsSL https://qybaihe.github.io/grf/install.sh | sh -s -- --setup
+curl -fsSL https://raw.githubusercontent.com/qybaihe/grf/main/install.sh | sh -s -- --setup
 ```
 
 ## Building WASM from Source

@@ -1,7 +1,7 @@
 # grf Windows installer — verified SHA-256 binary installation + 1-shot Agent MCP/Skill setup
 # Usage:
-#   $env:GRF_SETUP_ARGS="--setup"; irm https://qybaihe.github.io/grf/install.ps1 | iex
-#   $env:GRF_VERSION="v0.1.0"; irm https://qybaihe.github.io/grf/install.ps1 | iex
+#   $env:GRF_SETUP_ARGS="--setup"; irm https://raw.githubusercontent.com/qybaihe/grf/main/install.ps1 | iex
+#   $env:GRF_VERSION="v0.1.0"; irm https://raw.githubusercontent.com/qybaihe/grf/main/install.ps1 | iex
 
 param(
     [switch]$Help,
@@ -24,7 +24,7 @@ if ($Help) {
 grf Windows installer — verified SHA-256 binary installation + 1-shot Agent MCP/Skill setup
 
 Usage:
-  `$env:GRF_SETUP_ARGS="--setup"; irm https://qybaihe.github.io/grf/install.ps1 | iex
+  `$env:GRF_SETUP_ARGS="--setup"; irm https://raw.githubusercontent.com/qybaihe/grf/main/install.ps1 | iex
   .\install.ps1 [-Setup] [-Skill] [-Mcp] [-Client <name>] [-Version <tag>] [-FromLocal <path>] [-Project] [-DryRun] [-Uninstall] [-Help]
 
 Environment variables:

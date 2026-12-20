@@ -11,10 +11,10 @@ usage() {
 grf installer — verified SHA-256 binary installation + 1-shot Agent MCP/Skill setup
 
 Usage:
-  curl -fsSL https://qybaihe.github.io/grf/install.sh | sh -s -- --setup
-  curl -fsSL https://qybaihe.github.io/grf/install.sh | sh -s -- --skill
-  curl -fsSL https://qybaihe.github.io/grf/install.sh | sh -s -- --mcp
-  curl -fsSL https://qybaihe.github.io/grf/install.sh | sh -s -- --setup --version v0.1.0
+  curl -fsSL https://raw.githubusercontent.com/qybaihe/grf/main/install.sh | sh -s -- --setup
+  curl -fsSL https://raw.githubusercontent.com/qybaihe/grf/main/install.sh | sh -s -- --skill
+  curl -fsSL https://raw.githubusercontent.com/qybaihe/grf/main/install.sh | sh -s -- --mcp
+  curl -fsSL https://raw.githubusercontent.com/qybaihe/grf/main/install.sh | sh -s -- --setup --version v0.1.0
   sh install.sh [--setup] [--skill|--mcp|--all] [--client <name>] [--version <tag>]
                 [--from-local <path>] [--project] [--dry-run] [--uninstall] [--help]
 
@@ -156,7 +156,7 @@ else
       ;;
     *)
       echo "Unsupported OS: $OS" >&2
-      echo "For Windows, run: \$env:GRF_SETUP_ARGS=\"--setup\"; irm https://qybaihe.github.io/grf/install.ps1 | iex" >&2
+      echo "For Windows, run: \$env:GRF_SETUP_ARGS=\"--setup\"; irm https://raw.githubusercontent.com/qybaihe/grf/main/install.ps1 | iex" >&2
       echo "Or download from: https://github.com/${REPO}/releases" >&2
       exit 1
       ;;
