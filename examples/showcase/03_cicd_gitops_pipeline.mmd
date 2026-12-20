@@ -1,0 +1,34 @@
+flowchart LR
+    subgraph CI["1. 持续集成 · Continuous Integration"]
+        direction TB
+        Push([代码提交 / PR<br/>Git Push]) --> Lint[[静态检查与单测<br/>Lint & Unit Tests]]
+        Lint --> Build[构建镜像与 SBOM<br/>Build & SBOM]
+    end
+
+    subgraph Sec["2. 供应链安全 · Supply Chain Security"]
+        direction TB
+        Scan{漏洞扫描通过?<br/>CVE Gate?}
+        Block([阻断流水线<br/>Notify Developer])
+        Sign[[镜像签名与推送<br/>Cosign Sign]]
+        Reg[(制品与镜像仓库<br/>OCI Registry)]
+        Scan -.->|高危漏洞 Block| Block
+        Scan -->|通过 Pass| Sign
+        Sign --> Reg
+    end
+
+    subgraph CD["3. GitOps 渐进交付 · GitOps Delivery"]
+        direction TB
+        Sync{{ArgoCD 状态同步<br/>Reconcile Git}}
+        Canary{金丝雀指标健康?<br/>Canary 10%}
+        Rollback[自动回滚版本<br/>Auto Rollback]
+        Promote[全量渐进发布<br/>100% Rollout]
+        Live((生产稳定运行<br/>Production Live))
+        Sync --> Canary
+        Canary -.->|异常熔断 Abort| Rollback
+        Rollback -->|切回稳定版本| Live
+        Canary -->|SLO 达标 Healthy| Promote
+        Promote --> Live
+    end
+
+    Build --> Scan
+    Reg --> Sync

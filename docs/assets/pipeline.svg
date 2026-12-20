@@ -48,11 +48,11 @@
     <rect id="Fix" class="node" x="753.92" y="959" width="174" height="70" rx="2" fill="#f5f5f5" stroke="#858791" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
   <g class="labels">
-    <rect x="632.36" y="935" width="45.61" height="26.37" rx="2" fill="rgba(245,245,245,0.965)" stroke="#d1d2d5" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="629.86" y="936" width="50.61" height="24.37" rx="9" fill="rgba(245,245,245,0.965)" stroke="#d1d2d5" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
     <text id="label-edge:11:label" font-size="13.64" fill="#2d3142"><tspan x="638.86" y="951.96">clean</tspan></text>
-    <rect x="931.45" y="940" width="51.66" height="26.37" rx="2" fill="rgba(245,245,245,0.965)" stroke="#d1d2d5" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="928.95" y="941" width="56.66" height="24.37" rx="9" fill="rgba(245,245,245,0.965)" stroke="#d1d2d5" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
     <text id="label-edge:12:label" font-size="13.64" fill="#2d3142"><tspan x="937.95" y="956.96">issues</tspan></text>
-    <rect x="1221.65" y="693.32" width="66.07" height="26.37" rx="2" fill="rgba(245,245,245,0.965)" stroke="#d1d2d5" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="1219.15" y="694.32" width="71.07" height="24.37" rx="9" fill="rgba(245,245,245,0.965)" stroke="#d1d2d5" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
     <text id="label-edge:13:label" font-size="13.64" fill="#2d3142"><tspan x="1228.15" y="710.28">re-layout</tspan></text>
     <text id="label-Src" font-size="15.5" fill="#2d3142"><tspan x="64.08" y="45.42">Mermaid Source · .mmd /</tspan><tspan x="120.49" y="67.43">flowchart</tspan></text>
     <text id="label-Parse" font-size="15.5" fill="#2d3142"><tspan x="206.77" y="170.42">Parser &amp; AST</tspan><tspan x="159.38" y="192.43">subgraphs · shapes · styles</tspan></text>

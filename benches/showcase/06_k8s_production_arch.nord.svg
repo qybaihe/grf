@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1625" height="710.32" viewBox="0 0 1625 710.32" role="img" font-family="Liberation Sans, Noto Sans SC, Helvetica Neue, Arial, sans-serif">
+  <rect width="100%" height="100%" fill="#2e3440"/>
+  <g class="clusters">
+    <rect id="Cluster" class="cluster" x="350" y="16" width="514.82" height="678.32" rx="8" fill="#373d48" stroke="#424854" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,4"/>
+    <rect id="Observe" class="cluster" x="919.82" y="103" width="689.18" height="504.32" rx="8" fill="#373d48" stroke="#424854" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,4"/>
+    <rect id="Traffic" class="cluster" x="16" y="151" width="279" height="408.32" rx="8" fill="#373d48" stroke="#424854" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,4"/>
+  </g>
+  <g class="edges" fill="none">
+    <path id="edge-0" class="edge" d="M155.5 283.32 L155.5 336.32" stroke="#838995" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M151.1 328.82 L155.5 338.32 M155.5 338.32 L159.9 328.82" stroke="#88c0d0" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-1" class="edge" d="M155.5 404.32 L155.5 457.32" stroke="#838995" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M151.1 449.82 L155.5 459.32 M155.5 459.32 L159.9 449.82" stroke="#88c0d0" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-2" class="edge" d="M553.07 152.32 L553.07 171.82 Q553.07 179.82 561.07 179.82 L575.12 179.82 Q583.12 179.82 583.12 187.82 L583.12 205.32" stroke="#838995" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M578.72 197.82 L583.12 207.32 M583.12 207.32 L587.52 197.82" stroke="#88c0d0" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-3" class="edge" d="M583.12 273.32 L583.12 292.82 Q583.12 300.82 575.12 300.82 L543.22 300.82 Q535.22 300.82 535.22 308.82 L535.22 326.32" stroke="#838995" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M530.82 318.82 L535.22 328.32 M535.22 328.32 L539.62 318.82" stroke="#88c0d0" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-4" class="edge" d="M593.92 273.32 L593.92 292.82 Q593.92 300.82 601.92 300.82 L735.92 300.82 Q743.92 300.82 743.92 308.82 L743.92 326.32" stroke="#838995" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M739.52 318.82 L743.92 328.32 M743.92 328.32 L748.32 318.82" stroke="#88c0d0" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-5" class="edge" d="M535.22 394.32 L535.22 413.82 Q535.22 421.82 543.22 421.82 L550.25 421.82 Q558.25 421.82 558.25 429.82 L558.25 447.32" stroke="#838995" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M553.85 439.82 L558.25 449.32 M558.25 449.32 L562.65 439.82" stroke="#88c0d0" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-6" class="edge" d="M743.92 394.32 L743.92 413.82 Q743.92 421.82 735.92 421.82 L577.05 421.82 Q569.05 421.82 569.05 429.82 L569.05 447.32" stroke="#838995" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M564.65 439.82 L569.05 449.32 M569.05 449.32 L573.45 439.82" stroke="#88c0d0" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-7" class="edge" d="M558.25 515.32 L558.25 534.82 Q558.25 542.82 550.25 542.82 L486.4 542.82 Q478.4 542.82 478.4 550.82 L478.4 578.32" stroke="#838995" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M474 570.82 L478.4 580.32 M478.4 580.32 L482.8 570.82" stroke="#88c0d0" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-8" class="edge" d="M569.05 515.32 L569.05 534.82 Q569.05 542.82 577.05 542.82 L674.1 542.82 Q682.1 542.82 682.1 550.82 L682.1 568.4" stroke="#838995" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M677.7 560.9 L682.1 570.4 M682.1 570.4 L686.5 560.9" stroke="#88c0d0" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-9" class="edge" d="M1256.33 235.32 L1256.33 254.82 Q1256.33 262.82 1248.33 262.82 L1129.22 262.82 Q1121.22 262.82 1121.22 270.82 L1121.22 291.02" stroke="#838995" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M1116.82 283.52 L1121.22 293.02 M1121.22 293.02 L1125.62 283.52" stroke="#88c0d0" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-10" class="edge" d="M1267.13 235.32 L1267.13 254.82 Q1267.13 262.82 1275.13 262.82 L1452.6 262.82 Q1460.6 262.82 1460.6 270.82 L1460.6 336.32" stroke="#838995" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M1456.2 328.82 L1460.6 338.32 M1460.6 338.32 L1465 328.82" stroke="#88c0d0" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-11" class="edge" d="M1115.82 452.32 L1115.82 478.18 Q1115.82 479.82 1114.18 479.82 L1113.81 479.82 Q1112.17 479.82 1112.17 481.46 L1112.17 505.32" stroke="#838995" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M1107.77 497.82 L1112.17 507.32 M1112.17 507.32 L1116.57 497.82" stroke="#88c0d0" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-12" class="edge" d="M155.5 525.32 L243.44 494.93 Q251 492.32 259 492.32 L287 492.32 Q295 492.32 295 500.32 L295 529.32 Q295 537.32 303 537.32 L314.5 537.32 Q322.5 537.32 322.5 529.32 L322.5 74.32 Q322.5 66.32 330.5 66.32 L342 66.32 Q350 66.32 350 74.32 L350 111.32 Q350 119.32 358 119.32 L462.17 119.32 Q470.17 119.32 477.53 116.19 L545.83 87.1" stroke="#838995" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M540.65 94.09 L547.67 86.32 M547.67 86.32 L537.21 85.99" stroke="#88c0d0" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-13" class="edge" d="M749.32 394.32 L819.46 364.45 Q826.82 361.32 834.82 361.32 L856.82 361.32 Q864.82 361.32 864.82 369.32 L864.82 413.82 Q864.82 421.82 872.82 421.82 L884.32 421.82 Q892.32 421.82 892.32 413.82 L892.32 159.32 Q892.32 151.32 900.32 151.32 L911.82 151.32 Q919.82 151.32 919.82 159.32 L919.82 194.32 Q919.82 202.32 927.82 202.32 L1152.23 202.32 Q1160.23 202.32 1167.84 199.85 L1259.83 169.94" stroke="#838995" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3.5"/>
+    <path d="M1254.06 176.44 L1261.73 169.32 M1261.73 169.32 L1251.34 168.07" stroke="#88c0d0" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g class="nodes">
+    <rect id="User" class="node" x="50" y="217.32" width="211" height="66" rx="33" fill="#414858" stroke="#959ba6" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="DNS" class="node" x="61" y="338.32" width="189" height="66" rx="0" fill="#414858" stroke="#959ba6" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M69 338.32 L69 404.32 M242 338.32 L242 404.32" fill="none" stroke="#959ba6" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon id="Ing" class="node" points="75.84,459.32 235.16,459.32 251,492.32 235.16,525.32 75.84,525.32 60,492.32" fill="#3b4252" stroke="#959ba6" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Svc" class="node" x="470.17" y="86.32" width="155" height="66" rx="6" fill="#3b4252" stroke="#959ba6" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Deploy" class="node" x="487.52" y="207.32" width="202" height="66" rx="0" fill="#414858" stroke="#959ba6" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M495.52 207.32 L495.52 273.32 M681.52 207.32 L681.52 273.32" fill="none" stroke="#959ba6" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="PodA" class="node" x="437.82" y="328.32" width="184" height="66" rx="6" fill="#3b4252" stroke="#959ba6" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="PodB" class="node" x="671.82" y="328.32" width="155" height="66" rx="6" fill="#3b4252" stroke="#959ba6" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon id="Mount" class="node" points="483.31,449.32 661.15,449.32 643.99,515.32 466.15,515.32" fill="#3b4252" stroke="#959ba6" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="CM" class="node" x="388" y="580.32" width="170" height="66" rx="6" fill="#3b4252" stroke="#959ba6" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="PVC" class="node" d="M608 582.36 L608 644.28 C608 650.93 643.59 656.32 687.5 656.32 C731.41 656.32 767 650.93 767 644.28 L767 582.36 C767 575.71 731.41 570.32 687.5 570.32 C643.59 570.32 608 575.71 608 582.36 Z" fill="#3b4252" stroke="#959ba6" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M608 582.36 C608 589.01 643.59 594.4 687.5 594.4 C731.41 594.4 767 589.01 767 582.36" fill="none" stroke="#959ba6" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Prom" class="node" x="1160.23" y="169.32" width="203" height="66" rx="0" fill="#414858" stroke="#959ba6" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M1168.23 169.32 L1168.23 235.32 M1355.23 169.32 L1355.23 235.32" fill="none" stroke="#959ba6" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon id="HPA" class="node" points="1115.82,290.32 1277.82,371.32 1115.82,452.32 953.82,371.32" fill="#424d5d" stroke="#88c0d0" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Alert" class="node" x="1357" y="338.32" width="218" height="66" rx="33" fill="#414858" stroke="#959ba6" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Scale" class="node" x="1005.17" y="507.32" width="214" height="66" rx="33" fill="#414858" stroke="#959ba6" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g class="labels">
+    <rect x="468.08" y="20.5" width="278.66" height="27.32" rx="4" fill="rgba(46,52,64,0.882)"/>
+    <text id="label-Cluster:title" font-size="14.73" fill="#a2a8b3"><tspan x="471.58" y="39.31">2. 工作负载与存储 · Workloads &amp; Storage</tspan></text>
+    <rect x="1127.95" y="107.5" width="272.92" height="27.32" rx="4" fill="rgba(46,52,64,0.882)"/>
+    <text id="label-Observe:title" font-size="14.73" fill="#a2a8b3"><tspan x="1131.45" y="126.31">3. 监控与弹性伸缩 · Observability &amp; HPA</tspan></text>
+    <rect x="68.13" y="155.5" width="174.74" height="27.32" rx="4" fill="rgba(46,52,64,0.882)"/>
+    <text id="label-Traffic:title" font-size="14.73" fill="#a2a8b3"><tspan x="71.63" y="174.31">1. 流量入口 · Edge Traffic</tspan></text>
+    <rect x="1080.22" y="466.91" width="67.56" height="25.82" rx="4" fill="rgba(66,72,84,0.957)" stroke="#424854" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:11:label" font-size="13.64" fill="#b1b7c2"><tspan x="1086.72" y="483.6">触发伸缩</tspan></text>
+    <rect x="895.82" y="259.66" width="91.81" height="25.82" rx="4" fill="rgba(66,72,84,0.957)" stroke="#424854" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:13:label" font-size="13.64" fill="#b1b7c2"><tspan x="902.32" y="276.35">暴露 /metrics</tspan></text>
+    <text id="label-User" font-size="15.5" fill="#d8dee9"><tspan x="94.79" y="245.05">外部 HTTPS 流量</tspan><tspan x="129.22" y="266.44">Internet</tspan></text>
+    <text id="label-DNS" font-size="15.5" fill="#d8dee9"><tspan x="103.83" y="366.05">全球 DNS 解析</tspan><tspan x="87.43" y="387.44">Route 53 / DNSPod</tspan></text>
+    <text id="label-Ing" font-size="15.5" fill="#d8dee9"><tspan x="94.34" y="487.05">Ingress Controller</tspan><tspan x="114.6" y="508.44">TLS &amp; WAF</tspan></text>
+    <text id="label-Svc" font-size="15.5" fill="#d8dee9"><tspan x="488.68" y="114.05">Service 服务发现</tspan><tspan x="492.98" y="135.44">ClusterIP / DNS</tspan></text>
+    <text id="label-Deploy" font-size="15.5" fill="#d8dee9"><tspan x="514.01" y="235.05">Deployment 滚动发布</tspan><tspan x="551.04" y="256.44">ReplicaSet</tspan></text>
+    <text id="label-PodA" font-size="15.5" fill="#d8dee9"><tspan x="498.37" y="356.05">业务 Pod</tspan><tspan x="456.15" y="377.44">Liveness / Readiness</tspan></text>
+    <text id="label-PodB" font-size="15.5" fill="#d8dee9"><tspan x="702.37" y="356.05">弹性副本 Pod</tspan><tspan x="690.29" y="377.44">Ready Endpoints</tspan></text>
+    <text id="label-Mount" font-size="15.5" fill="#d8dee9"><tspan x="501.65" y="477.05">配置注入与卷挂载</tspan><tspan x="514.11" y="498.44">Inject &amp; Mount</tspan></text>
+    <text id="label-CM" font-size="15.5" fill="#d8dee9"><tspan x="406.66" y="608.05">ConfigMap / Secret</tspan><tspan x="416.14" y="629.44">External Secrets</tspan></text>
+    <text id="label-PVC" font-size="15.5" fill="#d8dee9"><tspan x="646.16" y="614.67">PVC 持久卷</tspan><tspan x="632.79" y="636.06">Stateful Volume</tspan></text>
+    <text id="label-Prom" font-size="15.5" fill="#d8dee9"><tspan x="1186.79" y="197.05">Prometheus 指标采集</tspan><tspan x="1202.73" y="218.44">Metrics &amp; Probes</tspan></text>
+    <text id="label-HPA" font-size="15.5" fill="#d8dee9"><tspan x="1054.67" y="366.05">CPU / QPS 超限?</tspan><tspan x="1061.12" y="387.44">HPA Autoscaler</tspan></text>
+    <text id="label-Alert" font-size="15.5" fill="#d8dee9"><tspan x="1401.83" y="366.05">Alertmanager 告警</tspan><tspan x="1406.13" y="387.44">Pager / Webhook</tspan></text>
+    <text id="label-Scale" font-size="15.5" fill="#d8dee9"><tspan x="1050.17" y="535.05">下发副本扩缩指令</tspan><tspan x="1053.15" y="556.44">Scale ReplicaSet</tspan></text>
+  </g>
+</svg>

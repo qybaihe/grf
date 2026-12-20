@@ -1,0 +1,41 @@
+flowchart LR
+    subgraph Edge["1. 接入治理 · Edge & Security"]
+        direction TB
+        Client([客户端请求<br/>App / Web]) --> GW{{API 网关<br/>API Gateway}}
+        GW --> Auth[[统一鉴权<br/>JWT Auth]]
+        Auth --> Rate[滑动窗口限流<br/>Rate Limiter]
+    end
+
+    subgraph Backend["2. 核心微服务与基础设施 · Services & Infra"]
+        direction TB
+        Order[订单服务<br/>Order Service]
+        Promo[营销计价服务<br/>Promotion]
+        Inv[库存服务<br/>Inventory]
+        Check{库存与风控<br/>校验通过?}
+        Pay[支付服务<br/>Payment Service]
+        Done([交易完成<br/>Order Confirmed])
+        Reject([取消订单并释放库存])
+        MQ[[RocketMQ / Kafka<br/>事务消息总线]]
+        Fulfill[履约与物流通知<br/>Fulfillment]
+
+        subgraph Storage["数据存储 · Persistence"]
+            direction TB
+            Cache[(Redis 库存缓存)]
+            DB[(MySQL 订单库)]
+            Cache -->|异步落库 / 回源| DB
+        end
+
+        Order --> Promo
+        Promo --> Inv
+        Inv --> Check
+        Check -->|通过 Pass| Pay
+        Check -.->|拒绝 Reject| Reject
+        Pay -->|支付成功 Paid| Done
+        Pay -.->|超时关单 Cancel| Reject
+        Inv --> Cache
+        Order --> DB
+        Pay --> MQ
+        MQ --> Fulfill
+    end
+
+    Rate --> Order

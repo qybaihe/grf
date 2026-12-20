@@ -1,0 +1,39 @@
+flowchart LR
+    subgraph Intake["1. 查询理解 · Query Intake"]
+        direction TB
+        User([用户提问<br/>User Query]) --> Rewrite[[查询改写与扩展<br/>Query Rewrite]]
+    end
+
+    subgraph Retrieval["2. 混合检索 · Hybrid Retrieval"]
+        direction TB
+        Hybrid{{多路召回调度<br/>Hybrid Search}}
+        Vec[(向量数据库<br/>Vector DB)]
+        BM25[(全文倒排索引<br/>BM25 Index)]
+        Fusion[倒数排名融合<br/>RRF Fusion]
+        Rerank[[交叉编码器重排<br/>Rerank Top-K]]
+        Hybrid --> Vec
+        Hybrid --> BM25
+        Vec --> Fusion
+        BM25 --> Fusion
+        Fusion --> Rerank
+    end
+
+    subgraph Agent["3. 推理与核查 · Agent & Grounding"]
+        direction TB
+        NeedTool{需要外部工具?<br/>Tool Call?}
+        Tool[[工具调用执行<br/>Search / SQL / API]]
+        LLM[大模型生成<br/>LLM Generation]
+        Verify{事实核查与引用<br/>Grounded?}
+        Cite([带引用回答<br/>Cited Answer])
+        Audit[(对话与引用日志<br/>Citation Store)]
+        NeedTool -->|是 Yes| Tool
+        NeedTool -->|否 No| LLM
+        Tool --> LLM
+        LLM --> Verify
+        Verify -.->|存疑重试 Retry| LLM
+        Verify -->|通过 Pass| Cite
+        Cite --> Audit
+    end
+
+    Rewrite --> Hybrid
+    Rerank --> NeedTool

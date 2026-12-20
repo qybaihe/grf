@@ -151,17 +151,47 @@ pub fn render_png(scene: &Scene, fonts: &FontSet, scale: f64) -> Result<Vec<u8>,
             draw_shape(&mut pixmap, shape, xf);
         }
     }
-    for text in &scene.texts {
+    for (ti, text) in scene.texts.iter().enumerate() {
         if let Some(bg) = text.background {
             if bg.a > 0 {
-                let pad = text.label_padding;
+                let px = text.label_pad_x;
+                let py = text.label_pad_y;
                 let rect = Rect::new(
-                    text.bounds.x - pad,
-                    text.bounds.y - pad,
-                    text.bounds.width + pad * 2.0,
-                    text.bounds.height + pad * 2.0,
+                    text.bounds.x - px,
+                    text.bounds.y - py,
+                    text.bounds.width + px * 2.0,
+                    text.bounds.height + py * 2.0,
                 );
-                if let Some(path) = rounded_rect_path(&rect, text.label_radius) {
+                if let (Some(cfg), Some(border)) = (&scene.sketch, &text.label_border) {
+                    let sk = crate::render::sketch::sketch_pill(
+                        text.id.as_deref().unwrap_or("pill"),
+                        ti as u64,
+                        rect,
+                        text.label_radius,
+                        bg,
+                        border,
+                        cfg,
+                    );
+                    if let Some((cmds, col)) = sk.fill {
+                        if let Some(path) = cmds_to_path(&cmds) {
+                            fill_path(&mut pixmap, &path, col, xf);
+                        }
+                    }
+                    for st in sk.strokes {
+                        if let Some(path) = cmds_to_path(&st.cmds) {
+                            stroke_path(
+                                &mut pixmap,
+                                &path,
+                                &StrokeStyle {
+                                    color: st.color,
+                                    width: st.width,
+                                    dash: None,
+                                },
+                                xf,
+                            );
+                        }
+                    }
+                } else if let Some(path) = rounded_rect_path(&rect, text.label_radius) {
                     fill_path(&mut pixmap, &path, bg, xf);
                     if let Some(border) = &text.label_border {
                         stroke_path(&mut pixmap, &path, border, xf);

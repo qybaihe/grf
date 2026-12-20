@@ -1,0 +1,38 @@
+flowchart LR
+    subgraph Traffic["1. 流量入口 · Edge Traffic"]
+        direction TB
+        User([外部 HTTPS 流量<br/>Internet]) --> DNS[[全球 DNS 解析<br/>Route 53 / DNSPod]]
+        DNS --> Ing{{Ingress Controller<br/>TLS & WAF}}
+    end
+
+    subgraph Cluster["2. 工作负载与存储 · Workloads & Storage"]
+        direction TB
+        Svc[Service 服务发现<br/>ClusterIP / DNS]
+        Deploy[[Deployment 滚动发布<br/>ReplicaSet]]
+        PodA[业务 Pod<br/>Liveness / Readiness]
+        PodB[弹性副本 Pod<br/>Ready Endpoints]
+        Mount[/配置注入与卷挂载<br/>Inject & Mount/]
+        CM[ConfigMap / Secret<br/>External Secrets]
+        PVC[(PVC 持久卷<br/>Stateful Volume)]
+        Svc --> Deploy
+        Deploy --> PodA
+        Deploy --> PodB
+        PodA --> Mount
+        PodB --> Mount
+        Mount --> CM
+        Mount --> PVC
+    end
+
+    subgraph Observe["3. 监控与弹性伸缩 · Observability & HPA"]
+        direction TB
+        Prom[[Prometheus 指标采集<br/>Metrics & Probes]]
+        HPA{CPU / QPS 超限?<br/>HPA Autoscaler}
+        Alert([Alertmanager 告警<br/>Pager / Webhook])
+        Scale([下发副本扩缩指令<br/>Scale ReplicaSet])
+        Prom --> HPA
+        Prom --> Alert
+        HPA -->|触发伸缩| Scale
+    end
+
+    Ing --> Svc
+    PodB -.->|暴露 /metrics| Prom

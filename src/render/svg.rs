@@ -124,27 +124,66 @@ pub fn render_svg(scene: &Scene) -> String {
 
     if !scene.texts.is_empty() {
         s.push_str("  <g class=\"labels\">\n");
-        for t in &scene.texts {
+        for (ti, t) in scene.texts.iter().enumerate() {
             if let Some(bg) = t.background {
                 if bg.a > 0 {
-                    let pad = t.label_padding;
-                    let stroke_attr = t
-                        .label_border
-                        .as_ref()
-                        .map(stroke_attrs)
-                        .unwrap_or_default();
-                    let _ = write!(
-                        s,
-                        r##"    <rect x="{}" y="{}" width="{}" height="{}" rx="{}" fill="{}"{}/>"##,
-                        fmt_num(t.bounds.x - pad),
-                        fmt_num(t.bounds.y - pad),
-                        fmt_num(t.bounds.width + pad * 2.0),
-                        fmt_num(t.bounds.height + pad * 2.0),
-                        fmt_num(t.label_radius),
-                        bg.to_css(),
-                        stroke_attr,
+                    let px = t.label_pad_x;
+                    let py = t.label_pad_y;
+                    let rect = Rect::new(
+                        t.bounds.x - px,
+                        t.bounds.y - py,
+                        t.bounds.width + px * 2.0,
+                        t.bounds.height + py * 2.0,
                     );
-                    s.push('\n');
+                    if let (Some(cfg), Some(border)) = (&scene.sketch, &t.label_border) {
+                        let sk = crate::render::sketch::sketch_pill(
+                            t.id.as_deref().unwrap_or("pill"),
+                            ti as u64,
+                            rect,
+                            t.label_radius,
+                            bg,
+                            border,
+                            cfg,
+                        );
+                        if let Some((cmds, col)) = sk.fill {
+                            let _ = writeln!(
+                                s,
+                                r##"    <path class="label-bg" d="{}" fill="{}" stroke="none"/>"##,
+                                path_to_svg(&cmds),
+                                col.to_css(),
+                            );
+                        }
+                        for st in sk.strokes {
+                            let _ = writeln!(
+                                s,
+                                r##"    <path class="label-border" d="{}" fill="none"{}/>"##,
+                                path_to_svg(&st.cmds),
+                                stroke_attrs(&StrokeStyle {
+                                    color: st.color,
+                                    width: st.width,
+                                    dash: None,
+                                }),
+                            );
+                        }
+                    } else {
+                        let stroke_attr = t
+                            .label_border
+                            .as_ref()
+                            .map(stroke_attrs)
+                            .unwrap_or_default();
+                        let _ = write!(
+                            s,
+                            r##"    <rect x="{}" y="{}" width="{}" height="{}" rx="{}" fill="{}"{}/>"##,
+                            fmt_num(rect.x),
+                            fmt_num(rect.y),
+                            fmt_num(rect.width),
+                            fmt_num(rect.height),
+                            fmt_num(t.label_radius),
+                            bg.to_css(),
+                            stroke_attr,
+                        );
+                        s.push('\n');
+                    }
                 }
             }
             let id_attr =
@@ -223,16 +262,9 @@ fn write_shape(s: &mut String, shape: &ShapePrimitive, class: &str) {
             );
         }
         DrawGeometry::Polygon(pts) => {
-            let points = pts
-                .iter()
-                .map(|p| format!("{},{}", fmt_num(p.x), fmt_num(p.y)))
-                .collect::<Vec<_>>()
-                .join(" ");
-            let _ = write!(
-                s,
-                r##"    <polygon{} class="{}" points="{}"{}{}/>"##,
-                id_attr, class, points, fill_attr, stroke_attr,
-            );
+            let _ = write!(s, r##"    <polygon{} class="{}" points=""##, id_attr, class);
+            write_points(s, pts);
+            let _ = write!(s, r##""{fill_attr}{stroke_attr}/>"##);
         }
         DrawGeometry::Ellipse { center, rx, ry } => {
             let _ = write!(
@@ -358,16 +390,9 @@ fn write_sketch_marker(
 fn write_marker(s: &mut String, marker: &MarkerKind) {
     match marker {
         MarkerKind::Triangle { points: pts, fill } => {
-            let points = pts
-                .iter()
-                .map(|p| format!("{},{}", fmt_num(p.x), fmt_num(p.y)))
-                .collect::<Vec<_>>()
-                .join(" ");
-            let _ = writeln!(
-                s,
-                r##"    <polygon points="{points}" fill="{}" stroke="none"/>"##,
-                fill.to_css()
-            );
+            s.push_str("    <polygon points=\"");
+            write_points(s, pts);
+            let _ = writeln!(s, r##"" fill="{}" stroke="none"/>"##, fill.to_css());
         }
         MarkerKind::Circle {
             center,
@@ -409,6 +434,15 @@ fn write_marker(s: &mut String, marker: &MarkerKind) {
     }
 }
 
+fn write_points(s: &mut String, pts: &[Point]) {
+    for (i, p) in pts.iter().enumerate() {
+        if i > 0 {
+            s.push(' ');
+        }
+        let _ = write!(s, "{},{}", fmt_num(p.x), fmt_num(p.y));
+    }
+}
+
 fn stroke_attrs(stroke: &StrokeStyle) -> String {
     let mut out = format!(
         r##" stroke="{}" stroke-width="{}" stroke-linecap="round" stroke-linejoin="round""##,
@@ -417,12 +451,14 @@ fn stroke_attrs(stroke: &StrokeStyle) -> String {
     );
     if let Some(dash) = &stroke.dash {
         if !dash.is_empty() {
-            let d = dash
-                .iter()
-                .map(|&v| fmt_num(v))
-                .collect::<Vec<_>>()
-                .join(",");
-            let _ = write!(out, r##" stroke-dasharray="{d}""##);
+            out.push_str(" stroke-dasharray=\"");
+            for (i, &v) in dash.iter().enumerate() {
+                if i > 0 {
+                    out.push(',');
+                }
+                out.push_str(&fmt_num(v));
+            }
+            out.push('"');
         }
     }
     out

@@ -1,0 +1,37 @@
+flowchart LR
+    subgraph Entry["1. 流量入口 · API Entry"]
+        direction TB
+        Req([下游 API 调用<br/>API Request]) --> Quota[(租户配额计数<br/>Tenant Quota)]
+    end
+
+    subgraph FSM["2. 限流熔断与降级 · Rate Limit & Breaker"]
+        direction TB
+        Limit{滑动窗口限流<br/>允许通过?}
+        Reject([快速拒绝 429<br/>Too Many Requests])
+        Closed((Closed 闭合<br/>正常调用))
+        Metrics{滑动窗口统计<br/>失败率超 50%?}
+        Open([Open 熔断<br/>快速失败])
+        Half{Half-Open 半开<br/>探测成功?}
+        Degrade[[Fallback 降级策略<br/>缓存 / 默认值]]
+        Resp([返回降级响应<br/>Degraded Response])
+        Limit -.->|超限 Throttle| Reject
+        Limit -->|放行 Allow| Closed
+        Closed --> Metrics
+        Metrics -->|达到上限 Trip| Open
+        Metrics -.->|正常保持| Closed
+        Open -->|冷却超时| Half
+        Half -.->|探测失败| Open
+        Half -->|连续成功 Reset| Closed
+        Open -.->|熔断降级| Degrade
+        Degrade --> Resp
+    end
+
+    subgraph Observe["3. 告警与观测 · Alerting"]
+        direction TB
+        Alarm([熔断降级告警通知<br/>Pager / Webhook])
+        Dash[[熔断器指标看板<br/>Breaker Dashboard]]
+        Alarm --> Dash
+    end
+
+    Quota --> Limit
+    Resp -.->|触发告警| Alarm

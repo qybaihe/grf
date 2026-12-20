@@ -1373,7 +1373,8 @@ fn check_low_contrast(
                 .and_then(Color::parse)
                 .unwrap_or(theme.cluster_text);
             let title_bg = if theme.cluster_title_halo {
-                composite_over(Color::rgba(canvas.r, canvas.g, canvas.b, 225), eff_fill)
+                let a = if theme.cluster_header_left { 242 } else { 225 };
+                composite_over(Color::rgba(canvas.r, canvas.g, canvas.b, a), eff_fill)
             } else {
                 eff_fill
             };

@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1622.82" height="773.91" viewBox="0 0 1622.82 773.91" role="img" font-family="Liberation Sans, Noto Sans SC, Helvetica Neue, Arial, sans-serif">
+  <rect width="100%" height="100%" fill="#f5f5f5"/>
+  <g class="clusters">
+    <rect id="Compute" class="cluster" x="345" y="16" width="692.61" height="741.91" rx="2" fill="#ececec" stroke="#b3b4b9" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Serving" class="cluster" x="1092.61" y="166" width="514.2" height="441.91" rx="2" fill="#ececec" stroke="#b3b4b9" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Source" class="cluster" x="16" y="93" width="274" height="587.91" rx="2" fill="#ececec" stroke="#b3b4b9" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g class="edges" fill="none">
+    <path id="edge-0" class="edge" d="M153 250.91 L153 303.91" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M148.6 296.41 L153 305.91 M153 305.91 L157.4 296.41" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-1" class="edge" d="M153 375.91 L153 428.91" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M148.6 421.41 L153 430.91 M153 430.91 L157.4 421.41" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-2" class="edge" d="M153 500.91 L153 553.91" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M148.6 546.41 L153 555.91 M153 555.91 L157.4 546.41" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-3" class="edge" d="M580.34 156.91 L580.34 177.63 Q580.34 184.41 587.12 184.41 L588.62 184.41 Q595.4 184.41 595.4 191.19 L595.4 209.91" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M591 202.41 L595.4 211.91 M595.4 211.91 L599.8 202.41" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-4" class="edge" d="M595.4 281.91 L595.4 301.41 Q595.4 309.41 587.4 309.41 L491.4 309.41 Q483.4 309.41 483.4 317.41 L483.4 334.98" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M479 327.48 L483.4 336.98 M483.4 336.98 L487.8 327.48" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-5" class="edge" d="M606.2 281.91 L606.2 301.41 Q606.2 309.41 614.2 309.41 L774.82 309.41 Q782.82 309.41 782.82 317.41 L782.82 334.98" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M778.42 327.48 L782.82 336.98 M782.82 336.98 L787.22 327.48" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-6" class="edge" d="M782.82 427.84 L782.82 447.41 Q782.82 455.41 774.82 455.41 L687.16 455.41 Q679.16 455.41 679.16 463.41 L679.16 491.41" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M674.76 483.91 L679.16 493.41 M679.16 493.41 L683.56 483.91" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-7" class="edge" d="M793.62 427.84 L793.62 447.41 Q793.62 455.41 801.62 455.41 L907.21 455.41 Q915.21 455.41 915.21 463.41 L915.21 481" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M910.81 473.5 L915.21 483 M915.21 483 L919.61 473.5" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-8" class="edge" d="M673.76 563.41 L673.76 599.96 Q673.76 601.41 672.31 601.41 L671.98 601.41 Q670.53 601.41 670.53 602.86 L670.53 626.91" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M666.13 619.41 L670.53 628.91 M670.53 628.91 L674.93 619.41" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-9" class="edge" d="M1343.64 323.84 L1343.64 343.41 Q1343.64 351.41 1335.64 351.41 L1261.54 351.41 Q1253.54 351.41 1253.54 359.41 L1253.54 376.91" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M1249.14 369.41 L1253.54 378.91 M1253.54 378.91 L1257.94 369.41" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-10" class="edge" d="M1354.44 323.84 L1354.44 343.41 Q1354.44 351.41 1362.44 351.41 L1476.92 351.41 Q1484.92 351.41 1484.92 359.41 L1484.92 376.91" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M1480.52 369.41 L1484.92 378.91 M1484.92 378.91 L1489.32 369.41" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-11" class="edge" d="M1248.14 448.91 L1248.14 475.27 Q1248.14 476.41 1247 476.41 L1246.75 476.41 Q1245.61 476.41 1245.61 477.55 L1245.61 501.91" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M1241.21 494.41 L1245.61 503.91 M1245.61 503.91 L1250.01 494.41" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-12" class="edge" d="M153 646.91 L248.68 604.64 Q256 601.41 264 601.41 L282 601.41 Q290 601.41 290 609.41 L290 650.91 Q290 658.91 298 658.91 L309.5 658.91 Q317.5 658.91 317.5 650.91 L317.5 74.91 Q317.5 66.91 325.5 66.91 L337 66.91 Q345 66.91 345 74.91 L345 113.91 Q345 121.91 353 121.91 L480.44 121.91 Q488.44 121.91 495.86 118.91 L573.09 87.66" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M567.78 94.55 L574.94 86.91 M574.94 86.91 L564.48 86.39" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-13" class="edge" d="M670.53 719.91 L758.31 677.87 Q765.53 674.41 773.53 674.41 L1029.61 674.41 Q1037.61 674.41 1037.61 682.41 L1037.61 725.91 Q1037.61 733.91 1045.61 733.91 L1057.11 733.91 Q1065.11 733.91 1065.11 725.91 L1065.11 222.91 Q1065.11 214.91 1073.11 214.91 L1084.61 214.91 Q1092.61 214.91 1092.61 222.91 L1092.61 270.41 Q1092.61 278.41 1100.61 278.41 L1241.04 278.41 Q1249.04 278.41 1256.32 275.1 L1347.22 233.74" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M1342.22 240.85 L1349.04 232.91 M1349.04 232.91 L1338.57 232.84" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g class="nodes">
+    <path id="MySQL" class="node" d="M74 172.65 L74 238.17 C74 245.21 109.37 250.91 153 250.91 C196.63 250.91 232 245.21 232 238.17 L232 172.65 C232 165.61 196.63 159.91 153 159.91 C109.37 159.91 74 165.61 74 172.65 Z" fill="#ececec" stroke="#7d8089" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M74 172.65 C74 179.69 109.37 185.39 153 185.39 C196.63 185.39 232 179.69 232 172.65" fill="none" stroke="#7d8089" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Binlog" class="node" x="70" y="305.91" width="166" height="70" rx="0" fill="#f5f5f5" stroke="#858791" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M78 305.91 L78 375.91 M228 305.91 L228 375.91" fill="none" stroke="#858791" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Schema" class="node" x="65.5" y="430.91" width="175" height="70" rx="0" fill="#f5f5f5" stroke="#858791" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M73.5 430.91 L73.5 500.91 M232.5 430.91 L232.5 500.91" fill="none" stroke="#858791" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="ODS" class="node" d="M50 568.65 L50 634.17 C50 641.21 96.11 646.91 153 646.91 C209.89 646.91 256 641.21 256 634.17 L256 568.65 C256 561.61 209.89 555.91 153 555.91 C96.11 555.91 50 561.61 50 568.65 Z" fill="#ececec" stroke="#7d8089" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M50 568.65 C50 575.69 96.11 581.39 153 581.39 C209.89 581.39 256 575.69 256 568.65" fill="none" stroke="#7d8089" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon id="Clean" class="node" points="505.24,86.91 644.64,86.91 661.44,121.91 644.64,156.91 505.24,156.91 488.44,121.91" fill="#f5f5f5" stroke="#858791" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Join" class="node" x="514.8" y="211.91" width="172" height="70" rx="0" fill="#f5f5f5" stroke="#858791" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M522.8 211.91 L522.8 281.91 M678.8 211.91 L678.8 281.91" fill="none" stroke="#858791" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="Dim" class="node" d="M383 349.65 L383 415.17 C383 422.21 425.53 427.91 478 427.91 C530.47 427.91 573 422.21 573 415.17 L573 349.65 C573 342.61 530.47 336.91 478 336.91 C425.53 336.91 383 342.61 383 349.65 Z" fill="#ececec" stroke="#7d8089" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M383 349.65 C383 356.69 425.53 362.39 478 362.39 C530.47 362.39 573 356.69 573 349.65" fill="none" stroke="#7d8089" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="DWD" class="node" d="M694.72 349.65 L694.72 415.17 C694.72 422.21 736.58 427.91 788.22 427.91 C839.86 427.91 881.72 422.21 881.72 415.17 L881.72 349.65 C881.72 342.61 839.86 336.91 788.22 336.91 C736.58 336.91 694.72 342.61 694.72 349.65 Z" fill="#ececec" stroke="#7d8089" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M694.72 349.65 C694.72 356.69 736.58 362.39 788.22 362.39 C839.86 362.39 881.72 356.69 881.72 349.65" fill="none" stroke="#7d8089" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Agg" class="node" x="581.76" y="493.41" width="184" height="70" rx="2" fill="#f5f5f5" stroke="#858791" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="Ice" class="node" d="M841.61 495.65 L841.61 561.17 C841.61 568.21 876.98 573.91 920.61 573.91 C964.24 573.91 999.61 568.21 999.61 561.17 L999.61 495.65 C999.61 488.61 964.24 482.91 920.61 482.91 C876.98 482.91 841.61 488.61 841.61 495.65 Z" fill="#ececec" stroke="#7d8089" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M841.61 495.65 C841.61 502.69 876.98 508.39 920.61 508.39 C964.24 508.39 999.61 502.69 999.61 495.65" fill="none" stroke="#7d8089" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="DWS" class="node" d="M575.53 641.65 L575.53 707.17 C575.53 714.21 618.06 719.91 670.53 719.91 C723 719.91 765.53 714.21 765.53 707.17 L765.53 641.65 C765.53 634.61 723 628.91 670.53 628.91 C618.06 628.91 575.53 634.61 575.53 641.65 Z" fill="#ececec" stroke="#7d8089" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M575.53 641.65 C575.53 648.69 618.06 654.39 670.53 654.39 C723 654.39 765.53 648.69 765.53 641.65" fill="none" stroke="#7d8089" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="CH" class="node" d="M1249.04 245.65 L1249.04 311.17 C1249.04 318.21 1293.81 323.91 1349.04 323.91 C1404.27 323.91 1449.04 318.21 1449.04 311.17 L1449.04 245.65 C1449.04 238.61 1404.27 232.91 1349.04 232.91 C1293.81 232.91 1249.04 238.61 1249.04 245.65 Z" fill="#ececec" stroke="#7d8089" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M1249.04 245.65 C1249.04 252.69 1293.81 258.39 1349.04 258.39 C1404.27 258.39 1449.04 252.69 1449.04 245.65" fill="none" stroke="#7d8089" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="API" class="node" x="1158.64" y="378.91" width="179" height="70" rx="0" fill="#f5f5f5" stroke="#858791" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M1166.64 378.91 L1166.64 448.91 M1329.64 378.91 L1329.64 448.91" fill="none" stroke="#858791" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="BI" class="node" x="1126.61" y="503.91" width="238" height="70" rx="35" fill="#ececec" stroke="#7d8089" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Anomaly" class="node" x="1407.82" y="378.91" width="165" height="70" rx="2" fill="#f5f5f5" stroke="#858791" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g class="labels">
+    <rect x="592.48" y="20.5" width="197.65" height="27.91" rx="4" fill="rgba(245,245,245,0.882)"/>
+    <text id="label-Compute:title" font-size="14.73" fill="#4f5d75"><tspan x="595.98" y="39.61">2. 实时计算 · Flink Streaming</tspan></text>
+    <rect x="1266.44" y="170.5" width="166.56" height="27.91" rx="4" fill="rgba(245,245,245,0.882)"/>
+    <text id="label-Serving:title" font-size="14.73" fill="#4f5d75"><tspan x="1269.94" y="189.61">3. 数仓服务 · OLAP &amp; BI</tspan></text>
+    <rect x="57.44" y="97.5" width="191.11" height="27.91" rx="4" fill="rgba(245,245,245,0.882)"/>
+    <text id="label-Source:title" font-size="14.73" fill="#4f5d75"><tspan x="60.94" y="116.61">1. 实时采集 · CDC Ingestion</tspan></text>
+    <text id="label-MySQL" font-size="15.5" fill="#2d3142"><tspan x="101.76" y="206.84">MySQL 业务库</tspan><tspan x="106.05" y="228.85">OLTP Source</tspan></text>
+    <text id="label-Binlog" font-size="15.5" fill="#2d3142"><tspan x="99.16" y="335.33">Debezium CDC</tspan><tspan x="98.3" y="357.34">Binlog 增量采集</tspan></text>
+    <text id="label-Schema" font-size="15.5" fill="#2d3142"><tspan x="93.99" y="460.33">Schema Registry</tspan><tspan x="103.91" y="482.34">Avro 格式校验</tspan></text>
+    <text id="label-ODS" font-size="15.5" fill="#2d3142"><tspan x="88.83" y="602.84">Kafka ODS 原始层</tspan><tspan x="77.6" y="624.85">Change Data Capture</tspan></text>
+    <text id="label-Clean" font-size="15.5" fill="#2d3142"><tspan x="525.43" y="116.33">Flink 清洗去重</tspan><tspan x="525.41" y="138.34">Filter &amp; Dedup</tspan></text>
+    <text id="label-Join" font-size="15.5" fill="#2d3142"><tspan x="554.29" y="241.33">维表关联补全</tspan><tspan x="543.07" y="263.34">Dim Lookup Join</tspan></text>
+    <text id="label-Dim" font-size="15.5" fill="#2d3142"><tspan x="410.81" y="383.84">Redis / HBase 维表</tspan><tspan x="416.83" y="405.85">Dimension Cache</tspan></text>
+    <text id="label-DWD" font-size="15.5" fill="#2d3142"><tspan x="722.34" y="383.84">Kafka DWD 明细层</tspan><tspan x="737.39" y="405.85">Cleaned Detail</tspan></text>
+    <text id="label-Agg" font-size="15.5" fill="#2d3142"><tspan x="611.76" y="522.83">窗口聚合指标计算</tspan><tspan x="602.25" y="544.84">Window Aggregation</tspan></text>
+    <text id="label-Ice" font-size="15.5" fill="#2d3142"><tspan x="869.36" y="529.84">Iceberg 数据湖</tspan><tspan x="874.11" y="551.85">离线归档存储</tspan></text>
+    <text id="label-DWS" font-size="15.5" fill="#2d3142"><tspan x="605.07" y="675.84">Kafka DWS 汇总层</tspan><tspan x="603.33" y="697.85">Aggregated Metrics</tspan></text>
+    <text id="label-CH" font-size="15.5" fill="#2d3142"><tspan x="1276.7" y="279.84">ClickHouse 实时数仓</tspan><tspan x="1287.03" y="301.85">DWS / ADS Layer</tspan></text>
+    <text id="label-API" font-size="15.5" fill="#2d3142"><tspan x="1186.99" y="408.33">统一数据服务 API</tspan><tspan x="1189.12" y="430.34">Data Service API</tspan></text>
+    <text id="label-BI" font-size="15.5" fill="#2d3142"><tspan x="1187.49" y="533.33">实时 BI 经营看板</tspan><tspan x="1174.97" y="555.34">Realtime Dashboard</tspan></text>
+    <text id="label-Anomaly" font-size="15.5" fill="#2d3142"><tspan x="1428.32" y="408.33">业务指标异动告警</tspan><tspan x="1442.08" y="430.34">Anomaly Alert</tspan></text>
+  </g>
+</svg>

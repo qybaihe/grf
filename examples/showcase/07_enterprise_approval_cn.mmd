@@ -1,0 +1,41 @@
+flowchart LR
+    subgraph Submit["1. 申请与初审 · Submit & Review"]
+        direction TB
+        Start([员工发起申请]) --> Draft[填写申请明细]
+        Draft --> Attach[/上传合同与发票凭证/]
+        Attach --> Leader{直属主管<br/>审批通过?}
+        Leader -.->|驳回补充材料| Draft
+    end
+
+    subgraph Tier["2. 金额分级审批 · Amount Tiers"]
+        direction TB
+        Amount{金额分级路由<br/>Amount Tier}
+        Director[部门总监审批]
+        VP[分管副总裁审批]
+        Merge{{审批意见汇总<br/>Collect Approvals}}
+        SLA[[超时自动催办与升级]]
+        Amount -->|≤ 5千| Merge
+        Amount -->|5千~5万| Director
+        Amount -->|> 5万| VP
+        Director -->|同意| Merge
+        VP -->|同意| Merge
+        Amount -.->|超时未审| SLA
+    end
+
+    subgraph Finish["3. 会签与归档 · Co-sign & Archive"]
+        direction TB
+        Counter{财务与法务<br/>会签通过?}
+        Reject([终止流程并归档])
+        Exec[出纳付款 / 合同用印]
+        Store[(电子档案与审计库)]
+        Notify[推送审批结果通知]
+        Done([流程办结完成])
+        Counter -.->|不合规驳回| Reject
+        Counter -->|会签通过| Exec
+        Exec --> Store
+        Store --> Notify
+        Notify --> Done
+    end
+
+    Leader -->|同意| Amount
+    Merge --> Counter

@@ -22,6 +22,7 @@ pub fn build_scene(diagram: &Diagram, layout: &LayoutResult) -> Scene {
     build_scene_with_theme(diagram, layout, &theme)
 }
 
+#[inline(never)]
 pub fn build_scene_with_theme(diagram: &Diagram, layout: &LayoutResult, theme: &Theme) -> Scene {
     let sketch_cfg = match theme.style {
         ThemeStyle::HandDrawn(cfg) => Some(cfg),
@@ -111,20 +112,46 @@ pub fn build_scene_with_theme(diagram: &Diagram, layout: &LayoutResult, theme: &
         );
         let title_bg = if theme.cluster_title_halo {
             let bg = theme.background;
-            Some(Color::rgba(bg.r, bg.g, bg.b, 225))
+            Some(Color::rgba(
+                bg.r,
+                bg.g,
+                bg.b,
+                if theme.cluster_header_left { 242 } else { 225 },
+            ))
         } else {
             None
         };
+        let (pad_x, pad_y, radius, border) = if theme.cluster_header_left && title_bg.is_some() {
+            (
+                7.5,
+                2.5,
+                (theme.cluster_radius * 0.55).clamp(0.0, 6.0),
+                Some(StrokeStyle {
+                    color: crate::theme::mix_srgb(theme.background, stroke_color, 0.55),
+                    width: 0.9,
+                    dash: None,
+                }),
+            )
+        } else {
+            (
+                if title_bg.is_some() { 3.5 } else { 0.0 },
+                if title_bg.is_some() { 3.5 } else { 0.0 },
+                4.0,
+                None,
+            )
+        };
+        let lines = positioned_lines(&cl.title_text, bounds, theme.cluster_header_left);
         scene.texts.push(TextPrimitive {
             id: Some(format!("{}:title", cl.id)),
-            lines: centered_lines(&cl.title_text, bounds),
+            lines,
             font_size: cl.title_text.font_size,
             color: text_color,
             bounds,
             background: title_bg,
-            label_padding: if title_bg.is_some() { 3.5 } else { 0.0 },
-            label_radius: 4.0,
-            label_border: None,
+            label_pad_x: pad_x,
+            label_pad_y: pad_y,
+            label_radius: radius,
+            label_border: border,
         });
     }
 
@@ -214,15 +241,19 @@ pub fn build_scene_with_theme(diagram: &Diagram, layout: &LayoutResult, theme: &
                 .as_deref()
                 .and_then(Color::parse)
                 .unwrap_or(theme.label_background);
+            let pad_y = theme.label_padding;
+            let pad_x = if pad_y > 0.0 { pad_y + 3.5 } else { 0.0 };
+            let radius = theme.label_radius.min((lr.height + pad_y * 2.0) * 0.5);
             scene.texts.push(TextPrimitive {
                 id: Some(format!("edge:{}:label", edge.id)),
-                lines: centered_lines(tl, lr),
+                lines: positioned_lines(tl, lr, false),
                 font_size: tl.font_size,
                 color: text_color,
                 bounds: lr,
                 background: Some(bg),
-                label_padding: theme.label_padding,
-                label_radius: theme.label_radius,
+                label_pad_x: pad_x,
+                label_pad_y: pad_y,
+                label_radius: radius,
                 label_border: theme.label_border.map(|c| StrokeStyle {
                     color: c,
                     width: 0.9,
@@ -288,12 +319,13 @@ pub fn build_scene_with_theme(diagram: &Diagram, layout: &LayoutResult, theme: &
         };
         scene.texts.push(TextPrimitive {
             id: Some(node.id.clone()),
-            lines: centered_lines(&nl.text, bounds),
+            lines: positioned_lines(&nl.text, bounds, false),
             font_size: nl.text.font_size,
             color: text_color,
             bounds,
             background: halo,
-            label_padding: if halo.is_some() { 1.5 } else { 0.0 },
+            label_pad_x: if halo.is_some() { 1.5 } else { 0.0 },
+            label_pad_y: if halo.is_some() { 1.5 } else { 0.0 },
             label_radius: 4.0,
             label_border: None,
         });
@@ -302,13 +334,13 @@ pub fn build_scene_with_theme(diagram: &Diagram, layout: &LayoutResult, theme: &
     scene
 }
 
-fn centered_lines(tl: &crate::font::TextLayout, bounds: Rect) -> Vec<PositionedLine> {
+fn positioned_lines(tl: &crate::font::TextLayout, bounds: Rect, left: bool) -> Vec<PositionedLine> {
     let cx = bounds.x + bounds.width * 0.5;
     tl.lines
         .iter()
         .map(|l| PositionedLine {
             text: l.text.clone(),
-            x: cx - l.width * 0.5,
+            x: if left { bounds.x } else { cx - l.width * 0.5 },
             baseline_y: bounds.y + l.baseline_y,
             width: l.width,
         })
