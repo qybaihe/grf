@@ -15,6 +15,8 @@ from __future__ import annotations
 
 import math
 import pathlib
+import re
+import urllib.parse
 import xml.etree.ElementTree as ET
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -527,6 +529,27 @@ def build_social_preview() -> str:
 {mini_card(462, 432, 356, 160, "card2", "#1a1b26", "#2f3549", "#c0caf5", "#565f89", "#f7768e", "#24283b")}
 {mini_card(848, 432, 356, 160, "card3", "#fafafa", "#e4e4e7", "#18181b", "#71717a", "#3b82f6", "#ffffff")}'''
     return svg_doc(body, defs, "grf Open Graph social preview card featuring the logo lockup, tagline, and three designer theme previews.", viewbox="0 0 1280 640", w=1280, h=640)
+
+
+def inline_badge_svg(prefix: str, extra_attr: str = "") -> str:
+    """Return the primary badge SVG with all IDs/ARIA references namespaced under prefix."""
+    s = build_logo().strip()
+    s = s.replace('id="title"', f'id="{prefix}title"').replace('id="desc"', f'id="{prefix}desc"')
+    s = s.replace('aria-labelledby="title desc"', f'aria-labelledby="{prefix}title {prefix}desc"')
+    s = re.sub(r'id="grf_', f'id="{prefix}', s)
+    s = s.replace("url(#grf_", f"url(#{prefix}")
+    if extra_attr:
+        s = s.replace('role="img"', f"{extra_attr} role=\"img\"", 1)
+    return s
+
+
+def favicon_data_uri() -> str:
+    """Return a compact self-contained data: URI for the tuned favicon."""
+    s = build_favicon()
+    s = re.sub(r"\s*<title.*?</title>\s*", "", s, flags=re.S)
+    s = re.sub(r"\s*<desc.*?</desc>\s*", "", s, flags=re.S)
+    s = re.sub(r">\s+<", "><", s).strip()
+    return "data:image/svg+xml," + urllib.parse.quote(s, safe="")
 
 
 def main() -> None:

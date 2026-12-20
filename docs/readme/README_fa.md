@@ -6,7 +6,7 @@
 
 # grf: موتور چیدمان، رندر و بررسی Mermaid با Rust خالص
 
-موتور چیدمان فلوچارت‌های Mermaid، رندر SVG/PNG و بررسی هندسی + کنتراست WCAG با Rust خالص، بدون نیاز به GPU و با حجم `< 2 MB` — **188× سریع‌تر** و **190× کوچک‌تر** از `mermaid-cli` (Chromium)، همراه با **22 پوسته در سطح طراحی حرفه‌ای** و قابلیت **`--autofix`** تأییدشده برای ایجنت‌های هوش مصنوعی.
+موتور چیدمان فلوچارت‌های Mermaid، رندر SVG/PNG و بررسی هندسی + کنتراست WCAG با Rust خالص، بدون نیاز به GPU و با حجم `< 2 MB` — **188× سریع‌تر** و **192×–223× کوچک‌تر** از `mermaid-cli` (Chromium)، همراه با **22 پوسته در سطح طراحی حرفه‌ای** و قابلیت **`--autofix`** تأییدشده برای ایجنت‌های هوش مصنوعی.
 
 [![Release v0.1.0](../assets/badge-release.svg)](https://github.com/qybaihe/grf/releases) [![Engine: Pure Rust · < 2 MB](../assets/badge-engine.svg)](#benchmark) [![Themes: 22 WCAG AA](../assets/badge-themes.svg)](#theme-gallery) [![Agents: CLI + WASM + MCP + Skill](../assets/badge-agents.svg)](#reference) [![License: MIT OR Apache-2.0](../assets/badge-license.svg)](#license)
 
@@ -84,7 +84,7 @@ $env:GRF_SETUP_ARGS="--setup"; irm https://raw.githubusercontent.com/qybaihe/grf
 ```sh
 cargo install --locked grf
 # From a local checkout:
-cargo build --release   # target/release/grf — 1,995,984 bytes (< 2 MB / 1.90 MiB) stripped (arm64-apple-darwin)
+cargo build --release   # target/release/grf — 1,698,816 bytes (1.70 MB / 1.62 MiB) stripped on macOS arm64; 1,979,976 bytes (1.98 MB / 1.89 MiB) on Linux x86_64 (< 2 MB)
 ```
 
 </div>
@@ -187,7 +187,7 @@ grf lint fixed.mmd --check-semantics original.mmd --preserve-subgraphs
 
 | معیار | **grf v0.1.0 (Rust خالص)** | `mermaid-cli` 12.2.0 (Chromium + Dagre) | تفاوت |
 | --- | ---: | ---: | ---: |
-| **باینری strip شده / حجم نصب** | **< 2 MB** (`1,995,984 B`, قلم‌های لاتین + CJK) | **379.40 MB** (`node_modules` + Chrome launcher) | **190× کوچک‌تر** |
+| **باینری strip شده / حجم نصب** | **< 2 MB** (`1,698,816 B` / `1.70 MB` macOS arm64 · `1,979,976 B` / `1.98 MB` Linux x86_64, قلم‌های لاتین + CJK) | **379.40 MB** (`node_modules` + Chrome launcher) | **192×–223× کوچک‌تر** |
 | **میانه شروع سرد SVG (20 نمودار)** | **6.64 ms** | **1,283.12 ms** | **188.5× سریع‌تر** |
 | **حداکثر RSS (میانه / بیشینه)** | **5.08 MB** / 5.26 MB | **245.72 MB** / 253.43 MB | **48.4× کمتر** |
 | **دسته‌ای: 20 SVG در یک فرایند گرم** | **109.1 ms** (5.5 ms/نمودار) | **9,151.2 ms** (persistent Chrome) | **83.9× سریع‌تر** |

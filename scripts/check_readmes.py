@@ -7,7 +7,7 @@ Checks:
      relative links and the current language bolded.
   3. Every local Markdown link, HTML <img src>, and #anchor resolves.
   4. All 22 localized READMEs have identical fenced code blocks to root README.md.
-  5. Key benchmark figures (1.89, 188, 60, 54, 15/15, 22, 6.64, 379.40) appear.
+  5. Key benchmark figures (1.70, 1,698,816, 1.98, 1,979,976, 192, 223, 188, 60, 54, 15/15, 22, 6.64, 379.40) appear.
   6. Non-Latin-script READMEs have genuine target-script prose with no leftover
      untranslated English paragraphs or placeholder markers.
   7. Arabic & Persian READMEs use proper <div dir="rtl"> / <div dir="ltr"> blocks.
@@ -52,8 +52,8 @@ LANGS = [
     ("ro", "Română", "LATIN"),
 ]
 
-KEY_NUMBERS = ["1.90", "1,995,984", "190", "188", "60", "54", "22", "6.64", "379.40"]
-STALE_SIZE_PATTERNS = ["< 1.9 MB", "1.89 MB", "1,894,032", "1.98 MB", "1,979,424", "192× smaller", "192x smaller", "192배", "200× smaller", "200x smaller", "200배", "体积小 200", "體積小 200", "体积小 192", "體積小 192"]
+KEY_NUMBERS = ["1.70", "1,698,816", "1.98", "1,979,976", "192", "223", "188", "60", "54", "22", "6.64", "379.40"]
+STALE_SIZE_PATTERNS = ["< 1.9 MB", "1.89 MB", "1.90 MB", "1.90 MiB", "1,995,984", "1,894,032", "1,979,424", "190×", "190x", "190배", "体积小 190", "體積小 190"]
 PLACEHOLDERS = ["TODO", "TBD", "FIXME", "Lorem ipsum", "[translate", "<placeholder>", "\ufffd"]
 
 SCRIPT_RANGES = {

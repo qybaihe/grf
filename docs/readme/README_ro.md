@@ -6,7 +6,7 @@
 
 # grf: aranjare, randare și lint Mermaid în Rust pur
 
-Motor de aranjare a diagramelor de flux Mermaid, randare SVG/PNG și lint geometric + WCAG în Rust pur, fără GPU, de `< 2 MB` — de **188× mai rapid** și de **190× mai mic** decât `mermaid-cli` (Chromium), cu **22 de teme de calitate profesională** și **`--autofix`** verificat pentru agenții IA.
+Motor de aranjare a diagramelor de flux Mermaid, randare SVG/PNG și lint geometric + WCAG în Rust pur, fără GPU, de `< 2 MB` — de **188× mai rapid** și de **192×–223× mai mic** decât `mermaid-cli` (Chromium), cu **22 de teme de calitate profesională** și **`--autofix`** verificat pentru agenții IA.
 
 [![Release v0.1.0](../assets/badge-release.svg)](https://github.com/qybaihe/grf/releases) [![Engine: Pure Rust · < 2 MB](../assets/badge-engine.svg)](#benchmark) [![Themes: 22 WCAG AA](../assets/badge-themes.svg)](#theme-gallery) [![Agents: CLI + WASM + MCP + Skill](../assets/badge-agents.svg)](#reference) [![License: MIT OR Apache-2.0](../assets/badge-license.svg)](#license)
 
@@ -68,7 +68,7 @@ Sau descarcă un binar precompilat din [Releases](https://github.com/qybaihe/grf
 ```sh
 cargo install --locked grf
 # From a local checkout:
-cargo build --release   # target/release/grf — 1,995,984 bytes (< 2 MB / 1.90 MiB) stripped (arm64-apple-darwin)
+cargo build --release   # target/release/grf — 1,698,816 bytes (1.70 MB / 1.62 MiB) stripped on macOS arm64; 1,979,976 bytes (1.98 MB / 1.89 MiB) on Linux x86_64 (< 2 MB)
 ```
 
 ---
@@ -161,7 +161,7 @@ Măsurat pe **20 de diagrame de flux Mermaid complexe, extrase ad litteram din 2
 
 | Metrică | **grf v0.1.0 (Rust pur)** | `mermaid-cli` 12.2.0 (Chromium + Dagre) | Diferență |
 | --- | ---: | ---: | ---: |
-| **Binar strippat / amprenta instalării** | **< 2 MB** (`1,995,984 B`, fonturi Latin + CJK) | **379.40 MB** (`node_modules` + Chrome launcher) | **De 190× mai mic** |
+| **Binar strippat / amprenta instalării** | **< 2 MB** (`1,698,816 B` / `1.70 MB` macOS arm64 · `1,979,976 B` / `1.98 MB` Linux x86_64, fonturi Latin + CJK) | **379.40 MB** (`node_modules` + Chrome launcher) | **De 192×–223× mai mic** |
 | **Mediana pornirii la rece SVG (20 grafice)** | **6.64 ms** | **1,283.12 ms** | **De 188.5× mai rapid** |
 | **RSS maxim (mediană / max.)** | **5.08 MB** / 5.26 MB | **245.72 MB** / 253.43 MB | **De 48.4× mai redus** |
 | **Lot: 20 SVG-uri într-un singur proces încălzit** | **109.1 ms** (5.5 ms/grafic) | **9,151.2 ms** (persistent Chrome) | **De 83.9× mai rapid** |

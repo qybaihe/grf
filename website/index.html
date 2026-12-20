@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>grf — Pure-Rust Mermaid Layout, Rendering &amp; Lint</title>
-  <meta name="description" content="Deterministic, zero-GPU, pure-Rust Mermaid flowchart layout, SVG/PNG renderer & geometry+WCAG lint engine. 188x faster and 190x smaller than mermaid-cli, with 22 WCAG AA themes and verified --autofix for AI agents." />
+  <meta name="description" content="Deterministic, zero-GPU, pure-Rust Mermaid flowchart layout, SVG/PNG renderer &amp; geometry+WCAG lint engine. 188x faster and 192x-223x smaller than mermaid-cli (&lt; 2 MB: 1.70 MB macOS arm64 / 1.98 MB Linux x86_64), with 22 WCAG AA themes and verified --autofix for AI agents." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%20width%3D%22512%22%20height%3D%22512%22%20role%3D%22img%22%20aria-labelledby%3D%22title%20desc%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22grff_bg%22%20x1%3D%2232%22%20y1%3D%2216%22%20x2%3D%22480%22%20y2%3D%22496%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%231c2536%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230b0e14%22%2F%3E%3C%2FlinearGradient%3E%3CclipPath%20id%3D%22grff_dClip%22%3E%3Cpath%20d%3D%22M%20312%2048%20L%20354%2090%20L%20312%20132%20L%20270%2090%20Z%22%2F%3E%3C%2FclipPath%3E%3ClinearGradient%20id%3D%22grff_trace%22%20x1%3D%22148%22%20y1%3D%22114%22%20x2%3D%22332%22%20y2%3D%22422%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffb48c%22%2F%3E%3Cstop%20offset%3D%220.30%22%20stop-color%3D%22%23f77f4b%22%2F%3E%3Cstop%20offset%3D%220.68%22%20stop-color%3D%22%23e85d2a%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ff9058%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22grff_port%22%20x1%3D%22112%22%20y1%3D%22384%22%20x2%3D%22156%22%20y2%3D%22428%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23a6bfff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%235b6ee1%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22grff_spec%22%20x1%3D%22148%22%20y1%3D%22212%22%20x2%3D%22279.2%22%20y2%3D%22130%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffe8da%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%220.35%22%20stop-color%3D%22%23ffe8da%22%20stop-opacity%3D%220.52%22%2F%3E%3Cstop%20offset%3D%220.8%22%20stop-color%3D%22%23ffe8da%22%20stop-opacity%3D%220.36%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffe8da%22%20stop-opacity%3D%220%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22grff_pspec%22%20x1%3D%22112%22%20y1%3D%22384%22%20x2%3D%22147.2%22%20y2%3D%22406%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23eef3ff%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%220.5%22%20stop-color%3D%22%23eef3ff%22%20stop-opacity%3D%220.65%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23eef3ff%22%20stop-opacity%3D%220%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M%20504%20256%20C%20504%20305.562%20504.011%20291.206%20503.968%20305.477%20C%20503.946%20312.599%20503.914%20317.997%20503.87%20322.87%20C%20503.784%20332.49%20503.655%20339.774%20503.48%20346.342%20C%20503.136%20359.306%20502.617%20369.086%20501.917%20377.859%20C%20500.535%20395.17%20498.449%20408.047%20495.608%20419.334%20C%20492.789%20430.537%20489.232%20439.888%20484.877%20448.074%20C%20480.528%20456.249%20475.379%20463.241%20469.31%20469.31%20C%20463.241%20475.379%20456.249%20480.528%20448.074%20484.877%20C%20439.888%20489.232%20430.537%20492.789%20419.334%20495.608%20C%20408.047%20498.449%20395.17%20500.535%20377.859%20501.917%20C%20369.086%20502.617%20359.306%20503.136%20346.342%20503.48%20C%20339.774%20503.655%20332.49%20503.784%20322.87%20503.87%20C%20317.997%20503.914%20312.599%20503.946%20305.477%20503.968%20C%20291.206%20504.011%20305.562%20504%20256%20504%20C%20206.438%20504%20220.794%20504.011%20206.523%20503.968%20C%20199.401%20503.946%20194.003%20503.914%20189.13%20503.87%20C%20179.51%20503.784%20172.226%20503.655%20165.658%20503.48%20C%20152.694%20503.136%20142.914%20502.617%20134.141%20501.917%20C%20116.83%20500.535%20103.953%20498.449%2092.666%20495.608%20C%2081.463%20492.789%2072.112%20489.232%2063.926%20484.877%20C%2055.751%20480.528%2048.759%20475.379%2042.69%20469.31%20C%2036.621%20463.241%2031.472%20456.249%2027.123%20448.074%20C%2022.768%20439.888%2019.211%20430.537%2016.392%20419.334%20C%2013.551%20408.047%2011.465%20395.17%2010.083%20377.859%20C%209.383%20369.086%208.864%20359.306%208.52%20346.342%20C%208.345%20339.774%208.216%20332.49%208.13%20322.87%20C%208.086%20317.997%208.054%20312.599%208.032%20305.477%20C%207.989%20291.206%208%20305.562%208%20256%20C%208%20206.438%207.989%20220.794%208.032%20206.523%20C%208.054%20199.401%208.086%20194.003%208.13%20189.13%20C%208.216%20179.51%208.345%20172.226%208.52%20165.658%20C%208.864%20152.694%209.383%20142.914%2010.083%20134.141%20C%2011.465%20116.83%2013.551%20103.953%2016.392%2092.666%20C%2019.211%2081.463%2022.768%2072.112%2027.123%2063.926%20C%2031.472%2055.751%2036.621%2048.759%2042.69%2042.69%20C%2048.759%2036.621%2055.751%2031.472%2063.926%2027.123%20C%2072.112%2022.768%2081.463%2019.211%2092.666%2016.392%20C%20103.953%2013.551%20116.83%2011.465%20134.141%2010.083%20C%20142.914%209.383%20152.694%208.864%20165.658%208.52%20C%20172.226%208.345%20179.51%208.216%20189.13%208.13%20C%20194.003%208.086%20199.401%208.054%20206.523%208.032%20C%20220.794%207.989%20206.438%208%20256%208%20C%20305.562%208%20291.206%207.989%20305.477%208.032%20C%20312.599%208.054%20317.997%208.086%20322.87%208.13%20C%20332.49%208.216%20339.774%208.345%20346.342%208.52%20C%20359.306%208.864%20369.086%209.383%20377.859%2010.083%20C%20395.17%2011.465%20408.047%2013.551%20419.334%2016.392%20C%20430.537%2019.211%20439.888%2022.768%20448.074%2027.123%20C%20456.249%2031.472%20463.241%2036.621%20469.31%2042.69%20C%20475.379%2048.759%20480.528%2055.751%20484.877%2063.926%20C%20489.232%2072.112%20492.789%2081.463%20495.608%2092.666%20C%20498.449%20103.953%20500.535%20116.83%20501.917%20134.141%20C%20502.617%20142.914%20503.136%20152.694%20503.48%20165.658%20C%20503.655%20172.226%20503.784%20179.51%20503.87%20189.13%20C%20503.914%20194.003%20503.946%20199.401%20503.968%20206.523%20C%20504.011%20220.794%20504%20206.438%20504%20256%20Z%22%20fill%3D%22url%28%23grff_bg%29%22%2F%3E%3Cg%20transform%3D%22translate%28256%20256%29%20scale%281.10%29%20translate%28-256%20-256%29%20translate%2822%2010%29%22%3E%3Cpath%20d%3D%22M%20296%20166%20A%2016%2016%200%200%201%20328%20166%20L%20328%20350%20A%2072%2072%200%200%201%20256%20422%20L%20190%20422%20A%2016%2016%200%200%201%20190%20390%20L%20256%20390%20A%2040%2040%200%200%200%20296%20350%20L%20296%20342.599%20A%2036%2036%200%200%200%20251.94%20307.512%20A%2098%2098%200%201%201%20279%20127.13%20A%2016%2016%200%200%201%20263%20154.842%20A%2066%2066%200%201%200%20296%20212%20L%20296%20166%20Z%22%20fill%3D%22url%28%23grff_trace%29%22%2F%3E%3Ccircle%20cx%3D%22134%22%20cy%3D%22406%22%20r%3D%2222.0%22%20fill%3D%22url%28%23grff_port%29%22%2F%3E%3Ccircle%20cx%3D%22134%22%20cy%3D%22406%22%20r%3D%227.5%22%20fill%3D%22%230b0f17%22%2F%3E%3Cg%20clip-path%3D%22url%28%23grff_dClip%29%22%3E%3Cpath%20d%3D%22M%20312%2048%20L%20354%2090%20L%20312%20132%20L%20270%2090%20Z%22%20fill%3D%22%23c7461f%22%2F%3E%3Cpath%20d%3D%22M%20311%2089%20L%20358%2089%20L%20358%2094%20L%20312%20136%20Z%22%20fill%3D%22%23a23514%22%2F%3E%3Cpath%20d%3D%22M%20266%2089%20L%20313%2089%20L%20313%20136%20L%20266%2094%20Z%22%20fill%3D%22%23c94821%22%2F%3E%3Cpath%20d%3D%22M%20312%2044%20L%20358%2044%20L%20358%2090.5%20L%20311%2090.5%20Z%22%20fill%3D%22%23ffa573%22%2F%3E%3Cpath%20d%3D%22M%20266%2044%20L%20312.5%2044%20L%20312.5%2091%20L%20266%2091%20Z%22%20fill%3D%22%23f47a47%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M%20270%2090%20L%20312%2048%20L%20354%2090%22%20fill%3D%22none%22%20stroke%3D%22%23ffe2cf%22%20stroke-opacity%3D%220.68%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M%20354%2090%20L%20312%20132%20L%20270%2090%22%20fill%3D%22none%22%20stroke%3D%22%23ffb08a%22%20stroke-opacity%3D%220.18%22%20stroke-width%3D%221.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" />
   <style>
     :root {
@@ -289,12 +289,12 @@
       <h1>Mermaid flowcharts,<br /><span>reimagined in pure Rust.</span></h1>
       <p class="hero-lead">
         Deterministic layout, standalone SVG/PNG rendering, and geometry + WCAG contrast lint in a single
-        <strong>&lt; 2 MB</strong> binary — <strong>188× faster</strong> and <strong>190× smaller</strong> than
+        <strong>&lt; 2 MB</strong> binary (<strong>1.70 MB</strong> macOS arm64 · <strong>1.98 MB</strong> Linux x86_64) — <strong>188× faster</strong> and <strong>192×–223× smaller</strong> than
         <code>mermaid-cli</code>, with <strong>22 designer-grade themes</strong> and verified <code>--autofix</code> for AI agents.
       </p>
       <div class="metric-pills">
         <div class="metric-pill"><b>6.64 ms</b><span>median cold-start SVG</span></div>
-        <div class="metric-pill"><b>&lt; 2 MB</b><span>stripped binary + CJK fonts</span></div>
+        <div class="metric-pill"><b>1.70 MB</b><span>macOS arm64 · 1.98 MB Linux (&lt; 2 MB)</span></div>
         <div class="metric-pill"><b>22 presets</b><span>4 families · all WCAG AA</span></div>
         <div class="metric-pill"><b>15 / 15</b><span>verified --autofix semantics</span></div>
         <div class="metric-pill"><b>Native == WASM</b><span>byte-identical output</span></div>
@@ -322,11 +322,11 @@
         </div>
       </div>
 
-      <div class="hero-showcase"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="auto" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+      <div class="hero-showcase"><svg id="web-hero-svg" xmlns="http://www.w3.org/2000/svg" width="100%" height="auto" viewBox="0 0 1200 660" role="img" aria-labelledby="web-hero-title web-hero-desc">
   <title id="web-hero-title">grf — One Mermaid source, 22 deterministic WCAG AA themes</title>
   <desc id="web-hero-desc">Animated showcase cycling the same flowchart rendered by grf through editorial, sketch, tokyo-night, and cjk-ink presets.</desc>
   <style>
-    :root {
+    #web-hero-svg {
       --card: #f7f7f5;
       --card-edge: #d8dce3;
       --ink: #202634;
@@ -342,7 +342,7 @@
       --track: #e2e5eb;
     }
     @media (prefers-color-scheme: dark) {
-      :root {
+      #web-hero-svg {
         --card: #141822;
         --card-edge: #2a3244;
         --ink: #eef2fa;
@@ -358,45 +358,45 @@
         --track: #252c3c;
       }
     }
-    text { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-    .head { fill: var(--ink); font-size: 21px; font-weight: 750; letter-spacing: -0.3px; }
-    .sub { fill: var(--muted); font-size: 13px; font-weight: 500; }
-    .stat { fill: var(--accent); font-size: 13px; font-weight: 700; }
-    .tab-bg { fill: var(--tab-bg); }
-    .tab-label { fill: var(--tab-idle-fg); font-size: 12.5px; font-weight: 650; }
-    .tab-dot { fill: var(--tab-idle-fg); opacity: 0.55; }
-    .tab-0 .tab-bg { fill: var(--tab-active); }
-    .tab-0 .tab-label { fill: var(--tab-active-fg); }
-    .tab-0 .tab-dot { fill: var(--dot-active); opacity: 1; }
-    .cap-title { fill: var(--ink); font-size: 15px; font-weight: 700; }
-    .cap-desc { fill: var(--muted); font-size: 13px; }
-    .pill-bg { fill: var(--pill-bg); }
-    .pill-text { fill: var(--pill-fg); font-size: 12px; font-weight: 700; }
-    .slide-1, .slide-2, .slide-3, .caption-1, .caption-2, .caption-3 { opacity: 0; }
-    .progress-fill { fill: var(--accent); transform-origin: 36px 646px; transform: scaleX(0); }
+    #web-hero-svg text { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    #web-hero-svg .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    #web-hero-svg .head { fill: var(--ink); font-size: 21px; font-weight: 750; letter-spacing: -0.3px; }
+    #web-hero-svg .sub { fill: var(--muted); font-size: 13px; font-weight: 500; }
+    #web-hero-svg .stat { fill: var(--accent); font-size: 13px; font-weight: 700; }
+    #web-hero-svg .tab-bg { fill: var(--tab-bg); }
+    #web-hero-svg .tab-label { fill: var(--tab-idle-fg); font-size: 12.5px; font-weight: 650; }
+    #web-hero-svg .tab-dot { fill: var(--tab-idle-fg); opacity: 0.55; }
+    #web-hero-svg .tab-0 .tab-bg { fill: var(--tab-active); }
+    #web-hero-svg .tab-0 .tab-label { fill: var(--tab-active-fg); }
+    #web-hero-svg .tab-0 .tab-dot { fill: var(--dot-active); opacity: 1; }
+    #web-hero-svg .cap-title { fill: var(--ink); font-size: 15px; font-weight: 700; }
+    #web-hero-svg .cap-desc { fill: var(--muted); font-size: 13px; }
+    #web-hero-svg .pill-bg { fill: var(--pill-bg); }
+    #web-hero-svg .pill-text { fill: var(--pill-fg); font-size: 12px; font-weight: 700; }
+    #web-hero-svg .slide-1, #web-hero-svg .slide-2, #web-hero-svg .slide-3, #web-hero-svg .caption-1, #web-hero-svg .caption-2, #web-hero-svg .caption-3 { opacity: 0; }
+    #web-hero-svg .progress-fill { fill: var(--accent); transform-origin: 36px 646px; transform: scaleX(0); }
     @media (prefers-reduced-motion: no-preference) {
-      .slide-0 { animation: s0 16s infinite ease-in-out; }
-      .slide-1 { animation: s1 16s infinite ease-in-out; }
-      .slide-2 { animation: s2 16s infinite ease-in-out; }
-      .slide-3 { animation: s3 16s infinite ease-in-out; }
-      .caption-0 { animation: s0 16s infinite ease-in-out; }
-      .caption-1 { animation: s1 16s infinite ease-in-out; }
-      .caption-2 { animation: s2 16s infinite ease-in-out; }
-      .caption-3 { animation: s3 16s infinite ease-in-out; }
-      .tab-0 .tab-bg { animation: tb0 16s infinite; }
-      .tab-1 .tab-bg { animation: tb1 16s infinite; }
-      .tab-2 .tab-bg { animation: tb2 16s infinite; }
-      .tab-3 .tab-bg { animation: tb3 16s infinite; }
-      .tab-0 .tab-label { animation: tl0 16s infinite; }
-      .tab-1 .tab-label { animation: tl1 16s infinite; }
-      .tab-2 .tab-label { animation: tl2 16s infinite; }
-      .tab-3 .tab-label { animation: tl3 16s infinite; }
-      .tab-0 .tab-dot { animation: td0 16s infinite; }
-      .tab-1 .tab-dot { animation: td1 16s infinite; }
-      .tab-2 .tab-dot { animation: td2 16s infinite; }
-      .tab-3 .tab-dot { animation: td3 16s infinite; }
-      .progress-fill { animation: prog 16s infinite linear; }
+      #web-hero-svg .slide-0 { animation: s0 16s infinite ease-in-out; }
+      #web-hero-svg .slide-1 { animation: s1 16s infinite ease-in-out; }
+      #web-hero-svg .slide-2 { animation: s2 16s infinite ease-in-out; }
+      #web-hero-svg .slide-3 { animation: s3 16s infinite ease-in-out; }
+      #web-hero-svg .caption-0 { animation: s0 16s infinite ease-in-out; }
+      #web-hero-svg .caption-1 { animation: s1 16s infinite ease-in-out; }
+      #web-hero-svg .caption-2 { animation: s2 16s infinite ease-in-out; }
+      #web-hero-svg .caption-3 { animation: s3 16s infinite ease-in-out; }
+      #web-hero-svg .tab-0 .tab-bg { animation: tb0 16s infinite; }
+      #web-hero-svg .tab-1 .tab-bg { animation: tb1 16s infinite; }
+      #web-hero-svg .tab-2 .tab-bg { animation: tb2 16s infinite; }
+      #web-hero-svg .tab-3 .tab-bg { animation: tb3 16s infinite; }
+      #web-hero-svg .tab-0 .tab-label { animation: tl0 16s infinite; }
+      #web-hero-svg .tab-1 .tab-label { animation: tl1 16s infinite; }
+      #web-hero-svg .tab-2 .tab-label { animation: tl2 16s infinite; }
+      #web-hero-svg .tab-3 .tab-label { animation: tl3 16s infinite; }
+      #web-hero-svg .tab-0 .tab-dot { animation: td0 16s infinite; }
+      #web-hero-svg .tab-1 .tab-dot { animation: td1 16s infinite; }
+      #web-hero-svg .tab-2 .tab-dot { animation: td2 16s infinite; }
+      #web-hero-svg .tab-3 .tab-dot { animation: td3 16s infinite; }
+      #web-hero-svg .progress-fill { animation: prog 16s infinite linear; }
     }
     @keyframes s0 { 0%, 21% { opacity: 1; } 25%, 96% { opacity: 0; } 100% { opacity: 1; } }
     @keyframes s1 { 0%, 21% { opacity: 0; } 25%, 46% { opacity: 1; } 50%, 100% { opacity: 0; } }
@@ -1037,39 +1037,39 @@
         <h2>Benchmark vs <code>mermaid-cli</code> on 20 Real Open-Source Repos</h2>
         <p>20 verbatim flowcharts from OpenTelemetry, Apache Airflow, FluidFramework, RAGFlow, <code>rustc</code>, Kubernetes, Argo Workflows, Nacos, RISC-V and more. Measured on Apple M5 Pro with interleaved fresh-process runs (<a href="https://github.com/qybaihe/grf/blob/main/benches/RESULTS.md">full methodology</a>).</p>
       </div>
-      <div class="bench-svg"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="auto" viewBox="0 0 1200 740" role="img" aria-labelledby="title desc">
+      <div class="bench-svg"><svg id="web-bench-svg" xmlns="http://www.w3.org/2000/svg" width="100%" height="auto" viewBox="0 0 1200 740" role="img" aria-labelledby="web-bench-title web-bench-desc">
   <title id="web-bench-title">grf vs mermaid-cli — 20 Real-World Open-Source Repositories</title>
-  <desc id="web-bench-desc">grf renders in 6.64 ms vs 1283.12 ms (188.5x faster), installs in < 2 MB vs 379.40 MB (190x smaller), uses 5.08 MB vs 245.72 MB RSS, scores 60 vs 54 edge crossings, and passes 15/15 verified autofix cases.</desc>
+  <desc id="web-bench-desc">grf renders in 6.64 ms vs 1283.12 ms (188.5x faster), installs in &lt; 2 MB (1.70 MB / 1,698,816 B on macOS arm64; 1.98 MB / 1,979,976 B on Linux x86_64) vs 379.40 MB (192x-223x smaller), uses 5.08 MB vs 245.72 MB RSS, scores 60 vs 54 edge crossings, and passes 15/15 verified autofix cases.</desc>
   <style>
-    :root {
+    #web-bench-svg {
       --bg: #f7f7f5; --panel: #ffffff; --panel-edge: #d8dce3; --track: #ebedf2;
       --ink: #202634; --muted: #556074; --accent: #bf4520;
       --good: #1f7a4c; --good-txt: #17623b; --bad: #c43d3d; --bad-txt: #b03030; --neutral: #5b6b84;
       --pill-bg: rgba(31, 122, 76, 0.11); --pill-txt: #17623b;
     }
     @media (prefers-color-scheme: dark) {
-      :root {
+      #web-bench-svg {
         --bg: #141822; --panel: #1b2130; --panel-edge: #2d364a; --track: #252d3e;
         --ink: #eef2fa; --muted: #9aa7bf; --accent: #f08a68;
         --good: #34d399; --good-txt: #4ade80; --bad: #f87171; --bad-txt: #fca5a5; --neutral: #7c8fb0;
         --pill-bg: rgba(52, 211, 153, 0.13); --pill-txt: #4ade80;
       }
     }
-    text { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-    .head { fill: var(--ink); font-size: 24px; font-weight: 780; letter-spacing: -0.4px; }
-    .sub { fill: var(--muted); font-size: 13.5px; }
-    .ctitle { fill: var(--ink); font-size: 15.5px; font-weight: 750; }
-    .pill-bg { fill: var(--pill-bg); }
-    .pill-txt { fill: var(--pill-txt); font-size: 11.5px; font-weight: 750; }
-    .lbl { fill: var(--muted); font-size: 12.5px; font-weight: 600; }
-    .lbl-good { fill: var(--ink); font-size: 12.5px; font-weight: 700; }
-    .val { font-size: 13px; font-weight: 750; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-    .bar-bad { fill: var(--bad); } .bar-bad-txt { fill: var(--bad-txt); }
-    .bar-good { fill: var(--good); } .bar-good-txt { fill: var(--good-txt); }
-    .bar-neutral { fill: var(--neutral); } .bar-neutral-txt { fill: var(--neutral); }
-    .big { fill: var(--good-txt); font-size: 25px; font-weight: 800; letter-spacing: -0.5px; }
-    .foot { fill: var(--muted); font-size: 11.8px; }
+    #web-bench-svg text { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    #web-bench-svg .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    #web-bench-svg .head { fill: var(--ink); font-size: 24px; font-weight: 780; letter-spacing: -0.4px; }
+    #web-bench-svg .sub { fill: var(--muted); font-size: 13.5px; }
+    #web-bench-svg .ctitle { fill: var(--ink); font-size: 15.5px; font-weight: 750; }
+    #web-bench-svg .pill-bg { fill: var(--pill-bg); }
+    #web-bench-svg .pill-txt { fill: var(--pill-txt); font-size: 11.5px; font-weight: 750; }
+    #web-bench-svg .lbl { fill: var(--muted); font-size: 12.5px; font-weight: 600; }
+    #web-bench-svg .lbl-good { fill: var(--ink); font-size: 12.5px; font-weight: 700; }
+    #web-bench-svg .val { font-size: 13px; font-weight: 750; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    #web-bench-svg .bar-bad { fill: var(--bad); } #web-bench-svg .bar-bad-txt { fill: var(--bad-txt); }
+    #web-bench-svg .bar-good { fill: var(--good); } #web-bench-svg .bar-good-txt { fill: var(--good-txt); }
+    #web-bench-svg .bar-neutral { fill: var(--neutral); } #web-bench-svg .bar-neutral-txt { fill: var(--neutral); }
+    #web-bench-svg .big { fill: var(--good-txt); font-size: 25px; font-weight: 800; letter-spacing: -0.5px; }
+    #web-bench-svg .foot { fill: var(--muted); font-size: 11.8px; }
     </style>
   <rect width="1200" height="740" rx="20" fill="var(--bg)"/>
   <text x="28" y="42" class="head">Benchmark: grf vs mermaid-cli (Chromium) on 20 Real-World Repos</text>
@@ -1093,18 +1093,18 @@
   <g>
     <rect x="416" y="96" width="368" height="286" rx="16" fill="var(--panel)" stroke="var(--panel-edge)" stroke-width="1.5"/>
     <text x="436" y="128" class="ctitle">2 · Install Footprint</text>
-    <rect x="670" y="109" width="96" height="25" rx="12.5" class="pill-bg"/>
-    <text x="718.0" y="126" text-anchor="middle" class="pill-txt">190× smaller</text>
+    <rect x="642" y="109" width="124" height="25" rx="12.5" class="pill-bg"/>
+    <text x="704.0" y="126" text-anchor="middle" class="pill-txt">192–223× smaller</text>
     <text x="436" y="172" class="lbl">mermaid-cli (node_modules + launcher)</text>
     <text x="764" y="172" text-anchor="end" class="val bar-bad-txt">379.40 MB</text>
     <rect x="436" y="181" width="328" height="14" rx="7" fill="var(--track)"/>
     <rect x="436" y="181" width="328" height="14" rx="7" class="bar-bad"/>
-    <text x="436" y="238" class="lbl-good">grf (stripped, Latin + CJK fonts)</text>
-    <text x="764" y="238" text-anchor="end" class="val bar-good-txt">&lt; 2 MB</text>
+    <text x="436" y="238" class="lbl-good">grf (macOS arm64, stripped + CJK)</text>
+    <text x="764" y="238" text-anchor="end" class="val bar-good-txt">1.70 MB</text>
     <rect x="436" y="247" width="328" height="14" rx="7" fill="var(--track)"/>
     <rect x="436" y="247" width="8" height="14" rx="7" class="bar-good"/>
-    <text x="436" y="304" class="big mono">190× smaller</text>
-    <text x="436" y="364" class="foot">1,995,984 B (1.90 MiB) stripped binary · 0 C deps · 0 browser</text>
+    <text x="436" y="304" class="big mono">192–223× smaller</text>
+    <text x="436" y="364" class="foot">1.70 MB (1,698,816 B) macOS · 1.98 MB (1,979,976 B) Linux</text>
   </g>
   <g>
     <rect x="804" y="96" width="368" height="286" rx="16" fill="var(--panel)" stroke="var(--panel-edge)" stroke-width="1.5"/>
@@ -1162,7 +1162,7 @@
 </svg></div>
       <div class="cards-4">
         <div class="kpi"><div class="k-label">Cold-start speedup</div><div class="k-val">188.5×</div><div class="k-sub">6.64 ms vs 1,283.12 ms median</div></div>
-        <div class="kpi"><div class="k-label">Install footprint</div><div class="k-val">190×</div><div class="k-sub">< 2 MB vs 379.40 MB smaller</div></div>
+        <div class="kpi"><div class="k-label">Install footprint</div><div class="k-val">192–223×</div><div class="k-sub">&lt; 2 MB (1.70 MB macOS / 1.98 MB Linux) vs 379.40 MB</div></div>
         <div class="kpi"><div class="k-label">Peak memory (RSS)</div><div class="k-val">48.4×</div><div class="k-sub">5.08 MB vs 245.72 MB median</div></div>
         <div class="kpi"><div class="k-label">SVG edge crossings</div><div class="k-val">60 vs 54</div><div class="k-sub">−80% vs Phase 1B (298) · 12/20 zero-crossing</div></div>
       </div>
@@ -1174,7 +1174,7 @@
         <p>This pipeline diagram is Mermaid source laid out and rendered by <code>grf --theme editorial</code> with <strong>0 lint issues and 0 edge crossings</strong>.</p>
       </div>
       <div class="arch-grid">
-        <div class="arch-svg"><svg xmlns="http://www.w3.org/2000/svg" width="1301.22" height="1045" viewBox="0 0 1301.22 1045" role="img" font-family="Liberation Sans, Noto Sans SC, Helvetica Neue, Arial, sans-serif">
+        <div class="arch-svg"><svg id="web-pipe-svg" xmlns="http://www.w3.org/2000/svg" width="1301.22" height="1045" viewBox="0 0 1301.22 1045" role="img" font-family="Liberation Sans, Noto Sans SC, Helvetica Neue, Arial, sans-serif">
   <rect width="100%" height="100%" fill="#f5f5f5"/>
   <g class="edges" fill="none">
     <path id="web-pipe-edge-0" class="edge" d="M156.9 86 L156.9 105.5 Q156.9 113.5 164.9 113.5 L240.75 113.5 Q248.75 113.5 248.75 121.5 L248.75 139" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>

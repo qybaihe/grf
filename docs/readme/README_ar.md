@@ -6,7 +6,7 @@
 
 # grf: محرك تخطيط وعرض وفحص Mermaid بلغة Rust الخالصة
 
-محرك لتخطيط مخططات Mermaid الانسيابية وعرضها بصيغتي SVG/PNG وفحصها هندسياً ووفق معايير تباين WCAG، مكتوب بلغة Rust الخالصة دون الحاجة إلى GPU وبحجم `< 2 MB` — **أسرع بـ 188×** و**أصغر بـ 190×** من `mermaid-cli` (Chromium)، مع **22 سمة بتصميم احترافي** وميزة **`--autofix`** الموثوقة لوكلاء الذكاء الاصطناعي.
+محرك لتخطيط مخططات Mermaid الانسيابية وعرضها بصيغتي SVG/PNG وفحصها هندسياً ووفق معايير تباين WCAG، مكتوب بلغة Rust الخالصة دون الحاجة إلى GPU وبحجم `< 2 MB` — **أسرع بـ 188×** و**أصغر بـ 192×–223×** من `mermaid-cli` (Chromium)، مع **22 سمة بتصميم احترافي** وميزة **`--autofix`** الموثوقة لوكلاء الذكاء الاصطناعي.
 
 [![Release v0.1.0](../assets/badge-release.svg)](https://github.com/qybaihe/grf/releases) [![Engine: Pure Rust · < 2 MB](../assets/badge-engine.svg)](#benchmark) [![Themes: 22 WCAG AA](../assets/badge-themes.svg)](#theme-gallery) [![Agents: CLI + WASM + MCP + Skill](../assets/badge-agents.svg)](#reference) [![License: MIT OR Apache-2.0](../assets/badge-license.svg)](#license)
 
@@ -84,7 +84,7 @@ $env:GRF_SETUP_ARGS="--setup"; irm https://raw.githubusercontent.com/qybaihe/grf
 ```sh
 cargo install --locked grf
 # From a local checkout:
-cargo build --release   # target/release/grf — 1,995,984 bytes (< 2 MB / 1.90 MiB) stripped (arm64-apple-darwin)
+cargo build --release   # target/release/grf — 1,698,816 bytes (1.70 MB / 1.62 MiB) stripped on macOS arm64; 1,979,976 bytes (1.98 MB / 1.89 MiB) on Linux x86_64 (< 2 MB)
 ```
 
 </div>
@@ -187,7 +187,7 @@ grf lint fixed.mmd --check-semantics original.mmd --preserve-subgraphs
 
 | المقياس | **grf v0.1.0 (Rust خالصة)** | `mermaid-cli` 12.2.0 (Chromium + Dagre) | الفارق |
 | --- | ---: | ---: | ---: |
-| **حجم الملف الثنائي المقتطع / التثبيت** | **< 2 MB** (`1,995,984 B`, خطوط لاتينية + CJK) | **379.40 MB** (`node_modules` + Chrome launcher) | **أصغر بـ 190×** |
+| **حجم الملف الثنائي المقتطع / التثبيت** | **< 2 MB** (`1,698,816 B` / `1.70 MB` macOS arm64 · `1,979,976 B` / `1.98 MB` Linux x86_64, خطوط لاتينية + CJK) | **379.40 MB** (`node_modules` + Chrome launcher) | **أصغر بـ 192×–223×** |
 | **وسيط البدء البارد لـ SVG (20 مخططاً)** | **6.64 ms** | **1,283.12 ms** | **أسرع بـ 188.5×** |
 | **ذروة الذاكرة RSS (الوسيط / الأقصى)** | **5.08 MB** / 5.26 MB | **245.72 MB** / 253.43 MB | **أقل بـ 48.4×** |
 | **دفعة: 20 ملف SVG في عملية واحدة جاهزة** | **109.1 ms** (5.5 ms/مخطط) | **9,151.2 ms** (persistent Chrome) | **أسرع بـ 83.9×** |

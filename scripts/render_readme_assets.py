@@ -18,7 +18,11 @@ import json
 import pathlib
 import re
 import subprocess
+import sys
 import tempfile
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import render_logo
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BIN = ROOT / "target" / "release" / "grf"
@@ -150,27 +154,8 @@ def nested_grf_svg(svg: str, x: float, y: float, w: float, h: float, pad_bg: str
 # ---------------------------------------------------------------------------
 
 def write_logo() -> None:
-    logo = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 88" width="88" height="88" role="img" aria-labelledby="title desc">
-  <title id="title">grf</title>
-  <desc id="desc">A tangerine decision diamond branching along curved connectors into an ink process node and a slate terminal node.</desc>
-  <g fill="none" stroke="#7c8aa5" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M44 39v7c0 3.3-2.7 6-6 6H25v6"/>
-    <path d="M44 39v7c0 3.3 2.7 6 6 6h13v6"/>
-  </g>
-  <path d="M20.5 54 25 59l4.5-5" fill="none" stroke="#bf4520" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M58.5 54 63 59l4.5-5" fill="none" stroke="#bf4520" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <path fill="#bf4520" d="M44 5 65 24 44 43 23 24Z"/>
-  <path fill="#d95d34" d="M44 5 65 24 44 24Z"/>
-  <path fill="#8f2f12" d="M44 43 23 24 44 24Z" opacity=".38"/>
-  <path d="M37.5 24h13" stroke="#fffaf5" stroke-width="3.2" stroke-linecap="round"/>
-  <rect x="8" y="60" width="34" height="23" rx="5.5" fill="#242d40"/>
-  <path d="M15 68h13M15 75h19" stroke="#dce4f5" stroke-width="2.6" stroke-linecap="round"/>
-  <rect x="47" y="60" width="33" height="23" rx="11.5" fill="#4f5d75"/>
-  <circle cx="59" cy="71.5" r="3" fill="#dce4f5"/>
-  <path d="M66 71.5h7" stroke="#dce4f5" stroke-width="2.6" stroke-linecap="round"/>
-</svg>
-"""
-    (ASSETS / "logo.svg").write_text(logo, encoding="utf-8")
+    """Delegate all logo*.svg, favicon.svg, and social-preview.svg to render_logo.py."""
+    render_logo.main()
 
 
 def badge_svg(label: str, value: str, value_bg: str = "#dce4f5", value_fg: str = "#242d40") -> str:
@@ -557,8 +542,8 @@ def write_benchmark() -> None:
     ])
     c2_rows = "\n".join([
         bar_row(436, r1_y + 76, 328, "mermaid-cli (node_modules + launcher)", "379.40 MB", 1.0, "bad"),
-        bar_row(436, r1_y + 142, 328, "grf (stripped, Latin + CJK fonts)", "< 2 MB", 1995984 / 379395065, "good"),
-        f'    <text x="436" y="{r1_y + 208}" class="big mono">190× smaller</text>',
+        bar_row(436, r1_y + 142, 328, "grf (macOS arm64, stripped + CJK)", "1.70 MB", 1698816 / 379395065, "good"),
+        f'    <text x="436" y="{r1_y + 208}" class="big mono">192–223× smaller</text>',
     ])
     c3_rows = "\n".join([
         bar_row(824, r1_y + 76, 328, "mermaid-cli (Node + Chrome tree)", "245.72 MB", 1.0, "bad"),
@@ -614,13 +599,13 @@ def write_benchmark() -> None:
 
     doc = f"""<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-labelledby="title desc">
   <title id="title">grf vs mermaid-cli — 20 Real-World Open-Source Repositories</title>
-  <desc id="desc">grf renders in 6.64 ms vs 1283.12 ms (188.5x faster), installs in < 2 MB vs 379.40 MB (190x smaller), uses 5.08 MB vs 245.72 MB RSS, scores 60 vs 54 edge crossings, and passes 15/15 verified autofix cases.</desc>
+  <desc id="desc">grf renders in 6.64 ms vs 1283.12 ms (188.5x faster), installs in &lt; 2 MB (1.70 MB / 1,698,816 B on macOS arm64; 1.98 MB / 1,979,976 B on Linux x86_64) vs 379.40 MB (192x-223x smaller), uses 5.08 MB vs 245.72 MB RSS, scores 60 vs 54 edge crossings, and passes 15/15 verified autofix cases.</desc>
   <style>{css}</style>
   <rect width="{W}" height="{H}" rx="20" fill="var(--bg)"/>
   <text x="28" y="42" class="head">Benchmark: grf vs mermaid-cli (Chromium) on 20 Real-World Repos</text>
   <text x="28" y="68" class="sub">Apple M5 Pro · 7 interleaved cold-start runs/chart (grf) vs 5 (mmdc 12.2.0) · medians of 20 per-chart medians · See benches/RESULTS.md</text>
 {card(28, r1_y, 368, r1_h, "1 · Cold-Start SVG Latency", "188.5× faster", c1_rows, "Median of 20 per-chart cold starts; batch: 109 ms / 20 SVGs")}
-{card(416, r1_y, 368, r1_h, "2 · Install Footprint", "190× smaller", c2_rows, "1,995,984 B (1.90 MiB) stripped binary · 0 C deps · 0 browser")}
+{card(416, r1_y, 368, r1_h, "2 · Install Footprint", "192–223× smaller", c2_rows, "1.70 MB (1,698,816 B) macOS · 1.98 MB (1,979,976 B) Linux")}
 {card(804, r1_y, 368, r1_h, "3 · Peak Memory (RSS)", "48.4× lower", c3_rows, "Median max resident set size (/usr/bin/time -l child tree)")}
 {card(28, r2_y, 568, r2_h, "4 · Edge Crossings (20 Repos)", "−80% vs Phase 1B", c4_rows, "12 / 20 charts have 0 SVG crossings · 0 geometry lint errors across all 20")}
 {card(616, r2_y, 568, r2_h, "5 · Verified Autofix + Semantics Guard", "15 / 15 (100%)", c5_rows, "Non-planar K3,3 reduced 10 → 2 SVG crossings; exact nodes, labels & edges preserved")}
@@ -783,7 +768,62 @@ WEBSITE_DIAGRAMS = [
 
 
 def prefix_svg_ids(svg: str, prefix: str) -> str:
-    return re.sub(r'id="([^"]+)"', rf'id="{prefix}-\1"', svg)
+    svg = re.sub(r'id="([^"]+)"', rf'id="{prefix}-\1"', svg)
+    svg = re.sub(r'url\(#([^)]+)\)', rf'url(#{prefix}-\1)', svg)
+    svg = re.sub(
+        r'aria-labelledby="([^"]+)"',
+        lambda m: 'aria-labelledby="' + " ".join(f"{prefix}-{t}" for t in m.group(1).split()) + '"',
+        svg,
+    )
+    return svg
+
+
+def scope_svg_css(css: str, scope: str) -> str:
+    """Scope every rule in an inlined SVG <style> block to its root SVG container.
+
+    Prevents `:root` custom-property overrides (including inside `@media
+    (prefers-color-scheme: dark)`) and shared class names like `.head`/`.mono`
+    from leaking onto the host page or sibling inline SVGs.
+    """
+    out: list[str] = []
+    pos = 0
+    n = len(css)
+    while pos < n:
+        brace = css.find("{", pos)
+        if brace == -1:
+            out.append(css[pos:])
+            break
+        prelude = css[pos:brace]
+        depth = 1
+        i = brace + 1
+        while i < n and depth > 0:
+            if css[i] == "{":
+                depth += 1
+            elif css[i] == "}":
+                depth -= 1
+            i += 1
+        body = css[brace + 1 : i - 1]
+        stripped = prelude.strip()
+        if stripped.startswith("@media") or stripped.startswith("@supports"):
+            out.append(f"{prelude}{{{scope_svg_css(body, scope)}}}")
+        elif stripped.startswith("@"):
+            out.append(f"{prelude}{{{body}}}")
+        else:
+            lead_ws = prelude[: len(prelude) - len(prelude.lstrip())]
+            selectors = []
+            for sel in stripped.split(","):
+                s = sel.strip()
+                if not s:
+                    continue
+                if s == ":root":
+                    selectors.append(scope)
+                elif s.startswith(":root "):
+                    selectors.append(scope + " " + s[len(":root ") :])
+                else:
+                    selectors.append(f"{scope} {s}")
+            out.append(f"{lead_ws}{', '.join(selectors)} {{{body}}}")
+        pos = i
+    return "".join(out)
 
 
 def write_website(autofix_data: dict) -> None:
@@ -835,13 +875,24 @@ def write_website(autofix_data: dict) -> None:
     def inline_asset(name: str, pfx: str) -> str:
         raw = (ASSETS / name).read_text(encoding="utf-8").strip()
         raw = prefix_svg_ids(raw, pfx)
+        raw = re.sub(r"<svg\b", f'<svg id="{pfx}-svg"', raw, count=1)
         # Make responsive inside containers while preserving viewBox.
         raw = re.sub(r'width="(\d+)"\s+height="(\d+)"', r'width="100%" height="auto"', raw, count=1)
+        raw = re.sub(
+            r"(<style[^>]*>)(.*?)(</style>)",
+            lambda m: m.group(1) + scope_svg_css(m.group(2), f"#{pfx}-svg") + m.group(3),
+            raw,
+            flags=re.S,
+        )
         return raw
 
-    logo_inline = (ASSETS / "logo.svg").read_text(encoding="utf-8").strip()
     page = WEBSITE_HTML_TEMPLATE
-    page = page.replace("/*__LOGO_SVG__*/", logo_inline)
+    page = page.replace("/*__FAVICON_URI__*/", render_logo.favicon_data_uri())
+    page = page.replace("/*__LOGO_SVG__*/", render_logo.inline_badge_svg("webnav_"))
+    page = page.replace(
+        "/*__FOOTER_LOGO_SVG__*/",
+        render_logo.inline_badge_svg("webfoot_", 'style="width:32px;height:32px;display:block;margin:0 auto 16px;"'),
+    )
     page = page.replace("/*__HERO_SVG__*/", inline_asset("grf-hero-showcase.svg", "web-hero"))
     page = page.replace("/*__BENCH_SVG__*/", inline_asset("benchmark-vs-mmdc.svg", "web-bench"))
     page = page.replace("/*__PIPELINE_SVG__*/", inline_asset("pipeline.svg", "web-pipe"))
@@ -881,8 +932,8 @@ WEBSITE_HTML_TEMPLATE = r"""<!DOCTYPE html>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>grf — Pure-Rust Mermaid Layout, Rendering &amp; Lint</title>
-  <meta name="description" content="Deterministic, zero-GPU, pure-Rust Mermaid flowchart layout, SVG/PNG renderer & geometry+WCAG lint engine. 188x faster and 190x smaller than mermaid-cli, with 22 WCAG AA themes and verified --autofix for AI agents." />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 88 88'%3E%3Cpath fill='%23bf4520' d='M44 5 65 24 44 43 23 24Z'/%3E%3Crect x='8' y='60' width='34' height='23' rx='5.5' fill='%23242d40'/%3E%3Crect x='47' y='60' width='33' height='23' rx='11.5' fill='%234f5d75'/%3E%3C/svg%3E" />
+  <meta name="description" content="Deterministic, zero-GPU, pure-Rust Mermaid flowchart layout, SVG/PNG renderer &amp; geometry+WCAG lint engine. 188x faster and 192x-223x smaller than mermaid-cli (&lt; 2 MB: 1.70 MB macOS arm64 / 1.98 MB Linux x86_64), with 22 WCAG AA themes and verified --autofix for AI agents." />
+  <link rel="icon" type="image/svg+xml" href="/*__FAVICON_URI__*/" />
   <style>
     :root {
       --bg: #f7f7f5;
@@ -1098,12 +1149,12 @@ WEBSITE_HTML_TEMPLATE = r"""<!DOCTYPE html>
       <h1>Mermaid flowcharts,<br /><span>reimagined in pure Rust.</span></h1>
       <p class="hero-lead">
         Deterministic layout, standalone SVG/PNG rendering, and geometry + WCAG contrast lint in a single
-        <strong>&lt; 2 MB</strong> binary — <strong>188× faster</strong> and <strong>190× smaller</strong> than
+        <strong>&lt; 2 MB</strong> binary (<strong>1.70 MB</strong> macOS arm64 · <strong>1.98 MB</strong> Linux x86_64) — <strong>188× faster</strong> and <strong>192×–223× smaller</strong> than
         <code>mermaid-cli</code>, with <strong>22 designer-grade themes</strong> and verified <code>--autofix</code> for AI agents.
       </p>
       <div class="metric-pills">
         <div class="metric-pill"><b>6.64 ms</b><span>median cold-start SVG</span></div>
-        <div class="metric-pill"><b>&lt; 2 MB</b><span>stripped binary + CJK fonts</span></div>
+        <div class="metric-pill"><b>1.70 MB</b><span>macOS arm64 · 1.98 MB Linux (&lt; 2 MB)</span></div>
         <div class="metric-pill"><b>22 presets</b><span>4 families · all WCAG AA</span></div>
         <div class="metric-pill"><b>15 / 15</b><span>verified --autofix semantics</span></div>
         <div class="metric-pill"><b>Native == WASM</b><span>byte-identical output</span></div>
@@ -1223,7 +1274,7 @@ WEBSITE_HTML_TEMPLATE = r"""<!DOCTYPE html>
       <div class="bench-svg">/*__BENCH_SVG__*/</div>
       <div class="cards-4">
         <div class="kpi"><div class="k-label">Cold-start speedup</div><div class="k-val">188.5×</div><div class="k-sub">6.64 ms vs 1,283.12 ms median</div></div>
-        <div class="kpi"><div class="k-label">Install footprint</div><div class="k-val">190×</div><div class="k-sub">< 2 MB vs 379.40 MB smaller</div></div>
+        <div class="kpi"><div class="k-label">Install footprint</div><div class="k-val">192–223×</div><div class="k-sub">&lt; 2 MB (1.70 MB macOS / 1.98 MB Linux) vs 379.40 MB</div></div>
         <div class="kpi"><div class="k-label">Peak memory (RSS)</div><div class="k-val">48.4×</div><div class="k-sub">5.08 MB vs 245.72 MB median</div></div>
         <div class="kpi"><div class="k-label">SVG edge crossings</div><div class="k-val">60 vs 54</div><div class="k-sub">−80% vs Phase 1B (298) · 12/20 zero-crossing</div></div>
       </div>
@@ -1248,6 +1299,7 @@ WEBSITE_HTML_TEMPLATE = r"""<!DOCTYPE html>
 
   <footer>
     <div class="wrap">
+      /*__FOOTER_LOGO_SVG__*/
       <div class="links">
         <a href="https://github.com/qybaihe/grf">GitHub</a>
         <a href="https://github.com/qybaihe/grf/releases">Releases</a>
