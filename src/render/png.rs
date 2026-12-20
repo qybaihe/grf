@@ -40,18 +40,40 @@ pub fn render_png(scene: &Scene, fonts: &FontSet, scale: f64) -> Result<Vec<u8>,
 
     if let Some(grid) = &scene.grid {
         let (minor, major) = crate::render::sketch::grid_path_cmds(scene.width, scene.height, grid);
-        for (cmds, col, w) in [(minor, grid.minor_color, 0.7), (major, grid.major_color, 1.0)] {
+        for (cmds, col, w) in [
+            (minor, grid.minor_color, 0.7),
+            (major, grid.major_color, 1.0),
+        ] {
             if let Some(path) = cmds_to_path(&cmds) {
-                stroke_path(&mut pixmap, &path, &StrokeStyle { color: col, width: w, dash: None }, xf);
+                stroke_path(
+                    &mut pixmap,
+                    &path,
+                    &StrokeStyle {
+                        color: col,
+                        width: w,
+                        dash: None,
+                    },
+                    xf,
+                );
             }
         }
     }
 
     for (i, shape) in scene.clusters.iter().enumerate() {
-        if let (Some(col), DrawGeometry::Rect { rect, .. }) = (scene.cluster_dots, &shape.geometry) {
+        if let (Some(col), DrawGeometry::Rect { rect, .. }) = (scene.cluster_dots, &shape.geometry)
+        {
             let dots = crate::render::sketch::dot_grid_cmds(rect, 10.0);
             if let Some(path) = cmds_to_path(&dots) {
-                stroke_path(&mut pixmap, &path, &StrokeStyle { color: col, width: 1.6, dash: None }, xf);
+                stroke_path(
+                    &mut pixmap,
+                    &path,
+                    &StrokeStyle {
+                        color: col,
+                        width: 1.6,
+                        dash: None,
+                    },
+                    xf,
+                );
             }
         }
         if let Some(cfg) = &scene.sketch {
@@ -67,19 +89,28 @@ pub fn render_png(scene: &Scene, fonts: &FontSet, scale: f64) -> Result<Vec<u8>,
         let cmds = crate::render::edge_path_cmds(&edge.points, edge.curve);
         if let Some(cfg) = &scene.sketch {
             let key = format!("edge:{}:{}:{}", edge.id, edge.from, edge.to);
-            for st in crate::render::sketch::sketch_open_path(&key, 0x33, &cmds, &edge.stroke, cfg) {
+            for st in crate::render::sketch::sketch_open_path(&key, 0x33, &cmds, &edge.stroke, cfg)
+            {
                 if let Some(path) = cmds_to_path(&st.cmds) {
                     stroke_path(
                         &mut pixmap,
                         &path,
-                        &StrokeStyle { color: st.color, width: st.width, dash: edge.stroke.dash.clone() },
+                        &StrokeStyle {
+                            color: st.color,
+                            width: st.width,
+                            dash: edge.stroke.dash.clone(),
+                        },
                         xf,
                     );
                 }
             }
-            for (mi, m) in [&edge.start_marker, &edge.end_marker].into_iter().enumerate() {
+            for (mi, m) in [&edge.start_marker, &edge.end_marker]
+                .into_iter()
+                .enumerate()
+            {
                 if let Some(m) = m {
-                    let (fill, strokes) = crate::render::sketch::sketch_marker(&key, 0x200 + mi as u64, m, cfg);
+                    let (fill, strokes) =
+                        crate::render::sketch::sketch_marker(&key, 0x200 + mi as u64, m, cfg);
                     if let Some((fcmds, col)) = fill {
                         if let Some(path) = cmds_to_path(&fcmds) {
                             fill_path(&mut pixmap, &path, col, xf);
@@ -87,7 +118,16 @@ pub fn render_png(scene: &Scene, fonts: &FontSet, scale: f64) -> Result<Vec<u8>,
                     }
                     for st in strokes {
                         if let Some(path) = cmds_to_path(&st.cmds) {
-                            stroke_path(&mut pixmap, &path, &StrokeStyle { color: st.color, width: st.width, dash: None }, xf);
+                            stroke_path(
+                                &mut pixmap,
+                                &path,
+                                &StrokeStyle {
+                                    color: st.color,
+                                    width: st.width,
+                                    dash: None,
+                                },
+                                xf,
+                            );
                         }
                     }
                 }
@@ -156,7 +196,13 @@ pub fn render_png(scene: &Scene, fonts: &FontSet, scale: f64) -> Result<Vec<u8>,
                         builder.pb.finish()
                     });
                     if let Some(Some(path)) = outline {
-                        pixmap.fill_path(&path, &paint, FillRule::Winding, Transform::identity(), None);
+                        pixmap.fill_path(
+                            &path,
+                            &paint,
+                            FillRule::Winding,
+                            Transform::identity(),
+                            None,
+                        );
                     }
                     pen_x += (adv * size_px as f64) as f32;
                     prev = Some((idx, gid));
@@ -175,7 +221,16 @@ pub fn render_png(scene: &Scene, fonts: &FontSet, scale: f64) -> Result<Vec<u8>,
     if let Some(col) = scene.outer_frame {
         let cmds = crate::render::sketch::outer_frame_cmds(scene.width, scene.height);
         if let Some(path) = cmds_to_path(&cmds) {
-            stroke_path(&mut pixmap, &path, &StrokeStyle { color: col, width: 1.0, dash: None }, xf);
+            stroke_path(
+                &mut pixmap,
+                &path,
+                &StrokeStyle {
+                    color: col,
+                    width: 1.0,
+                    dash: None,
+                },
+                xf,
+            );
         }
     }
 
@@ -196,7 +251,11 @@ const CRC_TABLE: [u32; 256] = {
         let mut c = n as u32;
         let mut k = 0;
         while k < 8 {
-            c = if c & 1 != 0 { 0xedb8_8320 ^ (c >> 1) } else { c >> 1 };
+            c = if c & 1 != 0 {
+                0xedb8_8320 ^ (c >> 1)
+            } else {
+                c >> 1
+            };
             k += 1;
         }
         table[n] = c;
@@ -257,7 +316,9 @@ fn encode_rgba_png(width: u32, height: u32, rgba: &[u8]) -> Result<Vec<u8>, Rend
     }
 
     let mut idat = fdeflate::compress_to_vec(&raw);
-    if idat.len() > fdeflate::StoredOnlyCompressor::<std::io::Cursor<Vec<u8>>>::compressed_size(raw.len()) {
+    if idat.len()
+        > fdeflate::StoredOnlyCompressor::<std::io::Cursor<Vec<u8>>>::compressed_size(raw.len())
+    {
         let mut sc = fdeflate::StoredOnlyCompressor::new(std::io::Cursor::new(Vec::new()))
             .map_err(|e| RenderError(format!("PNG encoder init failed: {e}")))?;
         sc.write_data(&raw)
@@ -318,7 +379,13 @@ impl ttf_parser::OutlineBuilder for GlyphPathBuilder {
     }
 }
 
-fn draw_missing_glyph(pixmap: &mut Pixmap, pen_x: f32, baseline_y: f32, size_px: f32, color: Color) {
+fn draw_missing_glyph(
+    pixmap: &mut Pixmap,
+    pen_x: f32,
+    baseline_y: f32,
+    size_px: f32,
+    color: Color,
+) {
     let w = size_px * 0.68;
     let h = size_px * 0.78;
     let top = baseline_y - size_px * 0.82;
@@ -366,13 +433,31 @@ fn draw_sketch_shape(
     }
     if let Some(h) = sk.hatch {
         if let Some(path) = cmds_to_path(&h.cmds) {
-            stroke_path(pixmap, &path, &StrokeStyle { color: h.color, width: h.width, dash: None }, xf);
+            stroke_path(
+                pixmap,
+                &path,
+                &StrokeStyle {
+                    color: h.color,
+                    width: h.width,
+                    dash: None,
+                },
+                xf,
+            );
         }
     }
     let dash = shape.stroke.as_ref().and_then(|st| st.dash.clone());
     for st in sk.strokes {
         if let Some(path) = cmds_to_path(&st.cmds) {
-            stroke_path(pixmap, &path, &StrokeStyle { color: st.color, width: st.width, dash: dash.clone() }, xf);
+            stroke_path(
+                pixmap,
+                &path,
+                &StrokeStyle {
+                    color: st.color,
+                    width: st.width,
+                    dash: dash.clone(),
+                },
+                xf,
+            );
         }
     }
 }
@@ -416,7 +501,13 @@ fn draw_marker(pixmap: &mut Pixmap, marker: &MarkerKind, xf: Transform) {
                 stroke_path(pixmap, &path, stroke, xf);
             }
         }
-        MarkerKind::Cross { a1, a2, b1, b2, stroke } => {
+        MarkerKind::Cross {
+            a1,
+            a2,
+            b1,
+            b2,
+            stroke,
+        } => {
             let mut pb = PathBuilder::new();
             pb.move_to(a1.x as f32, a1.y as f32);
             pb.line_to(a2.x as f32, a2.y as f32);

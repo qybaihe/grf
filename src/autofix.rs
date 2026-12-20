@@ -17,8 +17,8 @@ use crate::parser::edges::{parse_link, starts_link};
 use crate::parser::text::{parse_node_token, split_statements};
 use crate::parser::{parse_json_value, ParseError};
 use crate::semantics::{compare_semantics, labels_equivalent, SubgraphPolicy};
-use crate::Engine;
 use crate::sorted_map::SortedMap;
+use crate::Engine;
 use std::ops::Range;
 
 #[derive(Debug, Clone)]
@@ -49,7 +49,12 @@ struct Eval {
 }
 
 impl Eval {
-    fn new(engine: &Engine, source: String, orig: &Diagram, policy: SubgraphPolicy) -> Option<Self> {
+    fn new(
+        engine: &Engine,
+        source: String,
+        orig: &Diagram,
+        policy: SubgraphPolicy,
+    ) -> Option<Self> {
         let diagram = engine.parse(&source).ok()?;
         if !compare_semantics(orig, &diagram, policy).is_empty() {
             return None;
@@ -59,10 +64,19 @@ impl Eval {
         let s = &report.summary;
         let score = (s.errors, s.warnings, s.infos, s.total_edge_crossings);
         let ar = s.bounds.aspect_ratio;
-        let aspect_ext = if ar > 0.0 { ar.max(1.0 / ar) } else { f64::INFINITY };
+        let aspect_ext = if ar > 0.0 {
+            ar.max(1.0 / ar)
+        } else {
+            f64::INFINITY
+        };
         let pad = layout.config.diagram_padding * 2.0;
-        let canvas_area = (layout.bounds.width - pad).max(1.0) * (layout.bounds.height - pad).max(1.0);
-        let node_area: f64 = layout.nodes.values().map(|n| n.rect.width * n.rect.height).sum();
+        let canvas_area =
+            (layout.bounds.width - pad).max(1.0) * (layout.bounds.height - pad).max(1.0);
+        let node_area: f64 = layout
+            .nodes
+            .values()
+            .map(|n| n.rect.width * n.rect.height)
+            .sum();
         let node_fill = node_area / canvas_area;
         Some(Self {
             source,
@@ -138,7 +152,11 @@ pub fn autofix_analyzed(
     let pad = orig_layout.config.diagram_padding * 2.0;
     let canvas_area =
         (orig_layout.bounds.width - pad).max(1.0) * (orig_layout.bounds.height - pad).max(1.0);
-    let node_area: f64 = orig_layout.nodes.values().map(|n| n.rect.width * n.rect.height).sum();
+    let node_area: f64 = orig_layout
+        .nodes
+        .values()
+        .map(|n| n.rect.width * n.rect.height)
+        .sum();
     let ar = orig_report.summary.bounds.aspect_ratio;
     let mut cur = Eval {
         source: source.to_string(),
@@ -150,7 +168,11 @@ pub fn autofix_analyzed(
             orig_report.summary.infos,
             orig_report.summary.total_edge_crossings,
         ),
-        aspect_ext: if ar > 0.0 { ar.max(1.0 / ar) } else { f64::INFINITY },
+        aspect_ext: if ar > 0.0 {
+            ar.max(1.0 / ar)
+        } else {
+            f64::INFINITY
+        },
         node_fill: node_area / canvas_area,
         report: orig_report.clone(),
     };
@@ -208,11 +230,22 @@ pub fn autofix_analyzed(
             .map(|sg| sg.id.clone())
             .collect();
         for sg_id in sg_targets {
-            let Some(title) = cur.diagram.subgraphs.iter().find(|s| s.id == sg_id).map(|s| s.title.clone()) else {
+            let Some(title) = cur
+                .diagram
+                .subgraphs
+                .iter()
+                .find(|s| s.id == sg_id)
+                .map(|s| s.title.clone())
+            else {
                 continue;
             };
             for width in [190.0, 140.0, 100.0] {
-                if let Some(wrapped) = wrap_label_safe(engine.fonts(), &title, width, cur.diagram.config.font_size * 0.95) {
+                if let Some(wrapped) = wrap_label_safe(
+                    engine.fonts(),
+                    &title,
+                    width,
+                    cur.diagram.config.font_size * 0.95,
+                ) {
                     if let Some(cand_src) = replace_subgraph_title(&cur.source, &sg_id, &wrapped) {
                         try_commit(
                             engine,
@@ -251,26 +284,33 @@ pub fn autofix_analyzed(
                         SubgraphPolicy::PreserveExisting,
                         false,
                         "label_wrap",
-                        &format!("Wrapped long node/edge labels at safe boundaries (target <= {} px)", width as i64),
+                        &format!(
+                            "Wrapped long node/edge labels at safe boundaries (target <= {} px)",
+                            width as i64
+                        ),
                         &mut applied,
                     ) {
                         break;
                     }
                     let src_ws = apply_simulated_spacing(engine, &src_w);
-                    if src_ws != src_w && try_commit(
-                        engine,
-                        &orig_diagram,
-                        &mut cur,
-                        src_ws,
-                        SubgraphPolicy::PreserveExisting,
-                        true,
-                        "edge_label_overlap",
-                        "Wrapped long labels and applied simulated spacing targets",
-                        &mut applied,
-                    ) {
+                    if src_ws != src_w
+                        && try_commit(
+                            engine,
+                            &orig_diagram,
+                            &mut cur,
+                            src_ws,
+                            SubgraphPolicy::PreserveExisting,
+                            true,
+                            "edge_label_overlap",
+                            "Wrapped long labels and applied simulated spacing targets",
+                            &mut applied,
+                        )
+                    {
                         break;
                     }
-                    if let Some(src_wd) = replace_header_direction(&src_w, orthogonal(cur.diagram.direction)) {
+                    if let Some(src_wd) =
+                        replace_header_direction(&src_w, orthogonal(cur.diagram.direction))
+                    {
                         if try_commit(
                             engine,
                             &orig_diagram,
@@ -302,7 +342,9 @@ pub fn autofix_analyzed(
                 }
                 // Also try direction + simulated spacing without wrapping (e.g. CJK labels).
                 if has_rule(&cur.report, "aspect_ratio") {
-                    if let Some(src_d) = replace_header_direction(&cur.source, orthogonal(cur.diagram.direction)) {
+                    if let Some(src_d) =
+                        replace_header_direction(&cur.source, orthogonal(cur.diagram.direction))
+                    {
                         let src_ds = apply_simulated_spacing(engine, &src_d);
                         if try_commit(
                             engine,
@@ -330,7 +372,9 @@ pub fn autofix_analyzed(
                     continue;
                 }
                 for w in [150.0, 110.0, 80.0] {
-                    if let Some(wrapped) = wrap_label_safe(engine.fonts(), &nd.label, w, cur.diagram.config.font_size) {
+                    if let Some(wrapped) =
+                        wrap_label_safe(engine.fonts(), &nd.label, w, cur.diagram.config.font_size)
+                    {
                         if let Some(cand_src) = replace_node_label(&cur.source, &nd.id, &wrapped) {
                             if try_commit(
                                 engine,
@@ -398,8 +442,15 @@ pub fn autofix_analyzed(
 
         // 7. Verified `%%{init}%%` spacing targets for residual overlaps / deep chains.
         let (rec_ns, mut rec_rs) = recommended_spacing(&cur.report);
-        if has_rule(&cur.report, "deep_chain_ranks") && rec_rs.is_none() && cur.diagram.config.rank_spacing > 30.0 {
-            rec_rs = Some(if cur.diagram.config.rank_spacing > 40.0 { 36.0 } else { 30.0 });
+        if has_rule(&cur.report, "deep_chain_ranks")
+            && rec_rs.is_none()
+            && cur.diagram.config.rank_spacing > 30.0
+        {
+            rec_rs = Some(if cur.diagram.config.rank_spacing > 40.0 {
+                36.0
+            } else {
+                30.0
+            });
         }
         if rec_ns.is_some() || rec_rs.is_some() {
             let mut updates = Vec::new();
@@ -410,14 +461,21 @@ pub fn autofix_analyzed(
                 updates.push(("rankSpacing", Some(rs.min(150.0))));
             }
             let cand_src = update_init_flowchart(&cur.source, &updates);
-            let rule = if has_rule(&cur.report, "deep_chain_ranks") && !has_rule(&cur.report, "edge_label_overlap") {
+            let rule = if has_rule(&cur.report, "deep_chain_ranks")
+                && !has_rule(&cur.report, "edge_label_overlap")
+            {
                 "deep_chain_ranks"
             } else if has_rule(&cur.report, "node_overlap") {
                 "node_overlap"
             } else {
                 "edge_label_overlap"
             };
-            if let Some(cand) = Eval::new(engine, cand_src, &orig_diagram, SubgraphPolicy::PreserveExisting) {
+            if let Some(cand) = Eval::new(
+                engine,
+                cand_src,
+                &orig_diagram,
+                SubgraphPolicy::PreserveExisting,
+            ) {
                 let aspect_ok = has_rule(&cur.report, "aspect_ratio")
                     || cand.aspect_ext <= cur.aspect_ext * 1.35;
                 if aspect_ok && cur.accepts(&cand, false) {
@@ -520,13 +578,26 @@ fn recommended_spacing(report: &LintReport) -> (Option<f64>, Option<f64>) {
         if !matches!(iss.rule.as_str(), "edge_label_overlap" | "node_overlap") {
             continue;
         }
-        if let Some(v) = iss.fix.params.get("recommended_node_spacing").and_then(|v| v.as_f64()) {
+        if let Some(v) = iss
+            .fix
+            .params
+            .get("recommended_node_spacing")
+            .and_then(|v| v.as_f64())
+        {
             ns = Some(ns.map(|x| x.max(v)).unwrap_or(v));
         }
-        if let Some(v) = iss.fix.params.get("recommended_rank_spacing").and_then(|v| v.as_f64()) {
+        if let Some(v) = iss
+            .fix
+            .params
+            .get("recommended_rank_spacing")
+            .and_then(|v| v.as_f64())
+        {
             rs = Some(rs.map(|x| x.max(v)).unwrap_or(v));
         }
-        if iss.rule == "node_overlap" && iss.fix.params.get("same_rank").and_then(|v| v.as_bool()) == Some(true) && ns.is_none() {
+        if iss.rule == "node_overlap"
+            && iss.fix.params.get("same_rank").and_then(|v| v.as_bool()) == Some(true)
+            && ns.is_none()
+        {
             ns = Some(75.0);
         }
     }
@@ -554,9 +625,14 @@ pub fn wrap_label_safe(fonts: &FontSet, label: &str, max_w: f64, font_size: f64)
             cur.push(ch);
             let next = chars.get(idx + 1).map(|&(_, c)| c);
             let consume_ws = ch.is_whitespace();
-            let after_delim = matches!(ch, '/' | '-' | '_') || (is_cjk(ch) && next.map(is_cjk).unwrap_or(false));
+            let after_delim =
+                matches!(ch, '/' | '-' | '_') || (is_cjk(ch) && next.map(is_cjk).unwrap_or(false));
             if consume_ws || after_delim {
-                last_break_out = Some(if consume_ws { cur.len() - ch.len_utf8() } else { cur.len() });
+                last_break_out = Some(if consume_ws {
+                    cur.len() - ch.len_utf8()
+                } else {
+                    cur.len()
+                });
                 last_break_in = Some(cur.len());
             }
             if fonts.measure_str(&cur, font_size) > max_w {
@@ -648,9 +724,16 @@ fn update_init_flowchart(src: &str, updates: &[(&str, Option<f64>)]) -> String {
     if !root.is_object() {
         root = serde_json::json!({});
     }
-    let cfg_key = if root.get("init").is_some() { "init" } else { "flowchart" };
+    let cfg_key = if root.get("init").is_some() {
+        "init"
+    } else {
+        "flowchart"
+    };
     let fc_parent = if cfg_key == "init" {
-        root.as_object_mut().unwrap().entry("init").or_insert_with(|| serde_json::json!({}))
+        root.as_object_mut()
+            .unwrap()
+            .entry("init")
+            .or_insert_with(|| serde_json::json!({}))
     } else {
         &mut root
     };
@@ -697,7 +780,9 @@ fn update_init_flowchart(src: &str, updates: &[(&str, Option<f64>)]) -> String {
             out.push_str(&src[..r.start]);
             out.push_str(&src[r.end..]);
             // Collapse leftover blank line where directive lived.
-            out.replace("\n\n\n", "\n\n").trim_start_matches('\n').to_string()
+            out.replace("\n\n\n", "\n\n")
+                .trim_start_matches('\n')
+                .to_string()
         } else {
             let directive = format!("%%{{init: {}}}%%", compact_json(&root));
             format!("{}{}{}", &src[..r.start], directive, &src[r.end..])
@@ -743,7 +828,11 @@ fn compact_json(v: &serde_json::Value) -> String {
         Value::Object(m) => format!(
             "{{{}}}",
             m.iter()
-                .map(|(k, val)| format!("{}:{}", compact_json(&Value::String(k.clone())), compact_json(val)))
+                .map(|(k, val)| format!(
+                    "{}:{}",
+                    compact_json(&Value::String(k.clone())),
+                    compact_json(val)
+                ))
                 .collect::<Vec<_>>()
                 .join(",")
         ),
@@ -766,7 +855,9 @@ fn replace_header_direction(src: &str, dir: Direction) -> Option<String> {
                     let ws = rest.len() - rest.trim_start().len();
                     let tok_start = offset + after_kw + ws;
                     let tok = rest.trim_start();
-                    let tok_len = tok.find(char::is_whitespace).unwrap_or_else(|| tok.trim_end().len());
+                    let tok_len = tok
+                        .find(char::is_whitespace)
+                        .unwrap_or_else(|| tok.trim_end().len());
                     if Direction::parse(&tok[..tok_len]).is_some() {
                         return Some(format!(
                             "{}{}{}",
@@ -863,7 +954,11 @@ fn replace_node_label(src: &str, node_id: &str, new_label: &str) -> Option<Strin
             out.push_str(&src[base + le..]);
             return Some(out);
         }
-        if bytes.get(pos + node_id.len()).map(|b| b.is_ascii_alphanumeric() || *b == b'_').unwrap_or(false) {
+        if bytes
+            .get(pos + node_id.len())
+            .map(|b| b.is_ascii_alphanumeric() || *b == b'_')
+            .unwrap_or(false)
+        {
             continue;
         }
     }
@@ -883,10 +978,14 @@ fn find_shape_inner(s: &str) -> Option<(usize, usize)> {
 
 fn replace_subgraph_title(src: &str, sg_id: &str, new_title: &str) -> Option<String> {
     for (_ln, stmt) in split_statements(src) {
-        let Some(rest) = stmt.strip_prefix("subgraph") else { continue };
+        let Some(rest) = stmt.strip_prefix("subgraph") else {
+            continue;
+        };
         let rest = rest.trim_start();
         // Find statement byte offset in src.
-        let Some(stmt_pos) = src.find(&stmt) else { continue };
+        let Some(stmt_pos) = src.find(&stmt) else {
+            continue;
+        };
         let rest_base = stmt_pos + stmt.len() - rest.len();
         if rest.starts_with('"') {
             if crate::parser::text::unquote(rest) == sg_id {
@@ -906,7 +1005,12 @@ fn replace_subgraph_title(src: &str, sg_id: &str, new_title: &str) -> Option<Str
                     let trimmed = after_id.trim_start();
                     if let Some((ls, le)) = find_shape_inner(trimmed) {
                         let base = rest_base + (rest.len() - trimmed.len());
-                        return Some(format!("{}{}{}", &src[..base + ls], new_title, &src[base + le..]));
+                        return Some(format!(
+                            "{}{}{}",
+                            &src[..base + ls],
+                            new_title,
+                            &src[base + le..]
+                        ));
                     }
                 }
                 continue;
@@ -936,20 +1040,37 @@ fn replace_edge_label(src: &str, target_edge_id: usize, new_label: &str) -> Opti
     for (_ln, stmt) in split_statements(src) {
         let stmt_trimmed = stmt.trim();
         let kw = stmt_trimmed.split_whitespace().next().unwrap_or("");
-        if matches!(kw, "subgraph" | "end" | "direction" | "classDef" | "class" | "style" | "linkStyle" | "click" | "flowchart" | "graph")
-            || stmt_trimmed.starts_with("%%")
+        if matches!(
+            kw,
+            "subgraph"
+                | "end"
+                | "direction"
+                | "classDef"
+                | "class"
+                | "style"
+                | "linkStyle"
+                | "click"
+                | "flowchart"
+                | "graph"
+        ) || stmt_trimmed.starts_with("%%")
         {
             continue;
         }
-        let Some(stmt_pos) = src.find(&stmt) else { continue };
+        let Some(stmt_pos) = src.find(&stmt) else {
+            continue;
+        };
         let mut rem = &stmt[..];
-        let Some((lhs, used)) = scan_endpoint_group(rem) else { continue };
+        let Some((lhs, used)) = scan_endpoint_group(rem) else {
+            continue;
+        };
         rem = &rem[used..];
         while starts_link(rem) {
             let ws_link = rem.len() - rem.trim_start().len();
             let Some(link) = parse_link(rem) else { break };
             let after_link = &rem[link.consumed..];
-            let Some((rhs, used_rhs)) = scan_endpoint_group(after_link) else { break };
+            let Some((rhs, used_rhs)) = scan_endpoint_group(after_link) else {
+                break;
+            };
             let count = lhs.len() * rhs.len();
             if target_edge_id >= seen_edges && target_edge_id < seen_edges + count {
                 // Locate label within this link slice `rem[..link.consumed]`.
@@ -1008,14 +1129,17 @@ fn find_link_label_span(link: &str) -> Option<(usize, usize)> {
                 return Some((start, end));
             }
         }
-    } else if (sep == b'-' || sep == b'=') && bytes.get(p + 1) == Some(&sep) && bytes.get(p + 2) != Some(&sep) {
-            let start = p + 2;
-            let delim = if sep == b'-' { "--" } else { "==" };
-            let rel = link[start..].find(delim)?;
-            if rel > 0 && link.as_bytes()[start + rel - 1].is_ascii_whitespace() {
-                return Some((start, start + rel));
-            }
+    } else if (sep == b'-' || sep == b'=')
+        && bytes.get(p + 1) == Some(&sep)
+        && bytes.get(p + 2) != Some(&sep)
+    {
+        let start = p + 2;
+        let delim = if sep == b'-' { "--" } else { "==" };
+        let rel = link[start..].find(delim)?;
+        if rel > 0 && link.as_bytes()[start + rel - 1].is_ascii_whitespace() {
+            return Some((start, start + rel));
         }
+    }
     None
 }
 
@@ -1026,7 +1150,8 @@ fn snake_chain_candidates(src: &str, d: &Diagram) -> Vec<String> {
         return Vec::new();
     }
     let mut adj: SortedMap<&str, (usize, &crate::ast::Edge)> = SortedMap::new();
-    let mut in_deg: SortedMap<&str, usize> = d.nodes.iter().map(|nd| (nd.id.as_str(), 0usize)).collect();
+    let mut in_deg: SortedMap<&str, usize> =
+        d.nodes.iter().map(|nd| (nd.id.as_str(), 0usize)).collect();
     for e in &d.edges {
         if !in_deg.contains_key(e.from.as_str()) || !in_deg.contains_key(e.to.as_str()) {
             return Vec::new();
@@ -1040,7 +1165,8 @@ fn snake_chain_candidates(src: &str, d: &Diagram) -> Vec<String> {
             return Vec::new();
         }
     }
-    let mut next_map: SortedMap<&str, &crate::ast::Edge> = adj.into_iter().map(|(k, (_, e))| (k, e)).collect();
+    let mut next_map: SortedMap<&str, &crate::ast::Edge> =
+        adj.into_iter().map(|(k, (_, e))| (k, e)).collect();
     let Some((&start, _)) = in_deg.iter().find(|(_, &deg)| deg == 0) else {
         return Vec::new();
     };
@@ -1064,28 +1190,36 @@ fn snake_chain_candidates(src: &str, d: &Diagram) -> Vec<String> {
             continue;
         }
         let kw = s.split_whitespace().next().unwrap_or("");
-        if matches!(kw, "classDef" | "class" | "style" | "linkStyle" | "click" | "accTitle" | "accDescr") {
+        if matches!(
+            kw,
+            "classDef" | "class" | "style" | "linkStyle" | "click" | "accTitle" | "accDescr"
+        ) {
             continue;
         }
         let mut rem = s;
-        let Ok(Some((first_id, _, first_used))) = parse_node_token(rem) else { continue };
-        node_decl.entry(first_id).or_insert_with(|| rem[..first_used].trim().to_string());
-        let Some((lhs, lhs_used)) = scan_endpoint_group(rem) else { continue };
+        let Ok(Some((first_id, _, first_used))) = parse_node_token(rem) else {
+            continue;
+        };
+        node_decl
+            .entry(first_id)
+            .or_insert_with(|| rem[..first_used].trim().to_string());
+        let Some((lhs, lhs_used)) = scan_endpoint_group(rem) else {
+            continue;
+        };
         let mut cur_lhs = lhs;
         rem = &rem[lhs_used..];
         while starts_link(rem) {
             let Some(link) = parse_link(rem) else { break };
             let link_str = rem[..link.consumed].trim().to_string();
             let after = &rem[link.consumed..];
-            let Some((rhs, used_rhs)) = scan_endpoint_group(after) else { break };
+            let Some((rhs, used_rhs)) = scan_endpoint_group(after) else {
+                break;
+            };
             for u in &cur_lhs {
                 for v in &rhs {
                     let after_trim = after.trim_start();
                     if let Ok(Some((_, Some(_), tok_used))) = parse_node_token(after_trim) {
-                        node_decl.insert(
-                            v.clone(),
-                            after_trim[..tok_used].trim().to_string(),
-                        );
+                        node_decl.insert(v.clone(), after_trim[..tok_used].trim().to_string());
                     }
                     if let Some(e) = chain_edges.iter().find(|e| &e.from == u && &e.to == v) {
                         link_text.insert(e.id, link_str.clone());
@@ -1103,7 +1237,11 @@ fn snake_chain_candidates(src: &str, d: &Diagram) -> Vec<String> {
     let mut trailing = Vec::new();
     for line in src.lines() {
         let t = line.trim();
-        if t.starts_with("classDef") || t.starts_with("class ") || t.starts_with("style ") || t.starts_with("linkStyle") {
+        if t.starts_with("classDef")
+            || t.starts_with("class ")
+            || t.starts_with("style ")
+            || t.starts_with("linkStyle")
+        {
             trailing.push(line);
         }
     }
@@ -1113,7 +1251,10 @@ fn snake_chain_candidates(src: &str, d: &Diagram) -> Vec<String> {
         if stages >= n {
             continue;
         }
-        for (outer, inner) in [(Direction::LR, Direction::TB), (Direction::TB, Direction::LR)] {
+        for (outer, inner) in [
+            (Direction::LR, Direction::TB),
+            (Direction::TB, Direction::LR),
+        ] {
             let per = n.div_ceil(stages);
             let mut s = format!("flowchart {}\n", outer.as_str());
             for st in 0..stages {
@@ -1122,7 +1263,12 @@ fn snake_chain_candidates(src: &str, d: &Diagram) -> Vec<String> {
                     break;
                 }
                 let hi = ((st + 1) * per).min(n);
-                s.push_str(&format!("    subgraph __grf_stage_{} [\"Stage {}\"]\n        direction {}\n", st + 1, st + 1, inner.as_str()));
+                s.push_str(&format!(
+                    "    subgraph __grf_stage_{} [\"Stage {}\"]\n        direction {}\n",
+                    st + 1,
+                    st + 1,
+                    inner.as_str()
+                ));
                 for (offset, &nid) in chain_nodes[lo..hi].iter().enumerate() {
                     let gi = lo + offset;
                     let decl = node_decl.get(nid).map(String::as_str).unwrap_or(nid);
@@ -1137,7 +1283,12 @@ fn snake_chain_candidates(src: &str, d: &Diagram) -> Vec<String> {
                 s.push_str("    end\n");
                 if hi < n {
                     let e = chain_edges[hi - 1];
-                    s.push_str(&format!("    {} {} {}\n", chain_nodes[hi - 1], link_text[&e.id], chain_nodes[hi]));
+                    s.push_str(&format!(
+                        "    {} {} {}\n",
+                        chain_nodes[hi - 1],
+                        link_text[&e.id],
+                        chain_nodes[hi]
+                    ));
                 }
             }
             for t in &trailing {
@@ -1180,7 +1331,12 @@ fn wrap_all_candidate_labels(engine: &Engine, cur: &Eval, max_w: f64) -> Option<
         if !flagged && !wide {
             continue;
         }
-        if let Some(w) = wrap_label_safe(engine.fonts(), &nd.label, max_w, cur.diagram.config.font_size) {
+        if let Some(w) = wrap_label_safe(
+            engine.fonts(),
+            &nd.label,
+            max_w,
+            cur.diagram.config.font_size,
+        ) {
             if let Some(next) = replace_node_label(&src, &nd.id, &w) {
                 src = next;
                 changed = true;
@@ -1192,17 +1348,23 @@ fn wrap_all_candidate_labels(engine: &Engine, cur: &Eval, max_w: f64) -> Option<
         if lbl.chars().count() < 14 {
             continue;
         }
-        let flagged = cur
-            .report
-            .issues
-            .iter()
-            .any(|i| i.rule == "edge_label_overlap" && i.elements.contains(&format!("edge:{}:label", e.id)));
+        let flagged = cur.report.issues.iter().any(|i| {
+            i.rule == "edge_label_overlap" && i.elements.contains(&format!("edge:{}:label", e.id))
+        });
         let wide = wide_ctx
-            && engine.fonts().measure_str(lbl, cur.diagram.config.font_size * 0.88) > max_w + 20.0;
+            && engine
+                .fonts()
+                .measure_str(lbl, cur.diagram.config.font_size * 0.88)
+                > max_w + 20.0;
         if !flagged && !wide {
             continue;
         }
-        if let Some(w) = wrap_label_safe(engine.fonts(), lbl, max_w, cur.diagram.config.font_size * 0.88) {
+        if let Some(w) = wrap_label_safe(
+            engine.fonts(),
+            lbl,
+            max_w,
+            cur.diagram.config.font_size * 0.88,
+        ) {
             if let Some(next) = replace_edge_label(&src, e.id, &w) {
                 src = next;
                 changed = true;
@@ -1257,7 +1419,9 @@ fn stmt_endpoints(s: &str) -> (Vec<String>, Vec<String>) {
     while starts_link(rem) {
         let Some(link) = parse_link(rem) else { break };
         let after = &rem[link.consumed..];
-        let Some((rhs, u2)) = scan_endpoint_group(after) else { break };
+        let Some((rhs, u2)) = scan_endpoint_group(after) else {
+            break;
+        };
         last = rhs;
         rem = &after[u2..];
     }
@@ -1270,7 +1434,8 @@ fn reorder_accepts(cur: &Eval, cand: &Eval) -> Option<String> {
     if c.errors > s.errors || c.warnings > s.warnings {
         return None;
     }
-    if c.errors == 0 && c.warnings <= s.warnings && c.total_edge_crossings < s.total_edge_crossings {
+    if c.errors == 0 && c.warnings <= s.warnings && c.total_edge_crossings < s.total_edge_crossings
+    {
         return Some(format!(
             "Reordered edge declarations (crossings {} -> {})",
             s.total_edge_crossings, c.total_edge_crossings
@@ -1290,7 +1455,12 @@ fn reorder_accepts(cur: &Eval, cand: &Eval) -> Option<String> {
     None
 }
 
-fn edge_reorder_search(engine: &Engine, orig: &Diagram, cur: &mut Eval, applied: &mut Vec<AppliedFix>) {
+fn edge_reorder_search(
+    engine: &Engine,
+    orig: &Diagram,
+    cur: &mut Eval,
+    applied: &mut Vec<AppliedFix>,
+) {
     let trailing_newline = cur.source.ends_with('\n');
     let join_lines = |ls: &[&str]| -> String {
         let mut s = ls.join("\n");
@@ -1339,11 +1509,17 @@ fn edge_reorder_search(engine: &Engine, orig: &Diagram, cur: &mut Eval, applied:
                 trial[*li] = *text;
             }
             let cand_src = join_lines(&trial);
-            if let Some(cand) = Eval::new(engine, cand_src, orig, SubgraphPolicy::PreserveExisting) {
+            if let Some(cand) = Eval::new(engine, cand_src, orig, SubgraphPolicy::PreserveExisting)
+            {
                 if let Some(desc) = reorder_accepts(cur, &cand) {
                     *cur = cand;
                     applied.push(AppliedFix {
-                        rule: if has_rule(&cur.report, "edge_crossing") { "edge_crossing" } else { "canvas_void" }.to_string(),
+                        rule: if has_rule(&cur.report, "edge_crossing") {
+                            "edge_crossing"
+                        } else {
+                            "canvas_void"
+                        }
+                        .to_string(),
                         description: desc,
                     });
                 }
@@ -1356,7 +1532,8 @@ fn edge_reorder_search(engine: &Engine, orig: &Diagram, cur: &mut Eval, applied:
     let mut evals = 0usize;
     'outer: for _pass in 0..3 {
         let current_lines: Vec<String> = cur.source.lines().map(str::to_string).collect();
-        let movable = movable_edge_lines(&current_lines.iter().map(String::as_str).collect::<Vec<_>>());
+        let movable =
+            movable_edge_lines(&current_lines.iter().map(String::as_str).collect::<Vec<_>>());
         if movable.len() < 2 {
             return;
         }
@@ -1369,11 +1546,21 @@ fn edge_reorder_search(engine: &Engine, orig: &Diagram, cur: &mut Eval, applied:
             let mut trial = current_lines.clone();
             trial.swap(w[0], w[1]);
             let refs: Vec<&str> = trial.iter().map(String::as_str).collect();
-            if let Some(cand) = Eval::new(engine, join_lines(&refs), orig, SubgraphPolicy::PreserveExisting) {
+            if let Some(cand) = Eval::new(
+                engine,
+                join_lines(&refs),
+                orig,
+                SubgraphPolicy::PreserveExisting,
+            ) {
                 if let Some(desc) = reorder_accepts(cur, &cand) {
                     *cur = cand;
                     applied.push(AppliedFix {
-                        rule: if has_rule(&cur.report, "edge_crossing") { "edge_crossing" } else { "canvas_void" }.to_string(),
+                        rule: if has_rule(&cur.report, "edge_crossing") {
+                            "edge_crossing"
+                        } else {
+                            "canvas_void"
+                        }
+                        .to_string(),
                         description: desc,
                     });
                     continue 'outer;
@@ -1392,14 +1579,28 @@ fn edge_reorder_search(engine: &Engine, orig: &Diagram, cur: &mut Eval, applied:
                 evals += 1;
                 let mut trial = current_lines.clone();
                 let stmt = trial.remove(line_idx);
-                let insert_at = if anchor > line_idx { anchor - 1 } else { anchor };
+                let insert_at = if anchor > line_idx {
+                    anchor - 1
+                } else {
+                    anchor
+                };
                 trial.insert(insert_at, stmt);
                 let refs: Vec<&str> = trial.iter().map(String::as_str).collect();
-                if let Some(cand) = Eval::new(engine, join_lines(&refs), orig, SubgraphPolicy::PreserveExisting) {
+                if let Some(cand) = Eval::new(
+                    engine,
+                    join_lines(&refs),
+                    orig,
+                    SubgraphPolicy::PreserveExisting,
+                ) {
                     if let Some(desc) = reorder_accepts(cur, &cand) {
                         *cur = cand;
                         applied.push(AppliedFix {
-                            rule: if has_rule(&cur.report, "edge_crossing") { "edge_crossing" } else { "canvas_void" }.to_string(),
+                            rule: if has_rule(&cur.report, "edge_crossing") {
+                                "edge_crossing"
+                            } else {
+                                "canvas_void"
+                            }
+                            .to_string(),
                             description: desc,
                         });
                         continue 'outer;

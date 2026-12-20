@@ -1,5 +1,7 @@
 use crate::ast::NodeShape;
-use crate::geom::{convex_polygons_overlap, point_in_polygon, ray_polygon_intersection, Point, Rect, Size};
+use crate::geom::{
+    convex_polygons_overlap, point_in_polygon, ray_polygon_intersection, Point, Rect, Size,
+};
 
 pub fn shape_size(shape: NodeShape, text: Size, pad: f64) -> Size {
     let px = pad * 1.35;
@@ -7,7 +9,10 @@ pub fn shape_size(shape: NodeShape, text: Size, pad: f64) -> Size {
     let w = (text.width + 2.0 * px).max(36.0);
     let h = (text.height + 2.0 * py).max(32.0);
     let size = match shape {
-        NodeShape::Rect | NodeShape::Round => Size { width: w, height: h },
+        NodeShape::Rect | NodeShape::Round => Size {
+            width: w,
+            height: h,
+        },
         NodeShape::Subroutine => Size {
             width: w + 16.0,
             height: h,
@@ -23,8 +28,15 @@ pub fn shape_size(shape: NodeShape, text: Size, pad: f64) -> Size {
         NodeShape::Circle | NodeShape::DoubleCircle => {
             let diag = (text.width * text.width + text.height * text.height).sqrt();
             let d = (diag + 2.0 * pad).max(48.0);
-            let d = if shape == NodeShape::DoubleCircle { d + 12.0 } else { d };
-            Size { width: d, height: d }
+            let d = if shape == NodeShape::DoubleCircle {
+                d + 12.0
+            } else {
+                d
+            };
+            Size {
+                width: d,
+                height: d,
+            }
         }
         NodeShape::Diamond => {
             let a = text.width + 2.0 * (pad * 1.5).max(2.5);
@@ -75,7 +87,10 @@ pub fn text_offset(shape: NodeShape, rect: &Rect, text: Size) -> Point {
     match shape {
         NodeShape::Cylinder => {
             let cap_ry = (rect.height * 0.14).max(7.0);
-            Point::new(c.x - text.width * 0.5, c.y - text.height * 0.5 + cap_ry * 0.55)
+            Point::new(
+                c.x - text.width * 0.5,
+                c.y - text.height * 0.5 + cap_ry * 0.55,
+            )
         }
         _ => Point::new(c.x - text.width * 0.5, c.y - text.height * 0.5),
     }
@@ -105,11 +120,17 @@ pub fn shape_polygon(shape: NodeShape, rect: &Rect) -> Vec<Point> {
             let mut pts = Vec::new();
             for i in 0..=16 {
                 let theta = std::f64::consts::PI * (i as f64 / 16.0);
-                pts.push(Point::new(c.x + rx * theta.cos(), t + ry - ry * theta.sin()));
+                pts.push(Point::new(
+                    c.x + rx * theta.cos(),
+                    t + ry - ry * theta.sin(),
+                ));
             }
             for i in 0..=16 {
                 let theta = std::f64::consts::PI * (1.0 - i as f64 / 16.0);
-                pts.push(Point::new(c.x + rx * theta.cos(), b - ry + ry * theta.sin()));
+                pts.push(Point::new(
+                    c.x + rx * theta.cos(),
+                    b - ry + ry * theta.sin(),
+                ));
             }
             pts
         }
@@ -179,7 +200,8 @@ pub fn shape_polygon(shape: NodeShape, rect: &Rect) -> Vec<Point> {
 fn ellipse_polygon(center: Point, rx: f64, ry: f64, n: usize) -> Vec<Point> {
     (0..n)
         .map(|i| {
-            let theta = -std::f64::consts::FRAC_PI_2 + 2.0 * std::f64::consts::PI * (i as f64 / n as f64);
+            let theta =
+                -std::f64::consts::FRAC_PI_2 + 2.0 * std::f64::consts::PI * (i as f64 / n as f64);
             Point::new(center.x + rx * theta.cos(), center.y + ry * theta.sin())
         })
         .collect()
@@ -188,9 +210,15 @@ fn ellipse_polygon(center: Point, rx: f64, ry: f64, n: usize) -> Vec<Point> {
 fn rounded_rect_polygon(rect: &Rect, radius: f64, segs: usize) -> Vec<Point> {
     let r = radius.min(rect.width * 0.5).min(rect.height * 0.5);
     let centers = [
-        (Point::new(rect.right() - r, rect.y + r), -std::f64::consts::FRAC_PI_2),
+        (
+            Point::new(rect.right() - r, rect.y + r),
+            -std::f64::consts::FRAC_PI_2,
+        ),
         (Point::new(rect.right() - r, rect.bottom() - r), 0.0),
-        (Point::new(rect.x + r, rect.bottom() - r), std::f64::consts::FRAC_PI_2),
+        (
+            Point::new(rect.x + r, rect.bottom() - r),
+            std::f64::consts::FRAC_PI_2,
+        ),
         (Point::new(rect.x + r, rect.y + r), std::f64::consts::PI),
     ];
     let mut pts = Vec::new();
@@ -210,7 +238,8 @@ pub fn boundary_port(shape: NodeShape, rect: &Rect, target: Point) -> Point {
         return Point::new(center.x, rect.bottom());
     }
     let poly = shape_polygon(shape, rect);
-    ray_polygon_intersection(center, target, &poly).unwrap_or_else(|| Point::new(center.x, rect.bottom()))
+    ray_polygon_intersection(center, target, &poly)
+        .unwrap_or_else(|| Point::new(center.x, rect.bottom()))
 }
 
 /// Returns true if `text_rect` fits completely inside the shape's interior
@@ -221,17 +250,19 @@ pub fn text_fits_shape(shape: NodeShape, rect: &Rect, text_rect: &Rect, margin: 
     }
     let poly = shape_polygon(shape, rect);
     let inner_text = text_rect.expand(margin);
-    let inner_text = Rect::from_center(text_rect.center(), Size {
-        width: inner_text.width,
-        height: inner_text.height,
-    });
+    let inner_text = Rect::from_center(
+        text_rect.center(),
+        Size {
+            width: inner_text.width,
+            height: inner_text.height,
+        },
+    );
     for corner in inner_text.corners() {
         if !point_in_polygon(corner, &poly) {
             return false;
         }
-        let on_boundary = (0..poly.len()).any(|i| {
-            crate::geom::point_on_segment(corner, poly[i], poly[(i + 1) % poly.len()])
-        });
+        let on_boundary = (0..poly.len())
+            .any(|i| crate::geom::point_on_segment(corner, poly[i], poly[(i + 1) % poly.len()]));
         if on_boundary && margin > 0.0 {
             return false;
         }

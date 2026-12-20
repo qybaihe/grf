@@ -23,12 +23,19 @@ fn detects_node_overlap_on_broken_scene() {
 
 #[test]
 fn detects_text_overflow_on_broken_scene() {
-    let d = parse("flowchart LR\nA[Short] --> B{Very long decision label that needs room}").unwrap();
+    let d =
+        parse("flowchart LR\nA[Short] --> B{Very long decision label that needs room}").unwrap();
     let mut l = layout(&d);
     assert!(!has_rule(&lint(&d, &l), "text_overflow"));
     // Shrink B's shape while keeping its measured label.
     let c = l.nodes["B"].rect.center();
-    l.nodes.get_mut("B").unwrap().rect = Rect::from_center(c, grf::Size { width: 40.0, height: 24.0 });
+    l.nodes.get_mut("B").unwrap().rect = Rect::from_center(
+        c,
+        grf::Size {
+            width: 40.0,
+            height: 24.0,
+        },
+    );
     let r = lint(&d, &l);
     assert!(has_rule(&r, "text_overflow"));
 }
@@ -47,7 +54,11 @@ fn detects_edge_node_collision_on_broken_scene() {
     ];
     let r = lint(&d, &l);
     assert!(has_rule(&r, "edge_node_collision"));
-    let issue = r.issues.iter().find(|i| i.rule == "edge_node_collision").unwrap();
+    let issue = r
+        .issues
+        .iter()
+        .find(|i| i.rule == "edge_node_collision")
+        .unwrap();
     assert!(issue.elements.contains(&"B".to_string()));
 }
 
@@ -99,26 +110,57 @@ fn detects_aspect_ratio_with_direction_hint() {
     .unwrap();
     let l = layout(&d);
     let r = lint(&d, &l);
-    let issue = r.issues.iter().find(|i| i.rule == "aspect_ratio").expect("aspect_ratio issue");
+    let issue = r
+        .issues
+        .iter()
+        .find(|i| i.rule == "aspect_ratio")
+        .expect("aspect_ratio issue");
     assert_eq!(issue.fix.action, "change_direction");
     assert_eq!(
-        issue.fix.params.get("recommended_direction").and_then(|v| v.as_str()),
+        issue
+            .fix
+            .params
+            .get("recommended_direction")
+            .and_then(|v| v.as_str()),
         Some("TB")
     );
-    let sim = issue.fix.params.get("simulated_aspect_ratio").and_then(|v| v.as_f64()).unwrap();
-    assert!((1.0 / 3.5..=3.5).contains(&sim), "simulated TB aspect {sim} should clear threshold");
+    let sim = issue
+        .fix
+        .params
+        .get("simulated_aspect_ratio")
+        .and_then(|v| v.as_f64())
+        .unwrap();
+    assert!(
+        (1.0 / 3.5..=3.5).contains(&sim),
+        "simulated TB aspect {sim} should clear threshold"
+    );
 }
 
 #[test]
 fn linear_chain_aspect_ratio_avoids_direction_ping_pong() {
-    let d = parse("flowchart LR\nA1[A] --> A2[B] --> A3[C] --> A4[D] --> A5[E] --> A6[F] --> A7[G] --> A8[H]").unwrap();
+    let d = parse(
+        "flowchart LR\nA1[A] --> A2[B] --> A3[C] --> A4[D] --> A5[E] --> A6[F] --> A7[G] --> A8[H]",
+    )
+    .unwrap();
     let l = layout(&d);
     let r = lint(&d, &l);
-    let issue = r.issues.iter().find(|i| i.rule == "aspect_ratio").expect("aspect_ratio issue");
+    let issue = r
+        .issues
+        .iter()
+        .find(|i| i.rule == "aspect_ratio")
+        .expect("aspect_ratio issue");
     assert_eq!(issue.fix.action, "snake_or_fold_layout");
     assert!(issue.fix.suggestion.contains("subgraphs"));
-    let sim = issue.fix.params.get("simulated_aspect_ratio").and_then(|v| v.as_f64()).unwrap();
-    assert!(sim < 1.0 / 3.5 || sim > 3.5, "linear chain flipped to TB stays extreme: {sim}");
+    let sim = issue
+        .fix
+        .params
+        .get("simulated_aspect_ratio")
+        .and_then(|v| v.as_f64())
+        .unwrap();
+    assert!(
+        sim < 1.0 / 3.5 || sim > 3.5,
+        "linear chain flipped to TB stays extreme: {sim}"
+    );
 }
 
 #[test]

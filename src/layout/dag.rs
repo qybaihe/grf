@@ -145,7 +145,8 @@ pub fn break_cycles(n: usize, edges: &[(usize, usize)]) -> Vec<bool> {
             adj[a].push(b);
             deg[b] += 1;
         }
-        let mut ready: std::collections::BTreeSet<usize> = (0..n).filter(|&v| deg[v] == 0).collect();
+        let mut ready: std::collections::BTreeSet<usize> =
+            (0..n).filter(|&v| deg[v] == 0).collect();
         let mut topo = Vec::with_capacity(n);
         while let Some(&v) = ready.iter().next() {
             ready.remove(&v);
@@ -256,7 +257,11 @@ fn sift_linear_order(
             let cur_idx = pos[v];
             let mut cur_rev = 0usize;
             for &(w, outgoing, wt) in &incident[v] {
-                let backward = if outgoing { cur_idx > pos[w] } else { pos[w] > cur_idx };
+                let backward = if outgoing {
+                    cur_idx > pos[w]
+                } else {
+                    pos[w] > cur_idx
+                };
                 if backward {
                     cur_rev += wt;
                 }
@@ -391,4 +396,3 @@ mod tests {
         assert_eq!(rev, break_cycles(4, &edges));
     }
 }
-

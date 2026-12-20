@@ -55,7 +55,12 @@ impl Color {
                 let g = parts[1].parse().ok()?;
                 let b = parts[2].parse().ok()?;
                 let a_f: f64 = crate::geom::parse_decimal(parts[3])?;
-                return Some(Self::rgba(r, g, b, (a_f.clamp(0.0, 1.0) * 255.0).round() as u8));
+                return Some(Self::rgba(
+                    r,
+                    g,
+                    b,
+                    (a_f.clamp(0.0, 1.0) * 255.0).round() as u8,
+                ));
             }
         }
         if let Some(inner) = s.strip_prefix("rgb(").and_then(|x| x.strip_suffix(')')) {
@@ -206,9 +211,23 @@ pub enum CurveMode {
 
 #[derive(Debug, Clone)]
 pub enum MarkerKind {
-    Triangle { points: Vec<Point>, fill: Color },
-    Circle { center: Point, radius: f64, fill: Color, stroke: StrokeStyle },
-    Cross { a1: Point, a2: Point, b1: Point, b2: Point, stroke: StrokeStyle },
+    Triangle {
+        points: Vec<Point>,
+        fill: Color,
+    },
+    Circle {
+        center: Point,
+        radius: f64,
+        fill: Color,
+        stroke: StrokeStyle,
+    },
+    Cross {
+        a1: Point,
+        a2: Point,
+        b1: Point,
+        b2: Point,
+        stroke: StrokeStyle,
+    },
 }
 
 #[derive(Debug, Clone)]
@@ -358,7 +377,11 @@ pub fn shape_geometry(shape: NodeShape, rect: &Rect) -> Vec<DrawGeometry> {
     shape_geometry_with_radius(shape, rect, 0.0)
 }
 
-pub fn shape_geometry_with_radius(shape: NodeShape, rect: &Rect, corner_radius: f64) -> Vec<DrawGeometry> {
+pub fn shape_geometry_with_radius(
+    shape: NodeShape,
+    rect: &Rect,
+    corner_radius: f64,
+) -> Vec<DrawGeometry> {
     let c = rect.center();
     let l = rect.x;
     let r = rect.right();
@@ -382,7 +405,10 @@ pub fn shape_geometry_with_radius(shape: NodeShape, rect: &Rect, corner_radius: 
         NodeShape::Subroutine => {
             let bar = 8.0;
             vec![
-                DrawGeometry::Rect { rect: *rect, rx: 0.0 },
+                DrawGeometry::Rect {
+                    rect: *rect,
+                    rx: 0.0,
+                },
                 DrawGeometry::Path(vec![
                     PathCmd::MoveTo(Point::new(l + bar, t)),
                     PathCmd::LineTo(Point::new(l + bar, b)),
@@ -460,6 +486,8 @@ pub fn shape_geometry_with_radius(shape: NodeShape, rect: &Rect, corner_radius: 
             ]);
             vec![body, lid]
         }
-        _ => vec![DrawGeometry::Polygon(crate::shape::shape_polygon(shape, rect))],
+        _ => vec![DrawGeometry::Polygon(crate::shape::shape_polygon(
+            shape, rect,
+        ))],
     }
 }

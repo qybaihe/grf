@@ -89,12 +89,17 @@ impl FontSet {
         let mut loaded = Vec::new();
         for index in 0..count {
             if ttf_parser::Face::parse(&data, index).is_ok() {
-                loaded.push(FontFace { data: data.clone(), index });
+                loaded.push(FontFace {
+                    data: data.clone(),
+                    index,
+                });
                 added += 1;
             }
         }
         if added == 0 {
-            return Err(FontError("no valid TrueType/OpenType faces found".to_string()));
+            return Err(FontError(
+                "no valid TrueType/OpenType faces found".to_string(),
+            ));
         }
         self.faces.splice(0..0, loaded);
         Ok(added)
@@ -109,7 +114,11 @@ impl FontSet {
         self.faces.len()
     }
 
-    fn with_parsed_face<R>(&self, idx: usize, f: impl FnOnce(&ttf_parser::Face<'_>) -> R) -> Option<R> {
+    fn with_parsed_face<R>(
+        &self,
+        idx: usize,
+        f: impl FnOnce(&ttf_parser::Face<'_>) -> R,
+    ) -> Option<R> {
         let face = self.faces.get(idx)?;
         let parsed = parse_face(&face.data, face.index)?;
         Some(f(&parsed))
@@ -132,7 +141,12 @@ impl FontSet {
         None
     }
 
-    pub(crate) fn kerning_em(&self, face_idx: usize, left: ttf_parser::GlyphId, right: ttf_parser::GlyphId) -> f64 {
+    pub(crate) fn kerning_em(
+        &self,
+        face_idx: usize,
+        left: ttf_parser::GlyphId,
+        right: ttf_parser::GlyphId,
+    ) -> f64 {
         self.with_parsed_face(face_idx, |face| {
             let upm = face.units_per_em() as f64;
             let mut kern = 0.0;
@@ -258,7 +272,9 @@ impl FontSet {
                     continue;
                 }
                 // Peek next visible token: break at space if it would overflow.
-                let next_tok = tokens[idx + 1..].iter().find(|t| t.kind != TokenKind::Space);
+                let next_tok = tokens[idx + 1..]
+                    .iter()
+                    .find(|t| t.kind != TokenKind::Space);
                 if let Some(next) = next_tok {
                     let next_w = self.measure_str(next.text, font_size);
                     if current_w + space_w + next_w > max_width && current_w > 0.0 {
@@ -284,12 +300,7 @@ impl FontSet {
                     continue;
                 }
                 // Kinsoku: avoid ending a line with opening punctuation.
-                if current
-                    .chars()
-                    .last()
-                    .map(is_no_line_end)
-                    .unwrap_or(false)
-                {
+                if current.chars().last().map(is_no_line_end).unwrap_or(false) {
                     let opener = current.pop().unwrap();
                     lines.push(current.trim_end().to_string());
                     current = opener.to_string();
@@ -425,9 +436,15 @@ fn tokenize_for_wrap<'a>(para: &'a str) -> Vec<WrapToken<'a>> {
             flush_word(&mut out, &mut word_start, i);
             let rem = &para[i..];
             let mut len = ch.len_utf8();
-            if rem.len() >= 9 && rem.is_char_boundary(9) && packed_contains(CJK_TRIGRAMS, 9, &rem[..9]) {
+            if rem.len() >= 9
+                && rem.is_char_boundary(9)
+                && packed_contains(CJK_TRIGRAMS, 9, &rem[..9])
+            {
                 len = 9;
-            } else if rem.len() >= 6 && rem.is_char_boundary(6) && packed_contains(CJK_BIGRAMS, 6, &rem[..6]) {
+            } else if rem.len() >= 6
+                && rem.is_char_boundary(6)
+                && packed_contains(CJK_BIGRAMS, 6, &rem[..6])
+            {
                 len = 6;
             }
             if len > 3 {
@@ -535,9 +552,43 @@ fn is_cjk_breakable(ch: char) -> bool {
 fn is_no_line_start(ch: char) -> bool {
     matches!(
         ch,
-        '，' | '。' | '、' | '；' | '：' | '？' | '！' | '）' | '》' | '」' | '』' | '】' | '〕'
-            | '”' | '’' | '…' | '—' | '·' | 'ー' | '々' | 'ぁ' | 'ぃ' | 'ぅ' | 'ぇ' | 'ぉ'
-            | 'っ' | 'ゃ' | 'ゅ' | 'ょ' | 'ァ' | 'ィ' | 'ゥ' | 'ェ' | 'ォ' | 'ッ' | 'ャ' | 'ュ' | 'ョ'
+        '，' | '。'
+            | '、'
+            | '；'
+            | '：'
+            | '？'
+            | '！'
+            | '）'
+            | '》'
+            | '」'
+            | '』'
+            | '】'
+            | '〕'
+            | '”'
+            | '’'
+            | '…'
+            | '—'
+            | '·'
+            | 'ー'
+            | '々'
+            | 'ぁ'
+            | 'ぃ'
+            | 'ぅ'
+            | 'ぇ'
+            | 'ぉ'
+            | 'っ'
+            | 'ゃ'
+            | 'ゅ'
+            | 'ょ'
+            | 'ァ'
+            | 'ィ'
+            | 'ゥ'
+            | 'ェ'
+            | 'ォ'
+            | 'ッ'
+            | 'ャ'
+            | 'ュ'
+            | 'ョ'
     )
 }
 
@@ -557,9 +608,15 @@ mod tests {
         let fonts = FontSet::embedded();
         let w_a = fonts.measure_str("AAAA", 16.0);
         let w_i = fonts.measure_str("iiii", 16.0);
-        assert!(w_a > w_i * 1.3, "proportional advances expected: {w_a} vs {w_i}");
+        assert!(
+            w_a > w_i * 1.3,
+            "proportional advances expected: {w_a} vs {w_i}"
+        );
         let w_cjk = fonts.measure_str("中文测试", 16.0);
-        assert!((w_cjk - 64.0).abs() < 0.5, "4 CJK chars at 16px = 64px, got {w_cjk}");
+        assert!(
+            (w_cjk - 64.0).abs() < 0.5,
+            "4 CJK chars at 16px = 64px, got {w_cjk}"
+        );
     }
 
     #[test]

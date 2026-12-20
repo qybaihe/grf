@@ -281,7 +281,9 @@ where
         return;
     }
     let mut perm: Vec<u32> = (0..n as u32).collect();
-    sort_indices_shared(&mut perm, &mut |a, b| cmp(&slice[a as usize], &slice[b as usize]));
+    sort_indices_shared(&mut perm, &mut |a, b| {
+        cmp(&slice[a as usize], &slice[b as usize])
+    });
     let mut inv = vec![0u32; n];
     for (i, &p) in perm.iter().enumerate() {
         inv[p as usize] = i as u32;
@@ -356,7 +358,12 @@ pub fn segments_cross(a: Point, b: Point, c: Point, d: Point) -> bool {
 
 /// Returns `(point, t_ab, t_cd)` only for proper non-collinear intersections.
 /// Collinear shared-track overlaps are handled separately from transverse crossings.
-pub fn transverse_segment_intersection(a: Point, b: Point, c: Point, d: Point) -> Option<(Point, f64, f64)> {
+pub fn transverse_segment_intersection(
+    a: Point,
+    b: Point,
+    c: Point,
+    d: Point,
+) -> Option<(Point, f64, f64)> {
     let r_x = b.x - a.x;
     let r_y = b.y - a.y;
     let s_x = d.x - c.x;
@@ -612,9 +619,19 @@ mod tests {
             Point::new(10.0, 20.0),
             Point::new(0.0, 10.0),
         ];
-        let corner = [Point::new(-5.0, -5.0), Point::new(5.0, -5.0), Point::new(5.0, 4.0), Point::new(-5.0, 4.0)];
+        let corner = [
+            Point::new(-5.0, -5.0),
+            Point::new(5.0, -5.0),
+            Point::new(5.0, 4.0),
+            Point::new(-5.0, 4.0),
+        ];
         assert!(!convex_polygons_overlap(&d, &corner));
-        let hit = [Point::new(0.0, 0.0), Point::new(12.0, 0.0), Point::new(12.0, 12.0), Point::new(0.0, 12.0)];
+        let hit = [
+            Point::new(0.0, 0.0),
+            Point::new(12.0, 0.0),
+            Point::new(12.0, 12.0),
+            Point::new(0.0, 12.0),
+        ];
         assert!(convex_polygons_overlap(&d, &hit));
     }
 }

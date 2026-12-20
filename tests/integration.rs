@@ -50,7 +50,11 @@ fn parser_all_shapes_and_headers() {
         ("TrapAlt", NodeShape::TrapezoidAlt),
     ];
     for (id, shape) in expected {
-        let n = d.nodes.iter().find(|n| n.id == id).unwrap_or_else(|| panic!("missing {id}"));
+        let n = d
+            .nodes
+            .iter()
+            .find(|n| n.id == id)
+            .unwrap_or_else(|| panic!("missing {id}"));
         assert_eq!(n.shape, shape, "wrong shape for {id}");
     }
 
@@ -86,14 +90,30 @@ flowchart TB
     assert_eq!(d.edges[2].line, EdgeLine::Thick);
     assert_eq!(d.edges[2].label.as_deref(), Some("fast path"));
     // A & C --> D & E expands to 4 edges.
-    let group_edges: Vec<_> = d.edges.iter().filter(|e| ["A", "C"].contains(&e.from.as_str()) && ["D", "E"].contains(&e.to.as_str())).collect();
+    let group_edges: Vec<_> = d
+        .edges
+        .iter()
+        .filter(|e| ["A", "C"].contains(&e.from.as_str()) && ["D", "E"].contains(&e.to.as_str()))
+        .collect();
     assert_eq!(group_edges.len(), 4);
-    let bi = d.edges.iter().find(|e| e.from == "I" && e.to == "J").unwrap();
+    let bi = d
+        .edges
+        .iter()
+        .find(|e| e.from == "I" && e.to == "J")
+        .unwrap();
     assert_eq!(bi.head_start, ArrowHead::Arrow);
     assert_eq!(bi.head_end, ArrowHead::Arrow);
-    let circ = d.edges.iter().find(|e| e.from == "G" && e.to == "I").unwrap();
+    let circ = d
+        .edges
+        .iter()
+        .find(|e| e.from == "G" && e.to == "I")
+        .unwrap();
     assert_eq!(circ.head_end, ArrowHead::Circle);
-    let cross = d.edges.iter().find(|e| e.from == "H" && e.to == "J").unwrap();
+    let cross = d
+        .edges
+        .iter()
+        .find(|e| e.from == "H" && e.to == "J")
+        .unwrap();
     assert_eq!(cross.head_end, ArrowHead::Cross);
 }
 
@@ -109,7 +129,10 @@ fn parser_nested_subgraphs_and_styles() {
     assert_eq!(storage.direction, Some(Direction::TB));
     // Edge Backend -> Notify references a subgraph ID without creating a phantom node.
     assert!(!d.nodes.iter().any(|n| n.id == "Backend"));
-    assert!(d.edges.iter().any(|e| e.from == "Backend" && e.to == "Notify"));
+    assert!(d
+        .edges
+        .iter()
+        .any(|e| e.from == "Backend" && e.to == "Notify"));
 
     let styled = parse(&load_fixture("09_styling_edges.mmd")).unwrap();
     let a_style = styled.node_style("A");
@@ -120,7 +143,10 @@ fn parser_nested_subgraphs_and_styles() {
     let b_style = styled.node_style("B");
     assert_eq!(b_style.fill.as_deref(), Some("#e0f2fe"));
     assert_eq!(styled.edge_styles[&1].stroke.as_deref(), Some("#dc2626"));
-    assert_eq!(styled.edge_styles[&3].stroke_dasharray.as_deref(), Some("6 3"));
+    assert_eq!(
+        styled.edge_styles[&3].stroke_dasharray.as_deref(),
+        Some("6 3")
+    );
 }
 
 #[test]
@@ -135,7 +161,8 @@ fn parser_init_config() {
 
 #[test]
 fn parser_subgraph_without_id_and_direction_variants() {
-    let d = parse("flowchart LR\nsubgraph My Cluster\n direction TB\n A --> B\nend\nC --> A").unwrap();
+    let d =
+        parse("flowchart LR\nsubgraph My Cluster\n direction TB\n A --> B\nend\nC --> A").unwrap();
     assert_eq!(d.subgraphs.len(), 1);
     assert_eq!(d.subgraphs[0].title, "My Cluster");
     assert_eq!(d.effective_direction(Some("My Cluster")), Direction::TB);
@@ -150,7 +177,8 @@ fn layout_invariants_all_fixtures() {
         let l = engine.layout(&d);
         let report = engine.lint(&d, &l);
         assert_eq!(
-            report.summary.errors, 0,
+            report.summary.errors,
+            0,
             "fixture {name} produced lint errors: {}",
             report.to_text()
         );
@@ -167,10 +195,22 @@ fn layout_invariants_all_fixtures() {
             let ca = a.rect.center();
             let cb = b.rect.center();
             match dir {
-                Direction::LR => assert!(cb.x >= ca.x - 1.0 || e.reversed_for_layout, "{name}: LR violated"),
-                Direction::RL => assert!(cb.x <= ca.x + 1.0 || e.reversed_for_layout, "{name}: RL violated"),
-                Direction::TB | Direction::TD => assert!(cb.y >= ca.y - 1.0 || e.reversed_for_layout, "{name}: TB violated"),
-                Direction::BT => assert!(cb.y <= ca.y + 1.0 || e.reversed_for_layout, "{name}: BT violated"),
+                Direction::LR => assert!(
+                    cb.x >= ca.x - 1.0 || e.reversed_for_layout,
+                    "{name}: LR violated"
+                ),
+                Direction::RL => assert!(
+                    cb.x <= ca.x + 1.0 || e.reversed_for_layout,
+                    "{name}: RL violated"
+                ),
+                Direction::TB | Direction::TD => assert!(
+                    cb.y >= ca.y - 1.0 || e.reversed_for_layout,
+                    "{name}: TB violated"
+                ),
+                Direction::BT => assert!(
+                    cb.y <= ca.y + 1.0 || e.reversed_for_layout,
+                    "{name}: BT violated"
+                ),
             }
         }
 
@@ -181,7 +221,8 @@ fn layout_invariants_all_fixtures() {
                 assert!(
                     cl.rect.contains_rect(&nl.rect),
                     "{name}: node {} outside cluster {}",
-                    nl.id, parent
+                    nl.id,
+                    parent
                 );
             }
         }
@@ -213,7 +254,11 @@ fn clean_fixtures_have_zero_lint_false_positives() {
 
 #[test]
 fn deterministic_svg_and_png_across_runs() {
-    for name in ["03_nested_subgraphs.mmd", "04_cjk_mixed.mmd", "08_dense_fan.mmd"] {
+    for name in [
+        "03_nested_subgraphs.mmd",
+        "04_cjk_mixed.mmd",
+        "08_dense_fan.mmd",
+    ] {
         let src = load_fixture(name);
         let d = parse(&src).unwrap();
         let l1 = layout(&d);
@@ -223,7 +268,11 @@ fn deterministic_svg_and_png_across_runs() {
             let d2 = parse(&src).unwrap();
             let l2 = layout(&d2);
             assert_eq!(svg1, render_svg(&d2, &l2), "SVG nondeterminism on {name}");
-            assert_eq!(png1, render_png(&d2, &l2, 2.0).unwrap(), "PNG nondeterminism on {name}");
+            assert_eq!(
+                png1,
+                render_png(&d2, &l2, 2.0).unwrap(),
+                "PNG nondeterminism on {name}"
+            );
         }
     }
 }
@@ -252,7 +301,10 @@ fn svg_and_png_outputs_valid_for_all_fixtures() {
         let decoded = tiny_skia::Pixmap::decode_png(&png).expect("PNG should decode");
         assert_eq!(decoded.width(), w);
         assert_eq!(decoded.height(), h);
-        assert!(decoded.pixels().iter().any(|p| p.red() < 200 || p.green() < 200));
+        assert!(decoded
+            .pixels()
+            .iter()
+            .any(|p| p.red() < 200 || p.green() < 200));
     }
 }
 

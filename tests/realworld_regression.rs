@@ -12,7 +12,16 @@ fn fixture(name: &str) -> String {
 #[test]
 fn hyphenated_bare_ids_and_explicit_scope_reparenting() {
     let d = parse(&fixture("14_realworld_hyphen_ids.mmd")).unwrap();
-    for id in ["oc-grpc", "oc-http", "telemetry-broker", "schema-view", "schema-stored", "wasp-tests", "wasp", "gtfs-s"] {
+    for id in [
+        "oc-grpc",
+        "oc-http",
+        "telemetry-broker",
+        "schema-view",
+        "schema-stored",
+        "wasp-tests",
+        "wasp",
+        "gtfs-s",
+    ] {
         assert!(d.nodes.iter().any(|n| n.id == id), "missing node {id}");
     }
     let grpc = d.nodes.iter().find(|n| n.id == "oc-grpc").unwrap();
@@ -27,7 +36,9 @@ fn hyphenated_bare_ids_and_explicit_scope_reparenting() {
     let l = layout(&d);
     let r = lint(&d, &l);
     assert_eq!(r.summary.errors, 0, "{}", r.to_text());
-    assert!(l.clusters["oc"].rect.contains_rect(&l.nodes["oc-grpc"].rect));
+    assert!(l.clusters["oc"]
+        .rect
+        .contains_rect(&l.nodes["oc-grpc"].rect));
 }
 
 #[test]
@@ -35,13 +46,25 @@ fn multiline_unquoted_labels_and_compact_inline_links() {
     let d = parse(&fixture("15_realworld_multiline_inline_links.mmd")).unwrap();
     let exporter = d.nodes.iter().find(|n| n.id == "NodeExporterS").unwrap();
     assert_eq!(exporter.label, "Prometheus\nNode-Exporter");
-    let uart = d.edges.iter().find(|e| e.from == "Telemetry" && e.to == "SerialAgent").unwrap();
+    let uart = d
+        .edges
+        .iter()
+        .find(|e| e.from == "Telemetry" && e.to == "SerialAgent")
+        .unwrap();
     assert_eq!(uart.label.as_deref(), Some("UART"));
-    let rw = d.edges.iter().find(|e| e.from == "backend" && e.to == "database").unwrap();
+    let rw = d
+        .edges
+        .iter()
+        .find(|e| e.from == "backend" && e.to == "database")
+        .unwrap();
     assert_eq!(rw.head_start, ArrowHead::Arrow);
     assert_eq!(rw.head_end, ArrowHead::Arrow);
     assert_eq!(rw.label.as_deref(), Some("writes / reads"));
-    let retry = d.edges.iter().find(|e| e.from == "worker" && e.to == "queue").unwrap();
+    let retry = d
+        .edges
+        .iter()
+        .find(|e| e.from == "worker" && e.to == "queue")
+        .unwrap();
     assert_eq!(retry.line, EdgeLine::Dotted);
     assert_eq!(retry.label.as_deref(), Some("retry in 3s"));
 }
@@ -66,10 +89,18 @@ fn forward_referenced_subgraph_ids_inherit_scope() {
     let d = parse(&fixture("17_forward_subgraph_scope.mmd")).unwrap();
     for id in ["staging", "snapshot", "mart"] {
         let sg = d.subgraphs.iter().find(|s| s.id == id).unwrap();
-        assert_eq!(sg.parent.as_deref(), Some("dbt"), "{id} should nest inside dbt");
+        assert_eq!(
+            sg.parent.as_deref(),
+            Some("dbt"),
+            "{id} should nest inside dbt"
+        );
         assert!(!d.nodes.iter().any(|n| n.id == id));
     }
-    let group_edges: Vec<_> = d.edges.iter().filter(|e| e.to == "up" && (e.from == "p" || e.from == "mp")).collect();
+    let group_edges: Vec<_> = d
+        .edges
+        .iter()
+        .filter(|e| e.to == "up" && (e.from == "p" || e.from == "mp"))
+        .collect();
     assert_eq!(group_edges.len(), 2);
     let l = layout(&d);
     let r = lint(&d, &l);
@@ -93,7 +124,10 @@ fn empty_scope_and_self_border_cluster_edges_no_panic() {
         pkg.title_text.width,
         pkg.title_text.height,
     );
-    assert!(pkg.rect.contains_rect(&title), "long cluster title must fit inside cluster");
+    assert!(
+        pkg.rect.contains_rect(&title),
+        "long cluster title must fit inside cluster"
+    );
     assert!(l.clusters.contains_key("EmptyScope"));
 }
 
@@ -113,12 +147,16 @@ fn parallel_and_bidirectional_edges_do_not_braid() {
                 let msg = &i.message;
                 msg.contains(&format!("'{a}' -> '{b}'")) && {
                     let rest = msg.split(" crosses edge ").nth(1).unwrap_or("");
-                    rest.contains(&format!("'{a}' -> '{b}'")) || rest.contains(&format!("'{b}' -> '{a}'"))
+                    rest.contains(&format!("'{a}' -> '{b}'"))
+                        || rest.contains(&format!("'{b}' -> '{a}'"))
                 }
             })
             .map(|i| i.points.len())
             .sum();
-        assert_eq!(pair_crossings, 0, "parallel/bidi edges between {a} and {b} braided: {pair_crossings}");
+        assert_eq!(
+            pair_crossings, 0,
+            "parallel/bidi edges between {a} and {b} braided: {pair_crossings}"
+        );
     }
 }
 
@@ -128,9 +166,16 @@ fn cycle_backedges_route_outer_ring_without_node_collisions() {
     let l = layout(&d);
     let r = lint(&d, &l);
     assert_eq!(r.summary.errors, 0, "{}", r.to_text());
-    let edit_to_start = l.edges.iter().find(|e| e.from == "EDIT" && e.to == "START").unwrap();
+    let edit_to_start = l
+        .edges
+        .iter()
+        .find(|e| e.from == "EDIT" && e.to == "START")
+        .unwrap();
     assert!(edit_to_start.reversed_for_layout);
-    assert!(edit_to_start.points.len() >= 3, "expected orthogonal outer-ring polyline");
+    assert!(
+        edit_to_start.points.len() >= 3,
+        "expected orthogonal outer-ring polyline"
+    );
     let check_x = l.nodes["CHECK"].rect.center().x;
     let outer_x = edit_to_start.points[1].x;
     assert!(
@@ -150,8 +195,16 @@ fn cjk_word_aware_wrapping_preserves_compounds_and_kinsoku() {
 
     let mixed = fonts.layout_text("数据降维,聚类分析(实时)", 16.0, 80.0);
     for line in &mixed.lines {
-        assert!(!line.text.starts_with(','), "closing comma must not start a line: {}", line.text);
-        assert!(!line.text.ends_with('('), "opening paren must not end a line: {}", line.text);
+        assert!(
+            !line.text.starts_with(','),
+            "closing comma must not start a line: {}",
+            line.text
+        );
+        assert!(
+            !line.text.ends_with('('),
+            "opening paren must not end a line: {}",
+            line.text
+        );
     }
 }
 
@@ -161,7 +214,11 @@ fn embedded_fonts_cover_realworld_cjk_and_enclosed_numerals() {
     let fonts = FontSet::embedded();
     for ch in "①②③④⑤⑥⑦⑧⑨⑩拣書込リッスン先".chars() {
         let adv = fonts.glyph_advance_em(ch);
-        assert!(adv > 0.5, "expected embedded glyph for {ch} (U+{:04X}), got advance {adv}", ch as u32);
+        assert!(
+            adv > 0.5,
+            "expected embedded glyph for {ch} (U+{:04X}), got advance {adv}",
+            ch as u32
+        );
     }
 
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
@@ -177,13 +234,28 @@ fn embedded_fonts_cover_realworld_cjk_and_enclosed_numerals() {
     .unwrap();
     let covered = |ch: char| latin.glyph_index(ch).is_some() || cjk.glyph_index(ch).is_some();
 
-    for cp in [0x2460..=0x2469, 0x3000..=0x303F, 0x3041..=0x3096, 0x3099..=0x30FF, 0xFF01..=0xFF9F] {
+    for cp in [
+        0x2460..=0x2469,
+        0x3000..=0x303F,
+        0x3041..=0x3096,
+        0x3099..=0x30FF,
+        0xFF01..=0xFF9F,
+    ] {
         for ch in cp.filter_map(char::from_u32) {
-            assert!(covered(ch), "CJK symbol/kana/fullwidth U+{:04X} ({ch}) missing from subset", ch as u32);
+            assert!(
+                covered(ch),
+                "CJK symbol/kana/fullwidth U+{:04X} ({ch}) missing from subset",
+                ch as u32
+            );
         }
     }
 
-    for rel in ["benches/corpus", "benches/dogfood/cases", "examples", "tests/fixtures"] {
+    for rel in [
+        "benches/corpus",
+        "benches/dogfood/cases",
+        "examples",
+        "tests/fixtures",
+    ] {
         let mut stack = vec![root.join(rel)];
         while let Some(dir) = stack.pop() {
             for entry in std::fs::read_dir(&dir).unwrap() {
@@ -192,13 +264,22 @@ fn embedded_fonts_cover_realworld_cjk_and_enclosed_numerals() {
                     stack.push(path);
                 } else if path.extension().and_then(|s| s.to_str()) == Some("mmd") {
                     let src = std::fs::read_to_string(&path).unwrap();
-                    for ch in src.chars().filter(|c| !c.is_whitespace() && (*c as u32) > 127) {
+                    for ch in src
+                        .chars()
+                        .filter(|c| !c.is_whitespace() && (*c as u32) > 127)
+                    {
                         // 01_otel_demo_ja uses three Traditional/Japanese kanji outside the
                         // Simplified Chinese frequency table (--font covers full CJK).
-                        if path.ends_with("01_otel_demo_ja.mmd") && matches!(ch, '報' | '経' | '複') {
+                        if path.ends_with("01_otel_demo_ja.mmd") && matches!(ch, '報' | '経' | '複')
+                        {
                             continue;
                         }
-                        assert!(covered(ch), "{} missing embedded glyph for {ch} (U+{:04X})", path.display(), ch as u32);
+                        assert!(
+                            covered(ch),
+                            "{} missing embedded glyph for {ch} (U+{:04X})",
+                            path.display(),
+                            ch as u32
+                        );
                     }
                 }
             }
@@ -223,8 +304,16 @@ fn lint_k33_counts_only_transverse_crossings_without_mirror_hints() {
     );
     for issue in &r.issues {
         if issue.rule == "edge_crossing" {
-            assert!(!issue.fix.suggestion.contains("BT"), "mirror hint: {}", issue.fix.suggestion);
-            assert!(!issue.fix.suggestion.contains("subgraph"), "unverified subgraph hint: {}", issue.fix.suggestion);
+            assert!(
+                !issue.fix.suggestion.contains("BT"),
+                "mirror hint: {}",
+                issue.fix.suggestion
+            );
+            assert!(
+                !issue.fix.suggestion.contains("subgraph"),
+                "unverified subgraph hint: {}",
+                issue.fix.suggestion
+            );
         }
     }
 }
@@ -239,7 +328,11 @@ fn lint_collinear_overlap_is_info_not_crossing() {
     let r = lint(&d, &l);
     assert_eq!(r.summary.total_edge_crossings, 0);
     assert!(!r.issues.iter().any(|i| i.rule == "edge_crossing"));
-    let info = r.issues.iter().find(|i| i.rule == "edge_overlap").expect("edge_overlap info");
+    let info = r
+        .issues
+        .iter()
+        .find(|i| i.rule == "edge_overlap")
+        .expect("edge_overlap info");
     assert_eq!(info.severity, grf::Severity::Info);
 }
 
@@ -255,7 +348,9 @@ fn lint_diamond_corner_bbox_does_not_false_positive_label_overlap() {
     l.edges[1].label_rect = Some(label_rect);
     let r = lint(&d, &l);
     assert!(
-        !r.issues.iter().any(|i| i.rule == "edge_label_overlap" && i.message.contains("node 'B'")),
+        !r.issues
+            .iter()
+            .any(|i| i.rule == "edge_label_overlap" && i.message.contains("node 'B'")),
         "diamond corner bbox triggered false positive:\n{}",
         r.to_text()
     );
@@ -272,12 +367,19 @@ fn lint_detects_edge_cluster_title_collision_and_numeric_label_spacing() {
         cl.title_origin.y + cl.title_text.height * 0.5,
     );
     let inner_port = l.nodes["Inner"].rect.center();
-    l.edges[0].points = vec![grf::Point::new(title_mid.x, cl.rect.y - 40.0), title_mid, inner_port];
+    l.edges[0].points = vec![
+        grf::Point::new(title_mid.x, cl.rect.y - 40.0),
+        title_mid,
+        inner_port,
+    ];
     // Force a label collision to inspect axis + numeric target.
     let node_rect = l.nodes["Inner"].rect;
     l.edges[0].label_rect = Some(node_rect);
     let r = lint(&d, &l);
-    assert!(r.issues.iter().any(|i| i.rule == "edge_cluster_title_collision"));
+    assert!(r
+        .issues
+        .iter()
+        .any(|i| i.rule == "edge_cluster_title_collision"));
     let lbl = r
         .issues
         .iter()
@@ -294,7 +396,11 @@ fn lint_detects_edge_cluster_title_collision_and_numeric_label_spacing() {
 fn parser_rejects_unquoted_shape_label_swallowing_arrow() {
     let bad = "flowchart TD\nA[/Input details/] --> B[/Process options\\]\nB --> C[Done]";
     let err = parse(bad).expect_err("mismatched delimiter swallowing --> must fail");
-    assert!(err.message.contains("mismatched shape delimiters"), "{}", err.message);
+    assert!(
+        err.message.contains("mismatched shape delimiters"),
+        "{}",
+        err.message
+    );
     // Quoted labels containing arrows remain valid.
     let ok = parse("flowchart TD\nA[\"x --> y\"] --> B[Done]").unwrap();
     assert_eq!(ok.nodes[0].label, "x --> y");

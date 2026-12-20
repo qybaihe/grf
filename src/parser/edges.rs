@@ -141,10 +141,14 @@ fn parse_dotted_link(s: &str) -> (EdgeLine, Option<String>, usize) {
 /// `close_base` is `"--"`, `"=="`, or `".-"`.
 fn scan_inline_text_link(s: &str, close_base: &str) -> Option<(String, usize)> {
     let trimmed_start = s.trim_start();
-    if trimmed_start.is_empty() || trimmed_start.starts_with('|') || trimmed_start.starts_with('>') {
+    if trimmed_start.is_empty() || trimmed_start.starts_with('|') || trimmed_start.starts_with('>')
+    {
         return None;
     }
-    if trimmed_start.starts_with('-') || trimmed_start.starts_with('=') || trimmed_start.starts_with('.') {
+    if trimmed_start.starts_with('-')
+        || trimmed_start.starts_with('=')
+        || trimmed_start.starts_with('.')
+    {
         return None;
     }
     let mut search_from = s.len() - trimmed_start.len();
@@ -153,7 +157,11 @@ fn scan_inline_text_link(s: &str, close_base: &str) -> Option<(String, usize)> {
         let before_ok = idx > 0;
         let after = &s[idx + close_base.len()..];
         let mut extra = 0;
-        let sep_byte = if close_base == ".-" { b'.' } else { close_base.as_bytes()[0] };
+        let sep_byte = if close_base == ".-" {
+            b'.'
+        } else {
+            close_base.as_bytes()[0]
+        };
         while extra < after.len() && after.as_bytes()[extra] == sep_byte {
             extra += 1;
         }
@@ -181,24 +189,45 @@ mod tests {
     #[test]
     fn link_variants() {
         let l = parse_link(" --> B").unwrap();
-        assert_eq!((l.line, l.head_start, l.head_end), (EdgeLine::Solid, ArrowHead::None, ArrowHead::Arrow));
+        assert_eq!(
+            (l.line, l.head_start, l.head_end),
+            (EdgeLine::Solid, ArrowHead::None, ArrowHead::Arrow)
+        );
 
         let l = parse_link("o--o B").unwrap();
-        assert_eq!((l.head_start, l.head_end), (ArrowHead::Circle, ArrowHead::Circle));
+        assert_eq!(
+            (l.head_start, l.head_end),
+            (ArrowHead::Circle, ArrowHead::Circle)
+        );
 
         let l = parse_link("x--x|err| B").unwrap();
-        assert_eq!((l.head_start, l.head_end, l.label.as_deref()), (ArrowHead::Cross, ArrowHead::Cross, Some("err")));
+        assert_eq!(
+            (l.head_start, l.head_end, l.label.as_deref()),
+            (ArrowHead::Cross, ArrowHead::Cross, Some("err"))
+        );
 
         let l = parse_link(" -- 批准通过 --> C").unwrap();
-        assert_eq!((l.line, l.head_end, l.label.as_deref()), (EdgeLine::Solid, ArrowHead::Arrow, Some("批准通过")));
+        assert_eq!(
+            (l.line, l.head_end, l.label.as_deref()),
+            (EdgeLine::Solid, ArrowHead::Arrow, Some("批准通过"))
+        );
 
         let l = parse_link(" -. 重试 .-> D").unwrap();
-        assert_eq!((l.line, l.head_end, l.label.as_deref()), (EdgeLine::Dotted, ArrowHead::Arrow, Some("重试")));
+        assert_eq!(
+            (l.line, l.head_end, l.label.as_deref()),
+            (EdgeLine::Dotted, ArrowHead::Arrow, Some("重试"))
+        );
 
         let l = parse_link(" == fast ==> E").unwrap();
-        assert_eq!((l.line, l.head_end, l.label.as_deref()), (EdgeLine::Thick, ArrowHead::Arrow, Some("fast")));
+        assert_eq!(
+            (l.line, l.head_end, l.label.as_deref()),
+            (EdgeLine::Thick, ArrowHead::Arrow, Some("fast"))
+        );
 
         let l = parse_link(" --- PlainNode").unwrap();
-        assert_eq!((l.line, l.head_end, l.label.as_deref()), (EdgeLine::Solid, ArrowHead::None, None));
+        assert_eq!(
+            (l.line, l.head_end, l.label.as_deref()),
+            (EdgeLine::Solid, ArrowHead::None, None)
+        );
     }
 }

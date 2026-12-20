@@ -7,9 +7,7 @@ use crate::geom::{
     Rect,
 };
 use crate::layout::LayoutResult;
-use crate::lint::report::{
-    BoundsSummary, FixHint, LintIssue, LintReport, LintSummary, Severity,
-};
+use crate::lint::report::{BoundsSummary, FixHint, LintIssue, LintReport, LintSummary, Severity};
 use crate::scene::Color;
 use crate::shape::{shape_polygon, text_fits_shape};
 use crate::sorted_map::SortedMap;
@@ -57,9 +55,18 @@ pub fn lint_with_theme(diagram: &Diagram, layout: &LayoutResult, theme: &Theme) 
             .then_with(|| a.message.cmp(&b.message))
     });
 
-    let errors = issues.iter().filter(|i| i.severity == Severity::Error).count();
-    let warnings = issues.iter().filter(|i| i.severity == Severity::Warning).count();
-    let infos = issues.iter().filter(|i| i.severity == Severity::Info).count();
+    let errors = issues
+        .iter()
+        .filter(|i| i.severity == Severity::Error)
+        .count();
+    let warnings = issues
+        .iter()
+        .filter(|i| i.severity == Severity::Warning)
+        .count();
+    let infos = issues
+        .iter()
+        .filter(|i| i.severity == Severity::Info)
+        .count();
     let pad = layout.config.diagram_padding * 2.0;
     let cw = (layout.bounds.width - pad).max(1.0);
     let ch = (layout.bounds.height - pad).max(1.0);
@@ -94,7 +101,10 @@ fn params(pairs: Vec<(&str, serde_json::Value)>) -> BTreeMap<String, serde_json:
 #[inline(never)]
 fn check_node_overlaps(layout: &LayoutResult, issues: &mut Vec<LintIssue>) {
     let nodes: Vec<_> = layout.nodes.values().collect();
-    let polys: Vec<Vec<Point>> = nodes.iter().map(|n| shape_polygon(n.shape, &n.rect)).collect();
+    let polys: Vec<Vec<Point>> = nodes
+        .iter()
+        .map(|n| shape_polygon(n.shape, &n.rect))
+        .collect();
     for i in 0..nodes.len() {
         for j in (i + 1)..nodes.len() {
             let a = nodes[i];
@@ -139,9 +149,17 @@ fn check_node_overlaps(layout: &LayoutResult, issues: &mut Vec<LintIssue>) {
                     ),
                     elements: vec![a.id.clone(), b.id.clone()],
                     location: Some(inter.rounded()),
-                    points: vec![Point::new(round2(inter.center().x), round2(inter.center().y))],
+                    points: vec![Point::new(
+                        round2(inter.center().x),
+                        round2(inter.center().y),
+                    )],
                     fix: FixHint {
-                        action: if same_rank { "increase_node_spacing" } else { "increase_rank_spacing" }.to_string(),
+                        action: if same_rank {
+                            "increase_node_spacing"
+                        } else {
+                            "increase_rank_spacing"
+                        }
+                        .to_string(),
                         suggestion,
                         params: params(vec![
                             ("same_rank", jv!(same_rank)),
@@ -204,7 +222,10 @@ fn check_edge_node_collisions(
     issues: &mut Vec<LintIssue>,
 ) {
     let nodes: Vec<_> = layout.nodes.values().collect();
-    let polys: Vec<Vec<Point>> = nodes.iter().map(|n| shape_polygon(n.shape, &n.rect)).collect();
+    let polys: Vec<Vec<Point>> = nodes
+        .iter()
+        .map(|n| shape_polygon(n.shape, &n.rect))
+        .collect();
     for el in &layout.edges {
         let edge = &diagram.edges[el.id];
         if edge.line == EdgeLine::Invisible {
@@ -220,7 +241,11 @@ fn check_edge_node_collisions(
                 let seg_max_x = w[0].x.max(w[1].x);
                 let seg_min_y = w[0].y.min(w[1].y);
                 let seg_max_y = w[0].y.max(w[1].y);
-                if seg_max_x < bbox.x || seg_min_x > bbox.right() || seg_max_y < bbox.y || seg_min_y > bbox.bottom() {
+                if seg_max_x < bbox.x
+                    || seg_min_x > bbox.right()
+                    || seg_max_y < bbox.y
+                    || seg_min_y > bbox.bottom()
+                {
                     continue;
                 }
                 if segment_intersects_polygon(w[0], w[1], &polys[ni]) {
@@ -306,7 +331,9 @@ fn check_edge_crossings(
             let mut has_collinear_overlap = false;
             for (si1, w1) in e1.points.windows(2).enumerate() {
                 for (si2, w2) in e2.points.windows(2).enumerate() {
-                    if let Some((p, t1, t2)) = transverse_segment_intersection(w1[0], w1[1], w2[0], w2[1]) {
+                    if let Some((p, t1, t2)) =
+                        transverse_segment_intersection(w1[0], w1[1], w2[0], w2[1])
+                    {
                         if shared_endpoint {
                             // Check every shared node (handles both same-direction fan-out/in
                             // and opposite-direction pairs such as A->B vs B->A).
@@ -329,11 +356,15 @@ fn check_edge_crossings(
                             }
                             if !in_corridor && (e1.to == e2.from || e1.to == e2.to) {
                                 let e2_from_start = e1.to == e2.from;
-                                let d1 = (polyline_total_len(&e1.points) - arc_distance_to(&e1.points, si1, t1)).abs();
+                                let d1 = (polyline_total_len(&e1.points)
+                                    - arc_distance_to(&e1.points, si1, t1))
+                                .abs();
                                 let d2 = if e2_from_start {
                                     arc_distance_to(&e2.points, si2, t2)
                                 } else {
-                                    (polyline_total_len(&e2.points) - arc_distance_to(&e2.points, si2, t2)).abs()
+                                    (polyline_total_len(&e2.points)
+                                        - arc_distance_to(&e2.points, si2, t2))
+                                    .abs()
                                 };
                                 if d1 <= fan_corridor_len(&e1.points, false)
                                     && d2 <= fan_corridor_len(&e2.points, e2_from_start)
@@ -365,7 +396,9 @@ fn check_edge_crossings(
                 }
             }
             if !pts.is_empty() {
-                crate::geom::compact_sort(&mut pts, |a, b| a.x.total_cmp(&b.x).then_with(|| a.y.total_cmp(&b.y)));
+                crate::geom::compact_sort(&mut pts, |a, b| {
+                    a.x.total_cmp(&b.x).then_with(|| a.y.total_cmp(&b.y))
+                });
                 total += pts.len();
                 pair_hits.push((e1.id, e2.id, pts));
             } else if has_collinear_overlap {
@@ -374,7 +407,11 @@ fn check_edge_crossings(
         }
     }
 
-    let ortho = if diagram.direction.is_horizontal() { "TB" } else { "LR" };
+    let ortho = if diagram.direction.is_horizontal() {
+        "TB"
+    } else {
+        "LR"
+    };
     for (id1, id2, pts) in pair_hits {
         let e1 = &layout.edges[id1];
         let e2 = &layout.edges[id2];
@@ -456,7 +493,9 @@ fn spacing_hint_params(
         let target = ((layout.config.rank_spacing + deficit) / 5.0).ceil() * 5.0;
         (
             "rankSpacing",
-            target.max(label_main + 48.0).max(layout.config.rank_spacing + 20.0),
+            target
+                .max(label_main + 48.0)
+                .max(layout.config.rank_spacing + 20.0),
         )
     }
 }
@@ -516,7 +555,12 @@ fn check_edge_label_overlaps(
             }
         }
         for cl in layout.clusters.values() {
-            let tr = Rect::new(cl.title_origin.x, cl.title_origin.y, cl.title_text.width, cl.title_text.height);
+            let tr = Rect::new(
+                cl.title_origin.x,
+                cl.title_origin.y,
+                cl.title_text.width,
+                cl.title_text.height,
+            );
             if lr.intersects(&tr) {
                 issues.push(LintIssue {
                     rule: "edge_label_overlap".to_string(),
@@ -543,7 +587,10 @@ fn check_edge_label_overlaps(
                     rule: "edge_label_overlap".to_string(),
                     severity: Severity::Warning,
                     message: format!("Labels on edges {} and {} overlap.", el.id, other.id),
-                    elements: vec![format!("edge:{}:label", el.id), format!("edge:{}:label", other.id)],
+                    elements: vec![
+                        format!("edge:{}:label", el.id),
+                        format!("edge:{}:label", other.id),
+                    ],
                     location: Some(lr.rounded()),
                     points: vec![],
                     fix: FixHint {
@@ -562,7 +609,11 @@ fn check_edge_label_overlaps(
             if e2.id == el.id || diagram.edges[e2.id].line == EdgeLine::Invisible {
                 continue;
             }
-            if let Some(hit_seg) = e2.points.windows(2).find(|w| segment_intersects_rect(w[0], w[1], lr)) {
+            if let Some(hit_seg) = e2
+                .points
+                .windows(2)
+                .find(|w| segment_intersects_rect(w[0], w[1], lr))
+            {
                 let seg_bbox = Rect::new(
                     hit_seg[0].x.min(hit_seg[1].x),
                     hit_seg[0].y.min(hit_seg[1].y),
@@ -610,7 +661,13 @@ fn check_edge_cluster_title_collisions(
         .map(|cl| {
             (
                 cl.id.as_str(),
-                Rect::new(cl.title_origin.x, cl.title_origin.y, cl.title_text.width, cl.title_text.height).expand(1.0),
+                Rect::new(
+                    cl.title_origin.x,
+                    cl.title_origin.y,
+                    cl.title_text.width,
+                    cl.title_text.height,
+                )
+                .expand(1.0),
             )
         })
         .collect();
@@ -619,7 +676,11 @@ fn check_edge_cluster_title_collisions(
             continue;
         }
         for &(cid, ref tr) in &titles {
-            if el.points.windows(2).any(|w| segment_intersects_rect(w[0], w[1], tr)) {
+            if el
+                .points
+                .windows(2)
+                .any(|w| segment_intersects_rect(w[0], w[1], tr))
+            {
                 issues.push(LintIssue {
                     rule: "edge_cluster_title_collision".to_string(),
                     severity: Severity::Warning,
@@ -656,18 +717,23 @@ fn check_subgraphs(diagram: &Diagram, layout: &LayoutResult, issues: &mut Vec<Li
             issues.push(LintIssue {
                 rule: "subgraph_overlap".to_string(),
                 severity: Severity::Error,
-                message: format!("Subgraph '{}' title extends outside its cluster bounds.", sg.id),
+                message: format!(
+                    "Subgraph '{}' title extends outside its cluster bounds.",
+                    sg.id
+                ),
                 elements: vec![sg.id.clone()],
                 location: Some(title_rect.rounded()),
                 points: vec![],
                 fix: FixHint {
                     action: "shorten_subgraph_title".to_string(),
-                    suggestion: format!("Shorten title of subgraph '{}' or widen its contents.", sg.id),
+                    suggestion: format!(
+                        "Shorten title of subgraph '{}' or widen its contents.",
+                        sg.id
+                    ),
                     params: params(vec![]),
                 },
             });
-        } else if cl.title_text.width > 240.0
-            && cl.title_text.width > cl.children_rect.width * 1.8
+        } else if cl.title_text.width > 240.0 && cl.title_text.width > cl.children_rect.width * 1.8
         {
             issues.push(LintIssue {
                 rule: "subgraph_overlap".to_string(),
@@ -699,13 +765,19 @@ fn check_subgraphs(diagram: &Diagram, layout: &LayoutResult, issues: &mut Vec<Li
                     issues.push(LintIssue {
                         rule: "subgraph_overlap".to_string(),
                         severity: Severity::Error,
-                        message: format!("Node '{}' lies outside its parent subgraph '{}'.", nl.id, sg.id),
+                        message: format!(
+                            "Node '{}' lies outside its parent subgraph '{}'.",
+                            nl.id, sg.id
+                        ),
                         elements: vec![sg.id.clone(), nl.id.clone()],
                         location: Some(nl.rect.rounded()),
                         points: vec![],
                         fix: FixHint {
                             action: "expand_cluster_padding".to_string(),
-                            suggestion: format!("Ensure '{}' is declared inside subgraph '{}' before `end`.", nl.id, sg.id),
+                            suggestion: format!(
+                                "Ensure '{}' is declared inside subgraph '{}' before `end`.",
+                                nl.id, sg.id
+                            ),
                             params: params(vec![]),
                         },
                     });
@@ -714,13 +786,19 @@ fn check_subgraphs(diagram: &Diagram, layout: &LayoutResult, issues: &mut Vec<Li
                     issues.push(LintIssue {
                         rule: "subgraph_overlap".to_string(),
                         severity: Severity::Error,
-                        message: format!("Subgraph '{}' title overlaps child node '{}'.", sg.id, nl.id),
+                        message: format!(
+                            "Subgraph '{}' title overlaps child node '{}'.",
+                            sg.id, nl.id
+                        ),
                         elements: vec![sg.id.clone(), nl.id.clone()],
                         location: Some(title_rect.rounded()),
                         points: vec![],
                         fix: FixHint {
                             action: "increase_title_clearance".to_string(),
-                            suggestion: format!("Increase top padding or shorten subgraph '{}' title.", sg.id),
+                            suggestion: format!(
+                                "Increase top padding or shorten subgraph '{}' title.",
+                                sg.id
+                            ),
                             params: params(vec![]),
                         },
                     });
@@ -734,7 +812,10 @@ fn check_subgraphs(diagram: &Diagram, layout: &LayoutResult, issues: &mut Vec<Li
                         issues.push(LintIssue {
                             rule: "subgraph_overlap".to_string(),
                             severity: Severity::Error,
-                            message: format!("Nested subgraph '{}' extends outside parent '{}'.", child.id, sg.id),
+                            message: format!(
+                                "Nested subgraph '{}' extends outside parent '{}'.",
+                                child.id, sg.id
+                            ),
                             elements: vec![sg.id.clone(), child.id.clone()],
                             location: Some(ccl.rect.rounded()),
                             points: vec![],
@@ -749,7 +830,10 @@ fn check_subgraphs(diagram: &Diagram, layout: &LayoutResult, issues: &mut Vec<Li
                         issues.push(LintIssue {
                             rule: "subgraph_overlap".to_string(),
                             severity: Severity::Error,
-                            message: format!("Subgraph '{}' title overlaps nested subgraph '{}'.", sg.id, child.id),
+                            message: format!(
+                                "Subgraph '{}' title overlaps nested subgraph '{}'.",
+                                sg.id, child.id
+                            ),
                             elements: vec![sg.id.clone(), child.id.clone()],
                             location: Some(title_rect.rounded()),
                             points: vec![],
@@ -805,7 +889,11 @@ fn check_aspect_ratio(diagram: &Diagram, layout: &LayoutResult, issues: &mut Vec
     if !extreme {
         return;
     }
-    let target_dir = if dir.is_horizontal() { Direction::TB } else { Direction::LR };
+    let target_dir = if dir.is_horizontal() {
+        Direction::TB
+    } else {
+        Direction::LR
+    };
 
     // Simulate the candidate direction in-memory so linear chains never ping-pong
     // between LR -> TB -> LR.
@@ -860,7 +948,14 @@ fn check_aspect_ratio(diagram: &Diagram, layout: &LayoutResult, issues: &mut Vec
             params: params(vec![
                 ("aspect_ratio", jv!(round2(ratio))),
                 ("current_direction", jv!(dir.as_str())),
-                ("recommended_direction", jv!(if sim_clears { target_dir.as_str() } else { "snake_subgraphs" })),
+                (
+                    "recommended_direction",
+                    jv!(if sim_clears {
+                        target_dir.as_str()
+                    } else {
+                        "snake_subgraphs"
+                    }),
+                ),
                 ("simulated_direction", jv!(target_dir.as_str())),
                 ("simulated_aspect_ratio", jv!(round2(sim_ratio))),
             ]),
@@ -871,7 +966,11 @@ fn check_aspect_ratio(diagram: &Diagram, layout: &LayoutResult, issues: &mut Vec
 /// Detects automatic line wraps that split an unbroken ASCII word, number, URL,
 /// or identifier mid-token instead of breaking at whitespace or `/`, `-`, `_`.
 #[inline(never)]
-fn check_awkward_line_breaks(diagram: &Diagram, layout: &LayoutResult, issues: &mut Vec<LintIssue>) {
+fn check_awkward_line_breaks(
+    diagram: &Diagram,
+    layout: &LayoutResult,
+    issues: &mut Vec<LintIssue>,
+) {
     for node in &diagram.nodes {
         let Some(nl) = layout.nodes.get(&node.id) else {
             continue;
@@ -1018,9 +1117,7 @@ fn check_disconnected_components_and_void(
     }
     let mut comps: Vec<(Vec<String>, Rect)> = groups.into_values().collect();
     crate::geom::compact_sort(&mut comps, |a, b| {
-        b.0.len()
-            .cmp(&a.0.len())
-            .then_with(|| a.0.cmp(&b.0))
+        b.0.len().cmp(&a.0.len()).then_with(|| a.0.cmp(&b.0))
     });
     let max_count = comps[0].0.len();
     let has_island = comps[1..]
@@ -1033,7 +1130,11 @@ fn check_disconnected_components_and_void(
     let canvas_area = (layout.bounds.width - pad).max(1.0) * (layout.bounds.height - pad).max(1.0);
     let bbox_sum: f64 = comps.iter().map(|(_, r)| r.width * r.height).sum();
     let fill_ratio = bbox_sum / canvas_area;
-    let node_area: f64 = layout.nodes.values().map(|nl| nl.rect.width * nl.rect.height).sum();
+    let node_area: f64 = layout
+        .nodes
+        .values()
+        .map(|nl| nl.rect.width * nl.rect.height)
+        .sum();
     let node_fill = node_area / canvas_area;
     if fill_ratio >= 0.85 || node_fill >= 0.45 {
         return;
@@ -1065,7 +1166,13 @@ fn check_disconnected_components_and_void(
 
     let horiz = diagram.direction.is_horizontal();
     let main_span = |r: &Rect| if horiz { r.width } else { r.height };
-    let cross_interval = |r: &Rect| if horiz { (r.y, r.bottom()) } else { (r.x, r.right()) };
+    let cross_interval = |r: &Rect| {
+        if horiz {
+            (r.y, r.bottom())
+        } else {
+            (r.x, r.right())
+        }
+    };
     let max_span = main_span(&comps[0].1).max(1.0);
     let (mc0, mc1) = cross_interval(&comps[0].1);
     let void_island = comps[1..].iter().any(|(_, r)| {
@@ -1129,7 +1236,8 @@ fn check_excessive_spacing(diagram: &Diagram, layout: &LayoutResult, issues: &mu
         .filter_map(|e| e.label.as_ref())
         .map(|tl| if horiz { tl.height } else { tl.width })
         .fold(0.0f64, f64::max);
-    if rs <= (max_lbl_main * 1.5 + 70.0).max(140.0) && ns <= (max_lbl_cross * 1.5 + 70.0).max(140.0) {
+    if rs <= (max_lbl_main * 1.5 + 70.0).max(140.0) && ns <= (max_lbl_cross * 1.5 + 70.0).max(140.0)
+    {
         return;
     }
     let severe = ns > 200.0 || rs > 180.0;
@@ -1201,7 +1309,6 @@ fn check_deep_chain_ranks(layout: &LayoutResult, issues: &mut Vec<LintIssue>) {
     });
 }
 
-
 /// Flags WCAG 2.x AA contrast failures on rendered text (< 4.5:1) and node/edge
 /// strokes (< 3.0:1), evaluating the active theme plus inline `style`/`classDef`/
 /// `linkStyle` overrides with the exact compositing used by the scene builder.
@@ -1213,7 +1320,11 @@ fn check_low_contrast(
     issues: &mut Vec<LintIssue>,
 ) {
     let canvas = composite_over(theme.background, Color::rgb(255, 255, 255));
-    let recommended = if theme.is_dark() { "zinc-dark" } else { "editorial" };
+    let recommended = if theme.is_dark() {
+        "zinc-dark"
+    } else {
+        "editorial"
+    };
 
     // Effective cluster fills (outermost first so nested translucent fills composite correctly).
     let depth_of = |id: &str| -> usize {
@@ -1249,7 +1360,13 @@ fn check_low_contrast(
         };
         cluster_bg.insert(cl.id.as_str(), eff_fill);
 
-        if !cl.title.trim().is_empty() && cl.title_text.lines.iter().any(|l| !l.text.trim().is_empty()) {
+        if !cl.title.trim().is_empty()
+            && cl
+                .title_text
+                .lines
+                .iter()
+                .any(|l| !l.text.trim().is_empty())
+        {
             let text_color = style
                 .color
                 .as_deref()
@@ -1281,7 +1398,8 @@ fn check_low_contrast(
         }
     }
 
-    let has_text = |tl: &crate::font::TextLayout| tl.lines.iter().any(|l| !l.text.trim().is_empty());
+    let has_text =
+        |tl: &crate::font::TextLayout| tl.lines.iter().any(|l| !l.text.trim().is_empty());
 
     for node in &diagram.nodes {
         let Some(nl) = layout.nodes.get(&node.id) else {
@@ -1312,7 +1430,12 @@ fn check_low_contrast(
                 .as_deref()
                 .and_then(Color::parse)
                 .unwrap_or(rc.text);
-            let loc = Rect::new(nl.text_origin.x, nl.text_origin.y, nl.text.width, nl.text.height);
+            let loc = Rect::new(
+                nl.text_origin.x,
+                nl.text_origin.y,
+                nl.text.width,
+                nl.text.height,
+            );
             push_contrast_issue(
                 issues,
                 "node_label",
@@ -1371,7 +1494,11 @@ fn check_low_contrast(
         if edge.line == EdgeLine::Invisible {
             continue;
         }
-        let style = diagram.edge_styles.get(&edge.id).cloned().unwrap_or_default();
+        let style = diagram
+            .edge_styles
+            .get(&edge.id)
+            .cloned()
+            .unwrap_or_default();
         let mut stroke = style
             .stroke
             .as_deref()

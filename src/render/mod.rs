@@ -45,15 +45,25 @@ pub fn build_scene_with_theme(diagram: &Diagram, layout: &LayoutResult, theme: &
     // Depth-sort clusters so outer clusters render beneath nested clusters.
     let depth_of = |id: &str| -> usize {
         let mut d = 0;
-        let mut cur = diagram.subgraphs.iter().find(|s| s.id == id).and_then(|s| s.parent.as_deref());
+        let mut cur = diagram
+            .subgraphs
+            .iter()
+            .find(|s| s.id == id)
+            .and_then(|s| s.parent.as_deref());
         while let Some(p) = cur {
             d += 1;
-            cur = diagram.subgraphs.iter().find(|s| s.id == p).and_then(|s| s.parent.as_deref());
+            cur = diagram
+                .subgraphs
+                .iter()
+                .find(|s| s.id == p)
+                .and_then(|s| s.parent.as_deref());
         }
         d
     };
     let mut cluster_list: Vec<_> = layout.clusters.values().collect();
-    crate::geom::compact_sort(&mut cluster_list, |a, b| (depth_of(&a.id), &a.id).cmp(&(depth_of(&b.id), &b.id)));
+    crate::geom::compact_sort(&mut cluster_list, |a, b| {
+        (depth_of(&a.id), &a.id).cmp(&(depth_of(&b.id), &b.id))
+    });
     for cl in cluster_list {
         let style = diagram.subgraph_style(&cl.id);
         let fill = style
@@ -77,7 +87,11 @@ pub fn build_scene_with_theme(diagram: &Diagram, layout: &LayoutResult, theme: &
                 rect: cl.rect,
                 rx: theme.cluster_radius,
             },
-            fill: if theme.cluster_dots.is_some() { None } else { Some(fill) },
+            fill: if theme.cluster_dots.is_some() {
+                None
+            } else {
+                Some(fill)
+            },
             stroke: Some(StrokeStyle {
                 color: stroke_color,
                 width: style.stroke_width.unwrap_or(theme.cluster_stroke_width),
@@ -119,7 +133,11 @@ pub fn build_scene_with_theme(diagram: &Diagram, layout: &LayoutResult, theme: &
         let Some(el) = layout.edges.iter().find(|e| e.id == edge.id) else {
             continue;
         };
-        let style = diagram.edge_styles.get(&edge.id).cloned().unwrap_or_default();
+        let style = diagram
+            .edge_styles
+            .get(&edge.id)
+            .cloned()
+            .unwrap_or_default();
         let mut stroke_color = style
             .stroke
             .as_deref()

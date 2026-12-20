@@ -158,13 +158,18 @@ pub fn parse_node_token(input: &str) -> Result<Option<ParsedNodeToken>, String> 
     }
     while id_end < s.len() {
         let ch = s[id_end..].chars().next().unwrap();
-        if ch.is_whitespace() || matches!(ch, '[' | '(' | '{' | '>' | '<' | '=' | '~' | '&' | '|') || ch == ':' && s[id_end..].starts_with(":::") {
+        if ch.is_whitespace()
+            || matches!(ch, '[' | '(' | '{' | '>' | '<' | '=' | '~' | '&' | '|')
+            || ch == ':' && s[id_end..].starts_with(":::")
+        {
             break;
         }
         if ch == '-' && (s[id_end..].starts_with("--") || s[id_end..].starts_with("-.")) {
             break;
         }
-        if (ch == 'o' || ch == 'x') && (s[id_end + 1..].starts_with("--") || s[id_end + 1..].starts_with("-.")) {
+        if (ch == 'o' || ch == 'x')
+            && (s[id_end + 1..].starts_with("--") || s[id_end + 1..].starts_with("-."))
+        {
             break;
         }
         if ch == '.' && s[id_end..].starts_with(".-") {
@@ -180,7 +185,11 @@ pub fn parse_node_token(input: &str) -> Result<Option<ParsedNodeToken>, String> 
     let trimmed_after = after_id.trim_start();
     let ws = after_id.len() - trimmed_after.len();
     if let Some((shape, label, used)) = parse_shape_suffix(trimmed_after)? {
-        Ok(Some((id, Some((shape, label)), lead_ws + id_end + ws + used)))
+        Ok(Some((
+            id,
+            Some((shape, label)),
+            lead_ws + id_end + ws + used,
+        )))
     } else {
         Ok(Some((id, None, lead_ws + id_end)))
     }
@@ -211,7 +220,9 @@ fn parse_shape_suffix(s: &str) -> Result<Option<(NodeShape, String, usize)>, Str
             if let Some(end) = find_closing_delimiter(rest, close) {
                 let raw = &rest[..end];
                 if !raw.trim_start().starts_with('"')
-                    && ["-->", "<--", "-.->", "==>"].iter().any(|a| raw.contains(a))
+                    && ["-->", "<--", "-.->", "==>"]
+                        .iter()
+                        .any(|a| raw.contains(a))
                 {
                     return Err(format!(
                         "unquoted {} label contains an arrow (check mismatched shape delimiters `{open}...{close}`)",
@@ -248,9 +259,7 @@ fn find_closing_delimiter(s: &str, close: &str) -> Option<usize> {
 pub fn unquote(s: &str) -> String {
     let t = s.trim();
     if t.len() >= 2 && t.starts_with('"') && t.ends_with('"') {
-        t[1..t.len() - 1]
-            .replace("\\\"", "\"")
-            .replace("\\n", "\n")
+        t[1..t.len() - 1].replace("\\\"", "\"").replace("\\n", "\n")
     } else {
         t.to_string()
     }
@@ -258,7 +267,8 @@ pub fn unquote(s: &str) -> String {
 
 pub fn decode_label(raw: &str) -> String {
     let trimmed_raw = raw.trim();
-    let was_quoted = trimmed_raw.len() >= 2 && trimmed_raw.starts_with('"') && trimmed_raw.ends_with('"');
+    let was_quoted =
+        trimmed_raw.len() >= 2 && trimmed_raw.starts_with('"') && trimmed_raw.ends_with('"');
     let unquoted_owned: String = if !was_quoted && trimmed_raw.contains('\n') {
         trimmed_raw
             .lines()
@@ -307,8 +317,23 @@ pub fn decode_label(raw: &str) -> String {
                     .unwrap_or("");
                 if matches!(
                     tag_name,
-                    "a" | "i" | "b" | "em" | "strong" | "u" | "s" | "strike" | "del"
-                        | "sub" | "sup" | "code" | "span" | "font" | "small" | "div" | "p" | "mark"
+                    "a" | "i"
+                        | "b"
+                        | "em"
+                        | "strong"
+                        | "u"
+                        | "s"
+                        | "strike"
+                        | "del"
+                        | "sub"
+                        | "sup"
+                        | "code"
+                        | "span"
+                        | "font"
+                        | "small"
+                        | "div"
+                        | "p"
+                        | "mark"
                 ) {
                     for _ in 0..tag.len() {
                         chars.next();
@@ -329,7 +354,11 @@ pub fn decode_label(raw: &str) -> String {
                 lookahead.next();
                 if c == ';' {
                     if !name.is_empty() {
-                        let key = if ch == '#' { format!("#{name}") } else { name.clone() };
+                        let key = if ch == '#' {
+                            format!("#{name}")
+                        } else {
+                            name.clone()
+                        };
                         found = decode_entity(&key).map(|d| (d, consumed + 1));
                     }
                     break;

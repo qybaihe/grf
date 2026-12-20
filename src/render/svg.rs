@@ -21,7 +21,10 @@ pub fn render_svg(scene: &Scene) -> String {
 
     if let Some(grid) = &scene.grid {
         let (minor, major) = crate::render::sketch::grid_path_cmds(scene.width, scene.height, grid);
-        for (cmds, col, w) in [(minor, grid.minor_color, 0.7), (major, grid.major_color, 1.0)] {
+        for (cmds, col, w) in [
+            (minor, grid.minor_color, 0.7),
+            (major, grid.major_color, 1.0),
+        ] {
             if !cmds.is_empty() {
                 let _ = writeln!(
                     s,
@@ -37,13 +40,18 @@ pub fn render_svg(scene: &Scene) -> String {
     if !scene.clusters.is_empty() {
         s.push_str("  <g class=\"clusters\">\n");
         for (i, c) in scene.clusters.iter().enumerate() {
-            if let (Some(col), DrawGeometry::Rect { rect, .. }) = (scene.cluster_dots, &c.geometry) {
+            if let (Some(col), DrawGeometry::Rect { rect, .. }) = (scene.cluster_dots, &c.geometry)
+            {
                 let dots = crate::render::sketch::dot_grid_cmds(rect, 10.0);
                 let _ = writeln!(
                     s,
                     r##"    <path class="cluster-dots" d="{}" fill="none"{}/>"##,
                     path_to_svg(&dots),
-                    stroke_attrs(&StrokeStyle { color: col, width: 1.6, dash: None }),
+                    stroke_attrs(&StrokeStyle {
+                        color: col,
+                        width: 1.6,
+                        dash: None
+                    }),
                 );
             }
             if let Some(cfg) = &scene.sketch {
@@ -64,12 +72,17 @@ pub fn render_svg(scene: &Scene) -> String {
             let cmds = crate::render::edge_path_cmds(&e.points, e.curve);
             if let Some(cfg) = &scene.sketch {
                 let key = format!("edge:{}:{}:{}", e.id, e.from, e.to);
-                for st in crate::render::sketch::sketch_open_path(&key, 0x33, &cmds, &e.stroke, cfg) {
+                for st in crate::render::sketch::sketch_open_path(&key, 0x33, &cmds, &e.stroke, cfg)
+                {
                     let _ = writeln!(
                         s,
                         r##"    <path class="edge" d="{}"{}/>"##,
                         path_to_svg(&st.cmds),
-                        stroke_attrs(&StrokeStyle { color: st.color, width: st.width, dash: e.stroke.dash.clone() }),
+                        stroke_attrs(&StrokeStyle {
+                            color: st.color,
+                            width: st.width,
+                            dash: e.stroke.dash.clone()
+                        }),
                     );
                 }
                 for (mi, m) in [&e.start_marker, &e.end_marker].into_iter().enumerate() {
@@ -134,11 +147,10 @@ pub fn render_svg(scene: &Scene) -> String {
                     s.push('\n');
                 }
             }
-            let id_attr = t
-                .id
-                .as_ref()
-                .map(|id| format!(r##" id="label-{}""##, escape_xml(id)))
-                .unwrap_or_default();
+            let id_attr =
+                t.id.as_ref()
+                    .map(|id| format!(r##" id="label-{}""##, escape_xml(id)))
+                    .unwrap_or_default();
             let _ = write!(
                 s,
                 r##"    <text{} font-size="{}" fill="{}">"##,
@@ -166,7 +178,11 @@ pub fn render_svg(scene: &Scene) -> String {
                 s,
                 r##"  <path class="outer-frame" d="{}" fill="none"{}/>"##,
                 path_to_svg(&cmds),
-                stroke_attrs(&StrokeStyle { color: col, width: 1.0, dash: None }),
+                stroke_attrs(&StrokeStyle {
+                    color: col,
+                    width: 1.0,
+                    dash: None
+                }),
             );
         }
     }
@@ -286,7 +302,11 @@ fn write_sketch_shape(
             r##"    <path class="{}-hatch" d="{}" fill="none"{}/>"##,
             class,
             path_to_svg(&h.cmds),
-            stroke_attrs(&StrokeStyle { color: h.color, width: h.width, dash: None }),
+            stroke_attrs(&StrokeStyle {
+                color: h.color,
+                width: h.width,
+                dash: None
+            }),
         );
     }
     let dash = shape.stroke.as_ref().and_then(|st| st.dash.clone());
@@ -296,12 +316,22 @@ fn write_sketch_shape(
             r##"    <path class="{}" d="{}" fill="none"{}/>"##,
             class,
             path_to_svg(&st.cmds),
-            stroke_attrs(&StrokeStyle { color: st.color, width: st.width, dash: dash.clone() }),
+            stroke_attrs(&StrokeStyle {
+                color: st.color,
+                width: st.width,
+                dash: dash.clone()
+            }),
         );
     }
 }
 
-fn write_sketch_marker(s: &mut String, key: &str, idx: u64, marker: &MarkerKind, cfg: &crate::theme::SketchConfig) {
+fn write_sketch_marker(
+    s: &mut String,
+    key: &str,
+    idx: u64,
+    marker: &MarkerKind,
+    cfg: &crate::theme::SketchConfig,
+) {
     let (fill, strokes) = crate::render::sketch::sketch_marker(key, 0x200 + idx, marker, cfg);
     if let Some((cmds, col)) = fill {
         let _ = writeln!(
@@ -316,7 +346,11 @@ fn write_sketch_marker(s: &mut String, key: &str, idx: u64, marker: &MarkerKind,
             s,
             r##"    <path d="{}" fill="none"{}/>"##,
             path_to_svg(&st.cmds),
-            stroke_attrs(&StrokeStyle { color: st.color, width: st.width, dash: None }),
+            stroke_attrs(&StrokeStyle {
+                color: st.color,
+                width: st.width,
+                dash: None
+            }),
         );
     }
 }
@@ -351,7 +385,13 @@ fn write_marker(s: &mut String, marker: &MarkerKind) {
                 stroke_attrs(stroke),
             );
         }
-        MarkerKind::Cross { a1, a2, b1, b2, stroke } => {
+        MarkerKind::Cross {
+            a1,
+            a2,
+            b1,
+            b2,
+            stroke,
+        } => {
             let _ = writeln!(
                 s,
                 r##"    <path d="M{} {} L{} {} M{} {} L{} {}"{}/>"##,
@@ -377,7 +417,11 @@ fn stroke_attrs(stroke: &StrokeStyle) -> String {
     );
     if let Some(dash) = &stroke.dash {
         if !dash.is_empty() {
-            let d = dash.iter().map(|&v| fmt_num(v)).collect::<Vec<_>>().join(",");
+            let d = dash
+                .iter()
+                .map(|&v| fmt_num(v))
+                .collect::<Vec<_>>()
+                .join(",");
             let _ = write!(out, r##" stroke-dasharray="{d}""##);
         }
     }

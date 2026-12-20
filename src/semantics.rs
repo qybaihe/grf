@@ -232,7 +232,9 @@ pub fn compare_signatures(
             .map(|(u, v, l)| format!("{u}->{v} ({})", l.as_deref().unwrap_or("")))
             .collect::<Vec<_>>()
             .join(", ");
-        errors.push(format!("removed/altered directed edges or edge labels: [{list}]"));
+        errors.push(format!(
+            "removed/altered directed edges or edge labels: [{list}]"
+        ));
     }
     let mut added = Vec::new();
     for (idx, (u, v, lbl, _)) in actual.edges.iter().enumerate() {
@@ -343,7 +345,10 @@ pub fn compare_signatures(
                     }
                 })
                 .collect();
-            errors.push(format!("subgraph membership changed: [{}]", diffs.join(", ")));
+            errors.push(format!(
+                "subgraph membership changed: [{}]",
+                diffs.join(", ")
+            ));
         }
     }
     errors
@@ -389,37 +394,43 @@ mod tests {
             Some("员工提交报销申请单"),
             Some("员工提交\n报销申请单")
         ));
-        assert!(labels_equivalent(
-            Some("Hello world"),
-            Some("Hello\nworld")
-        ));
-        assert!(!labels_equivalent(
-            Some("Hello  world"),
-            Some("Hello world\n")
-        ) || labels_equivalent(Some("Hello world"), Some("Hello world\n")));
+        assert!(labels_equivalent(Some("Hello world"), Some("Hello\nworld")));
+        assert!(
+            !labels_equivalent(Some("Hello  world"), Some("Hello world\n"))
+                || labels_equivalent(Some("Hello world"), Some("Hello world\n"))
+        );
     }
 
     #[test]
     fn rejects_deleted_edges_nodes_labels_and_invisible_gaming() {
-        let orig = parse("flowchart TB\nA[Start] --> B{OK?}\nB -->|Yes| C[Done]\nB -->|No| D[Retry]").unwrap();
+        let orig =
+            parse("flowchart TB\nA[Start] --> B{OK?}\nB -->|Yes| C[Done]\nB -->|No| D[Retry]")
+                .unwrap();
         let deleted_edge = parse("flowchart TB\nA[Start] --> B{OK?}\nB -->|Yes| C[Done]").unwrap();
         assert!(!compare_semantics(&orig, &deleted_edge, SubgraphPolicy::Flexible).is_empty());
 
-        let hidden = parse("flowchart TB\nA[Start] --> B{OK?}\nB ~~~ C[Done]\nB ~~~ D[Retry]").unwrap();
+        let hidden =
+            parse("flowchart TB\nA[Start] --> B{OK?}\nB ~~~ C[Done]\nB ~~~ D[Retry]").unwrap();
         let errs = compare_semantics(&orig, &hidden, SubgraphPolicy::Flexible);
         assert!(errs.iter().any(|e| e.contains("~~~")), "{errs:?}");
 
-        let relabeled = parse("flowchart TB\nA[Start] --> B{shortened}\nB -->|Yes| C[Done]\nB -->|No| D[Retry]").unwrap();
+        let relabeled = parse(
+            "flowchart TB\nA[Start] --> B{shortened}\nB -->|Yes| C[Done]\nB -->|No| D[Retry]",
+        )
+        .unwrap();
         assert!(!compare_semantics(&orig, &relabeled, SubgraphPolicy::Flexible).is_empty());
 
-        let wrapped = parse("flowchart TB\nA[Start] --> B{OK?}\nB -->|Yes| C[Done]\nB -->|No| D[Retry]").unwrap();
+        let wrapped =
+            parse("flowchart TB\nA[Start] --> B{OK?}\nB -->|Yes| C[Done]\nB -->|No| D[Retry]")
+                .unwrap();
         assert!(compare_semantics(&orig, &wrapped, SubgraphPolicy::Flexible).is_empty());
     }
 
     #[test]
     fn subgraph_policy_preserve_existing_checks_membership_and_titles() {
         let orig = parse("flowchart LR\nsubgraph P[Long Platform Title]\nA[One]\nend").unwrap();
-        let wrapped = parse("flowchart LR\nsubgraph P[Long Platform<br/>Title]\nA[One]\nend").unwrap();
+        let wrapped =
+            parse("flowchart LR\nsubgraph P[Long Platform<br/>Title]\nA[One]\nend").unwrap();
         assert!(compare_semantics(&orig, &wrapped, SubgraphPolicy::PreserveExisting).is_empty());
 
         let moved = parse("flowchart LR\nsubgraph P[Long Platform Title]\nend\nA[One]").unwrap();

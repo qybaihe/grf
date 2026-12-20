@@ -192,16 +192,17 @@ impl Parser {
                 let dir_token = rest.split_whitespace().next().unwrap_or("");
                 if let Some(dir) = Direction::parse(dir_token) {
                     if let Some(sg_id) = self.scope_stack.last() {
-                        if let Some(sg) = self.diagram.subgraphs.iter_mut().find(|s| &s.id == sg_id) {
+                        if let Some(sg) = self.diagram.subgraphs.iter_mut().find(|s| &s.id == sg_id)
+                        {
                             sg.direction = Some(dir);
                         }
                     } else {
                         self.diagram.direction = dir;
                     }
                 } else {
-                    self.diagram.warnings.push(format!(
-                        "line {line}: unknown direction `{dir_token}`"
-                    ));
+                    self.diagram
+                        .warnings
+                        .push(format!("line {line}: unknown direction `{dir_token}`"));
                 }
                 return Ok(());
             }
@@ -293,7 +294,10 @@ impl Parser {
         if !remaining.trim().is_empty() {
             return Err(ParseError {
                 line,
-                message: format!("unexpected trailing syntax `{}` in `{stmt}`", remaining.trim()),
+                message: format!(
+                    "unexpected trailing syntax `{}` in `{stmt}`",
+                    remaining.trim()
+                ),
             });
         }
         Ok(())
@@ -431,7 +435,11 @@ impl Parser {
         }
         for tok in indices.split(',').map(str::trim) {
             if let Ok(idx) = tok.parse::<usize>() {
-                self.diagram.edge_styles.entry(idx).or_default().merge_from(&props);
+                self.diagram
+                    .edge_styles
+                    .entry(idx)
+                    .or_default()
+                    .merge_from(&props);
             }
         }
     }
@@ -502,9 +510,10 @@ impl Parser {
         }
         if let Some(tv) = cfg.get("themeVariables") {
             if let Some(fs) = tv.get("fontSize") {
-                let parsed = fs
-                    .as_f64()
-                    .or_else(|| fs.as_str().and_then(|s| crate::geom::parse_decimal(s.trim_end_matches("px"))));
+                let parsed = fs.as_f64().or_else(|| {
+                    fs.as_str()
+                        .and_then(|s| crate::geom::parse_decimal(s.trim_end_matches("px")))
+                });
                 if let Some(size) = parsed {
                     if size > 4.0 {
                         self.diagram.config.font_size = size;

@@ -123,18 +123,14 @@ pub(crate) fn route_local_edges(
             continue;
         }
         let c_cross = cross_of(boxes[&v].center());
-        let half_cross = if horiz { boxes[&v].height } else { boxes[&v].width } * 0.5;
+        let half_cross = if horiz {
+            boxes[&v].height
+        } else {
+            boxes[&v].width
+        } * 0.5;
 
         if let Participant::Cluster(si) = participants[v] {
-            spread_cluster_ports(
-                engine,
-                participants,
-                &mut plans,
-                v,
-                si,
-                boxes,
-                d,
-            );
+            spread_cluster_ports(engine, participants, &mut plans, v, si, boxes, d);
             continue;
         }
 
@@ -150,9 +146,15 @@ pub(crate) fn route_local_edges(
                     continue;
                 }
                 let neighbor_cross = if outgoing {
-                    plan.dummies.first().map(|&(_, p)| cross_of(p)).unwrap_or_else(|| cross_of(boxes[&plan.b].center()))
+                    plan.dummies
+                        .first()
+                        .map(|&(_, p)| cross_of(p))
+                        .unwrap_or_else(|| cross_of(boxes[&plan.b].center()))
                 } else {
-                    plan.dummies.last().map(|&(_, p)| cross_of(p)).unwrap_or_else(|| cross_of(boxes[&plan.a].center()))
+                    plan.dummies
+                        .last()
+                        .map(|&(_, p)| cross_of(p))
+                        .unwrap_or_else(|| cross_of(boxes[&plan.a].center()))
                 };
                 if neighbor_cross < c_cross - 6.0 {
                     left.push((pi, neighbor_cross));
@@ -175,9 +177,20 @@ pub(crate) fn route_local_edges(
             crate::geom::compact_sort(&mut center, |a, b| {
                 let key_for = |pi: usize| {
                     let plan = &plans[pi];
-                    let neighbor = if outgoing { participants[plan.b] } else { participants[plan.a] };
+                    let neighbor = if outgoing {
+                        participants[plan.b]
+                    } else {
+                        participants[plan.a]
+                    };
                     if matches!(participants[v], Participant::Cluster(_)) {
-                        cluster_target_key(engine, scope, participants[v], plan.k, edge_ids, !outgoing)
+                        cluster_target_key(
+                            engine,
+                            scope,
+                            participants[v],
+                            plan.k,
+                            edge_ids,
+                            !outgoing,
+                        )
                     } else {
                         cluster_target_key(engine, scope, neighbor, plan.k, edge_ids, outgoing)
                     }
@@ -229,8 +242,22 @@ pub(crate) fn route_local_edges(
     }
 
     for plan in &mut plans {
-        plan.start = port_with_offset(engine, participants[plan.a], d, &boxes[&plan.a], plan.out_offset, true);
-        plan.end = port_with_offset(engine, participants[plan.b], d, &boxes[&plan.b], plan.in_offset, false);
+        plan.start = port_with_offset(
+            engine,
+            participants[plan.a],
+            d,
+            &boxes[&plan.a],
+            plan.out_offset,
+            true,
+        );
+        plan.end = port_with_offset(
+            engine,
+            participants[plan.b],
+            d,
+            &boxes[&plan.b],
+            plan.in_offset,
+            false,
+        );
     }
 
     // Assign non-overlapping horizontal tracks in each inter-rank gap.
@@ -317,8 +344,12 @@ pub(crate) fn route_local_edges(
         };
         for group in [&left_runs, &right_runs] {
             for (ti, run) in group.iter().enumerate() {
-                let canonical_offset = ((n_tracks - 1 - ti) as f64 - (n_tracks as f64 - 1.0) * 0.5) * step;
-                track_y.insert((g, run.edge_k, run.leg), gaps[g] + canonical_offset * d.sign());
+                let canonical_offset =
+                    ((n_tracks - 1 - ti) as f64 - (n_tracks as f64 - 1.0) * 0.5) * step;
+                track_y.insert(
+                    (g, run.edge_k, run.leg),
+                    gaps[g] + canonical_offset * d.sign(),
+                );
             }
         }
     }
@@ -404,8 +435,21 @@ pub(crate) fn route_local_edges(
 
     for &(edge_id, pf, pt) in self_loops {
         let v = participants.iter().position(|&p| p == pf).unwrap_or(0);
-        let rect = boxes.get(&v).copied().unwrap_or(Rect::new(8.0, 8.0, 40.0, 30.0));
-        let pts = route_self_loop(engine, d, pf, v, &rect, participants, boxes, title_rects, &out);
+        let rect = boxes
+            .get(&v)
+            .copied()
+            .unwrap_or(Rect::new(8.0, 8.0, 40.0, 30.0));
+        let pts = route_self_loop(
+            engine,
+            d,
+            pf,
+            v,
+            &rect,
+            participants,
+            boxes,
+            title_rects,
+            &out,
+        );
         out.push(LocalEdgeGeom {
             edge_id,
             from_part: pf,
@@ -417,7 +461,6 @@ pub(crate) fn route_local_edges(
     crate::geom::compact_sort(&mut out, |a, b| a.edge_id.cmp(&b.edge_id));
     out
 }
-
 
 fn part_polygon(engine: &LayoutEngine<'_>, part: Participant, rect: &Rect) -> Vec<Point> {
     match part {
@@ -443,12 +486,18 @@ fn score_candidate(
         if v == src_v || v == dst_v {
             continue;
         }
-        if pts.windows(2).any(|w| segment_intersects_polygon(w[0], w[1], poly)) {
+        if pts
+            .windows(2)
+            .any(|w| segment_intersects_polygon(w[0], w[1], poly))
+        {
             cost += 10_000.0;
         }
     }
     for tr in title_rects {
-        if pts.windows(2).any(|w| segment_intersects_rect(w[0], w[1], tr)) {
+        if pts
+            .windows(2)
+            .any(|w| segment_intersects_rect(w[0], w[1], tr))
+        {
             cost += 250.0;
         }
     }
@@ -458,13 +507,19 @@ fn score_candidate(
         let shares_dst = *cv == dst_v || *dw == dst_v;
         for (si1, w1) in pts.windows(2).enumerate() {
             for (si2, w2) in cpts.windows(2).enumerate() {
-                if let Some((p, t1, t2)) = transverse_segment_intersection(w1[0], w1[1], w2[0], w2[1]) {
+                if let Some((p, t1, t2)) =
+                    transverse_segment_intersection(w1[0], w1[1], w2[0], w2[1])
+                {
                     let d1_from = arc_len_to(pts, si1, t1);
                     let d2_from = arc_len_to(cpts, si2, t2);
                     let d1_to = total_len - d1_from;
                     let d2_to = polyline_len(cpts) - d2_from;
                     let fan1 = pts.first().unwrap().dist(pts.get(1).copied().unwrap_or(p)) + 12.0;
-                    let fan2 = cpts.first().unwrap().dist(cpts.get(1).copied().unwrap_or(p)) + 12.0;
+                    let fan2 = cpts
+                        .first()
+                        .unwrap()
+                        .dist(cpts.get(1).copied().unwrap_or(p))
+                        + 12.0;
                     if shares_src && d1_from <= fan1 && d2_from <= fan2 {
                         continue;
                     }
@@ -475,7 +530,10 @@ fn score_candidate(
                         continue;
                     }
                     cost += 90.0;
-                } else if !shares_src && !shares_dst && collinear_overlap_length(w1[0], w1[1], w2[0], w2[1]) > 6.0 {
+                } else if !shares_src
+                    && !shares_dst
+                    && collinear_overlap_length(w1[0], w1[1], w2[0], w2[1]) > 6.0
+                {
                     cost += 12.0;
                 }
             }
@@ -516,12 +574,22 @@ fn refine_perimeter_routes(
     let horiz = dir.is_horizontal();
     let cross_of = |p: Point| if horiz { p.y } else { p.x };
     let main_of = |p: Point| if horiz { p.x } else { p.y };
-    let make = |cross: f64, main: f64| if horiz { Point::new(main, cross) } else { Point::new(cross, main) };
+    let make = |cross: f64, main: f64| {
+        if horiz {
+            Point::new(main, cross)
+        } else {
+            Point::new(cross, main)
+        }
+    };
     let (low_side, high_side) = if horiz { (0u8, 2u8) } else { (3u8, 1u8) };
 
     let has_node_hit = |pts: &[Point], a: usize, b: usize| -> bool {
         polys.iter().any(|(v, poly)| {
-            *v != a && *v != b && pts.windows(2).any(|w| segment_intersects_polygon(w[0], w[1], poly))
+            *v != a
+                && *v != b
+                && pts
+                    .windows(2)
+                    .any(|w| segment_intersects_polygon(w[0], w[1], poly))
         })
     };
 
@@ -546,12 +614,21 @@ fn refine_perimeter_routes(
             }
             let others: Vec<(usize, usize, Vec<Point>)> = base_committed
                 .iter()
-                .filter(|c| c.2.first() != out[pi].points.first() || c.2.last() != out[pi].points.last())
+                .filter(|c| {
+                    c.2.first() != out[pi].points.first() || c.2.last() != out[pi].points.last()
+                })
                 .cloned()
                 .collect();
             let baseline = polyline_len(&out[pi].points) * 0.01
                 + out[pi].points.len().saturating_sub(2) as f64 * 1.5;
-            let sc = score_candidate(&out[pi].points, plans[pi].a, plans[pi].b, &polys, &[], &others);
+            let sc = score_candidate(
+                &out[pi].points,
+                plans[pi].a,
+                plans[pi].b,
+                &polys,
+                &[],
+                &others,
+            );
             if !plans[pi].dummies.is_empty() && sc - baseline >= 80.0 {
                 return true;
             }
@@ -562,188 +639,254 @@ fn refine_perimeter_routes(
         })
         .collect();
     if !candidates_idx.is_empty() {
-    crate::geom::compact_sort(&mut candidates_idx, |&pa, &pb| {
-        let a = &plans[pa];
-        let b = &plans[pb];
-        (!is_ring[pa], std::cmp::Reverse(a.dummies.len()), a.edge_id)
-            .cmp(&(!is_ring[pb], std::cmp::Reverse(b.dummies.len()), b.edge_id))
-    });
+        crate::geom::compact_sort(&mut candidates_idx, |&pa, &pb| {
+            let a = &plans[pa];
+            let b = &plans[pb];
+            (!is_ring[pa], std::cmp::Reverse(a.dummies.len()), a.edge_id).cmp(&(
+                !is_ring[pb],
+                std::cmp::Reverse(b.dummies.len()),
+                b.edge_id,
+            ))
+        });
 
-    let is_candidate: Vec<bool> = {
-        let mut v = vec![false; plans.len()];
-        for &pi in &candidates_idx {
-            v[pi] = true;
-        }
-        v
-    };
-    let mut committed: Vec<(usize, usize, Vec<Point>)> = plans
-        .iter()
-        .enumerate()
-        .filter(|(pi, _)| !is_candidate[*pi])
-        .map(|(pi, p)| (p.a, p.b, out[pi].points.clone()))
-        .collect();
-    let lane_used: SortedMap<(u8, i32), usize> = SortedMap::new();
-
-    for pi in candidates_idx {
-        let plan = &plans[pi];
-        let (src_v, dst_v) = if is_ring[pi] { (plan.b, plan.a) } else { (plan.a, plan.b) };
-        let src_r = boxes[&src_v];
-        let dst_r = boxes[&dst_v];
-        let mut best_pts = out[pi].points.clone();
-        if is_ring[pi] {
-            best_pts.reverse();
-        }
-        let mut best_cost = score_candidate(&best_pts, src_v, dst_v, &polys, title_rects, &committed);
-
-        let s_main = main_of(src_r.center());
-        let d_main = main_of(dst_r.center());
-        let s_hm = if horiz { src_r.width } else { src_r.height } * 0.5;
-        let d_hm = if horiz { dst_r.width } else { dst_r.height } * 0.5;
-        let span_lo = (s_main - s_hm).min(d_main - d_hm) - 12.0;
-        let span_hi = (s_main + s_hm).max(d_main + d_hm) + 12.0;
-
-        let src_cross_lo = cross_of(src_r.center()) - if horiz { src_r.height } else { src_r.width } * 0.5;
-        let src_cross_hi = cross_of(src_r.center()) + if horiz { src_r.height } else { src_r.width } * 0.5;
-        let dst_cross_lo = cross_of(dst_r.center()) - if horiz { dst_r.height } else { dst_r.width } * 0.5;
-        let dst_cross_hi = cross_of(dst_r.center()) + if horiz { dst_r.height } else { dst_r.width } * 0.5;
-
-        let mut obs_lo = src_cross_lo.min(dst_cross_lo);
-        let mut obs_hi = src_cross_hi.max(dst_cross_hi);
-        for (&v, r) in boxes.iter() {
-            if v == src_v || v == dst_v || participants[v] == Participant::SelfBorder {
-                continue;
+        let is_candidate: Vec<bool> = {
+            let mut v = vec![false; plans.len()];
+            for &pi in &candidates_idx {
+                v[pi] = true;
             }
-            let rm0 = main_of(Point::new(r.x, r.y));
-            let rm1 = main_of(Point::new(r.right(), r.bottom()));
-            let (m0, m1) = (rm0.min(rm1), rm0.max(rm1));
-            if m1 < span_lo || m0 > span_hi {
-                continue;
-            }
-            let c = cross_of(r.center());
-            let hc = if horiz { r.height } else { r.width } * 0.5;
-            obs_lo = obs_lo.min(c - hc);
-            obs_hi = obs_hi.max(c + hc);
-        }
-
-        let r_src = if is_ring[pi] {
-            plan.ra + plan.dummies.len() + 1
-        } else {
-            plan.ra
+            v
         };
-        let r_dst = if is_ring[pi] {
-            plan.ra
-        } else {
-            plan.ra + plan.dummies.len() + 1
-        };
-        let _ = scope_size;
-        let last_rank = gaps.len();
-        let (mut min_main, mut max_main) = (f64::INFINITY, f64::NEG_INFINITY);
-        for (&bv, br) in boxes.iter() {
-            if participants[bv] == Participant::SelfBorder {
-                continue;
+        let mut committed: Vec<(usize, usize, Vec<Point>)> = plans
+            .iter()
+            .enumerate()
+            .filter(|(pi, _)| !is_candidate[*pi])
+            .map(|(pi, p)| (p.a, p.b, out[pi].points.clone()))
+            .collect();
+        let lane_used: SortedMap<(u8, i32), usize> = SortedMap::new();
+
+        for pi in candidates_idx {
+            let plan = &plans[pi];
+            let (src_v, dst_v) = if is_ring[pi] {
+                (plan.b, plan.a)
+            } else {
+                (plan.a, plan.b)
+            };
+            let src_r = boxes[&src_v];
+            let dst_r = boxes[&dst_v];
+            let mut best_pts = out[pi].points.clone();
+            if is_ring[pi] {
+                best_pts.reverse();
             }
-            let m0 = main_of(Point::new(br.x, br.y));
-            let m1 = main_of(Point::new(br.right(), br.bottom()));
-            min_main = min_main.min(m0.min(m1));
-            max_main = max_main.max(m0.max(m1));
-        }
-        let outer_up = min_main - 14.0;
-        let outer_down = max_main + 14.0;
-        let g_before_src = if r_src > 0 { gaps.get(r_src - 1).copied() } else { Some(outer_up) };
-        let g_after_src = if r_src < last_rank { gaps.get(r_src).copied() } else { Some(outer_down) };
-        let g_before_dst = if r_dst > 0 { gaps.get(r_dst - 1).copied() } else { Some(outer_up) };
-        let g_after_dst = if r_dst < last_rank { gaps.get(r_dst).copied() } else { Some(outer_down) };
+            let mut best_cost =
+                score_candidate(&best_pts, src_v, dst_v, &polys, title_rects, &committed);
 
-        for chan_side in [low_side, high_side] {
-            for lane in 0..5usize {
-                let chan_cross = (if chan_side == low_side {
-                    obs_lo - 10.0 - lane as f64 * 7.0
-                } else {
-                    obs_hi + 10.0 + lane as f64 * 7.0
-                })
-                .max(4.0);
-                let lane_key = (chan_side, (chan_cross * 0.5).round() as i32);
-                let reuse_penalty = lane_used.get(&lane_key).copied().unwrap_or(0) as f64 * 6.0;
+            let s_main = main_of(src_r.center());
+            let d_main = main_of(dst_r.center());
+            let s_hm = if horiz { src_r.width } else { src_r.height } * 0.5;
+            let d_hm = if horiz { dst_r.width } else { dst_r.height } * 0.5;
+            let span_lo = (s_main - s_hm).min(d_main - d_hm) - 12.0;
+            let span_hi = (s_main + s_hm).max(d_main + d_hm) + 12.0;
 
-                for slot in 0..3usize {
-                    let port_off = (slot as f64 - 1.0) * 9.0;
-                    let direct_src = side_port(engine, participants[src_v], &src_r, chan_side, port_off);
-                    let direct_dst = side_port(engine, participants[dst_v], &dst_r, chan_side, port_off);
+            let src_cross_lo =
+                cross_of(src_r.center()) - if horiz { src_r.height } else { src_r.width } * 0.5;
+            let src_cross_hi =
+                cross_of(src_r.center()) + if horiz { src_r.height } else { src_r.width } * 0.5;
+            let dst_cross_lo =
+                cross_of(dst_r.center()) - if horiz { dst_r.height } else { dst_r.width } * 0.5;
+            let dst_cross_hi =
+                cross_of(dst_r.center()) + if horiz { dst_r.height } else { dst_r.width } * 0.5;
 
-                    // Family A: direct side-port U-route (3 segments).
-                    let mut ua = vec![
-                        direct_src,
-                        make(chan_cross, main_of(direct_src)),
-                        make(chan_cross, main_of(direct_dst)),
-                        direct_dst,
-                    ];
-                    simplify_polyline(&mut ua);
-                    let ca = score_candidate(&ua, src_v, dst_v, &polys, title_rects, &committed) + reuse_penalty;
-                    if ca < best_cost - 1e-6 {
-                        best_cost = ca;
-                        best_pts = ua;
-                    }
+            let mut obs_lo = src_cross_lo.min(dst_cross_lo);
+            let mut obs_hi = src_cross_hi.max(dst_cross_hi);
+            for (&v, r) in boxes.iter() {
+                if v == src_v || v == dst_v || participants[v] == Participant::SelfBorder {
+                    continue;
+                }
+                let rm0 = main_of(Point::new(r.x, r.y));
+                let rm1 = main_of(Point::new(r.right(), r.bottom()));
+                let (m0, m1) = (rm0.min(rm1), rm0.max(rm1));
+                if m1 < span_lo || m0 > span_hi {
+                    continue;
+                }
+                let c = cross_of(r.center());
+                let hc = if horiz { r.height } else { r.width } * 0.5;
+                obs_lo = obs_lo.min(c - hc);
+                obs_hi = obs_hi.max(c + hc);
+            }
 
-                    // Family B: gap-assisted perimeter route (exits via inter-rank gap
-                    // so same-rank obstacles beside the node never block the stub).
-                    let up_src = port_with_offset(engine, participants[src_v], dir, &src_r, port_off, false);
-                    let down_src = port_with_offset(engine, participants[src_v], dir, &src_r, port_off, true);
-                    let up_dst = port_with_offset(engine, participants[dst_v], dir, &dst_r, port_off, false);
-                    let down_dst = port_with_offset(engine, participants[dst_v], dir, &dst_r, port_off, true);
+            let r_src = if is_ring[pi] {
+                plan.ra + plan.dummies.len() + 1
+            } else {
+                plan.ra
+            };
+            let r_dst = if is_ring[pi] {
+                plan.ra
+            } else {
+                plan.ra + plan.dummies.len() + 1
+            };
+            let _ = scope_size;
+            let last_rank = gaps.len();
+            let (mut min_main, mut max_main) = (f64::INFINITY, f64::NEG_INFINITY);
+            for (&bv, br) in boxes.iter() {
+                if participants[bv] == Participant::SelfBorder {
+                    continue;
+                }
+                let m0 = main_of(Point::new(br.x, br.y));
+                let m1 = main_of(Point::new(br.right(), br.bottom()));
+                min_main = min_main.min(m0.min(m1));
+                max_main = max_main.max(m0.max(m1));
+            }
+            let outer_up = min_main - 14.0;
+            let outer_down = max_main + 14.0;
+            let g_before_src = if r_src > 0 {
+                gaps.get(r_src - 1).copied()
+            } else {
+                Some(outer_up)
+            };
+            let g_after_src = if r_src < last_rank {
+                gaps.get(r_src).copied()
+            } else {
+                Some(outer_down)
+            };
+            let g_before_dst = if r_dst > 0 {
+                gaps.get(r_dst - 1).copied()
+            } else {
+                Some(outer_up)
+            };
+            let g_after_dst = if r_dst < last_rank {
+                gaps.get(r_dst).copied()
+            } else {
+                Some(outer_down)
+            };
 
-                    let src_entries: [(Point, Option<f64>); 3] = [
-                        (direct_src, None),
-                        (up_src, g_before_src),
-                        (down_src, g_after_src),
-                    ];
-                    let dst_entries: [(Point, Option<f64>); 3] = [
-                        (direct_dst, None),
-                        (up_dst, g_before_dst),
-                        (down_dst, g_after_dst),
-                    ];
-                    for (sp, sg) in src_entries {
-                        for (dp, dg) in dst_entries {
-                            if sg.is_none() && dg.is_none() {
-                                continue;
-                            }
-                            let mut pts = vec![sp];
-                            let cur_m = if let Some(gm) = sg {
-                                pts.push(make(cross_of(sp), gm));
-                                pts.push(make(chan_cross, gm));
-                                gm
-                            } else {
-                                let m = main_of(sp);
-                                pts.push(make(chan_cross, m));
-                                m
-                            };
-                            if let Some(gm) = dg {
-                                if (gm - cur_m).abs() > 0.5 {
-                                    pts.push(make(chan_cross, gm));
+            for chan_side in [low_side, high_side] {
+                for lane in 0..5usize {
+                    let chan_cross = (if chan_side == low_side {
+                        obs_lo - 10.0 - lane as f64 * 7.0
+                    } else {
+                        obs_hi + 10.0 + lane as f64 * 7.0
+                    })
+                    .max(4.0);
+                    let lane_key = (chan_side, (chan_cross * 0.5).round() as i32);
+                    let reuse_penalty = lane_used.get(&lane_key).copied().unwrap_or(0) as f64 * 6.0;
+
+                    for slot in 0..3usize {
+                        let port_off = (slot as f64 - 1.0) * 9.0;
+                        let direct_src =
+                            side_port(engine, participants[src_v], &src_r, chan_side, port_off);
+                        let direct_dst =
+                            side_port(engine, participants[dst_v], &dst_r, chan_side, port_off);
+
+                        // Family A: direct side-port U-route (3 segments).
+                        let mut ua = vec![
+                            direct_src,
+                            make(chan_cross, main_of(direct_src)),
+                            make(chan_cross, main_of(direct_dst)),
+                            direct_dst,
+                        ];
+                        simplify_polyline(&mut ua);
+                        let ca =
+                            score_candidate(&ua, src_v, dst_v, &polys, title_rects, &committed)
+                                + reuse_penalty;
+                        if ca < best_cost - 1e-6 {
+                            best_cost = ca;
+                            best_pts = ua;
+                        }
+
+                        // Family B: gap-assisted perimeter route (exits via inter-rank gap
+                        // so same-rank obstacles beside the node never block the stub).
+                        let up_src = port_with_offset(
+                            engine,
+                            participants[src_v],
+                            dir,
+                            &src_r,
+                            port_off,
+                            false,
+                        );
+                        let down_src = port_with_offset(
+                            engine,
+                            participants[src_v],
+                            dir,
+                            &src_r,
+                            port_off,
+                            true,
+                        );
+                        let up_dst = port_with_offset(
+                            engine,
+                            participants[dst_v],
+                            dir,
+                            &dst_r,
+                            port_off,
+                            false,
+                        );
+                        let down_dst = port_with_offset(
+                            engine,
+                            participants[dst_v],
+                            dir,
+                            &dst_r,
+                            port_off,
+                            true,
+                        );
+
+                        let src_entries: [(Point, Option<f64>); 3] = [
+                            (direct_src, None),
+                            (up_src, g_before_src),
+                            (down_src, g_after_src),
+                        ];
+                        let dst_entries: [(Point, Option<f64>); 3] = [
+                            (direct_dst, None),
+                            (up_dst, g_before_dst),
+                            (down_dst, g_after_dst),
+                        ];
+                        for (sp, sg) in src_entries {
+                            for (dp, dg) in dst_entries {
+                                if sg.is_none() && dg.is_none() {
+                                    continue;
                                 }
-                                pts.push(make(cross_of(dp), gm));
-                            } else {
-                                pts.push(make(chan_cross, main_of(dp)));
-                            }
-                            pts.push(dp);
-                            simplify_polyline(&mut pts);
-                            let c = score_candidate(&pts, src_v, dst_v, &polys, title_rects, &committed)
-                                + reuse_penalty
-                                + 2.0;
-                            if c < best_cost - 1e-6 {
-                                best_cost = c;
-                                best_pts = pts;
+                                let mut pts = vec![sp];
+                                let cur_m = if let Some(gm) = sg {
+                                    pts.push(make(cross_of(sp), gm));
+                                    pts.push(make(chan_cross, gm));
+                                    gm
+                                } else {
+                                    let m = main_of(sp);
+                                    pts.push(make(chan_cross, m));
+                                    m
+                                };
+                                if let Some(gm) = dg {
+                                    if (gm - cur_m).abs() > 0.5 {
+                                        pts.push(make(chan_cross, gm));
+                                    }
+                                    pts.push(make(cross_of(dp), gm));
+                                } else {
+                                    pts.push(make(chan_cross, main_of(dp)));
+                                }
+                                pts.push(dp);
+                                simplify_polyline(&mut pts);
+                                let c = score_candidate(
+                                    &pts,
+                                    src_v,
+                                    dst_v,
+                                    &polys,
+                                    title_rects,
+                                    &committed,
+                                ) + reuse_penalty
+                                    + 2.0;
+                                if c < best_cost - 1e-6 {
+                                    best_cost = c;
+                                    best_pts = pts;
+                                }
                             }
                         }
                     }
                 }
             }
+            if is_ring[pi] {
+                best_pts.reverse();
+            }
+            out[pi].points = best_pts;
+            committed.push((src_v, dst_v, out[pi].points.clone()));
         }
-        if is_ring[pi] {
-            best_pts.reverse();
-        }
-        out[pi].points = best_pts;
-        committed.push((src_v, dst_v, out[pi].points.clone()));
-    }
     }
 
     // Local cluster-title detours: jog the intersecting segment around the title
@@ -755,11 +898,11 @@ fn refine_perimeter_routes(
             .map(|(pi, p)| (p.a, p.b, out[pi].points.clone()))
             .collect();
         for pi in 0..plans.len() {
-            if !out[pi]
-                .points
-                .windows(2)
-                .any(|w| title_rects.iter().any(|tr| segment_intersects_rect(w[0], w[1], tr)))
-            {
+            if !out[pi].points.windows(2).any(|w| {
+                title_rects
+                    .iter()
+                    .any(|tr| segment_intersects_rect(w[0], w[1], tr))
+            }) {
                 continue;
             }
             let others: Vec<(usize, usize, Vec<Point>)> = committed_all
@@ -842,11 +985,9 @@ fn refine_perimeter_routes(
     }
 }
 
-
 fn polyline_len(pts: &[Point]) -> f64 {
     pts.windows(2).map(|w| w[0].dist(w[1])).sum()
 }
-
 
 fn side_port(
     engine: &LayoutEngine<'_>,
@@ -857,8 +998,14 @@ fn side_port(
 ) -> Point {
     let c = rect.center();
     let off = match side {
-        0 | 2 => offset.clamp(-(rect.width * 0.5 - 6.0).max(0.0), (rect.width * 0.5 - 6.0).max(0.0)),
-        _ => offset.clamp(-(rect.height * 0.5 - 6.0).max(0.0), (rect.height * 0.5 - 6.0).max(0.0)),
+        0 | 2 => offset.clamp(
+            -(rect.width * 0.5 - 6.0).max(0.0),
+            (rect.width * 0.5 - 6.0).max(0.0),
+        ),
+        _ => offset.clamp(
+            -(rect.height * 0.5 - 6.0).max(0.0),
+            (rect.height * 0.5 - 6.0).max(0.0),
+        ),
     };
     let shifted = match side {
         0 => Point::new(c.x + off, rect.y),
@@ -962,19 +1109,29 @@ fn cluster_border_target(
         Direction::RL => (child.size.width - 10.0 + child.children_rect.right()) * 0.5,
     };
     let downstream_band = match child_dir {
-        Direction::TB | Direction::TD => (child.size.height - 10.0 + child.children_rect.bottom()) * 0.5,
+        Direction::TB | Direction::TD => {
+            (child.size.height - 10.0 + child.children_rect.bottom()) * 0.5
+        }
         Direction::BT => (10.0 + title_h + child.children_rect.y) * 0.5,
         Direction::LR => (child.size.width - 10.0 + child.children_rect.right()) * 0.5,
         Direction::RL => (10.0 + child.children_rect.x) * 0.5,
     };
     let corridor_main = if entering {
         if child_rank > 0 {
-            child.gaps.get(child_rank - 1).copied().unwrap_or(upstream_band)
+            child
+                .gaps
+                .get(child_rank - 1)
+                .copied()
+                .unwrap_or(upstream_band)
         } else {
             upstream_band
         }
     } else if child_rank < last_rank {
-        child.gaps.get(child_rank).copied().unwrap_or(downstream_band)
+        child
+            .gaps
+            .get(child_rank)
+            .copied()
+            .unwrap_or(downstream_band)
     } else {
         downstream_band
     };
@@ -988,9 +1145,17 @@ fn cluster_border_target(
         let desired = if direct {
             port_cross
         } else {
-            let size_cross = if child_horiz { child.size.height } else { child.size.width };
+            let size_cross = if child_horiz {
+                child.size.height
+            } else {
+                child.size.width
+            };
             let prefer_high = port_cross > size_cross * 0.5;
-            if prefer_high { size_cross - 10.0 } else { 10.0 }
+            if prefer_high {
+                size_cross - 10.0
+            } else {
+                10.0
+            }
         };
         Some(ClusterTargetInfo {
             main_key: desired,
@@ -1005,12 +1170,15 @@ fn cluster_border_target(
         };
         Some(ClusterTargetInfo {
             main_key: corridor_main,
-            cross_key: if travel_forward { -port_cross } else { port_cross },
+            cross_key: if travel_forward {
+                -port_cross
+            } else {
+                port_cross
+            },
             desired_cross: corridor_main,
         })
     }
 }
-
 
 fn spread_cluster_ports(
     engine: &LayoutEngine<'_>,
@@ -1032,7 +1200,11 @@ fn spread_cluster_ports(
 
     for outgoing in [true, false] {
         let entering = !outgoing;
-        let attach_side = if entering { upstream_side(d) } else { downstream_side(d) };
+        let attach_side = if entering {
+            upstream_side(d)
+        } else {
+            downstream_side(d)
+        };
         let mut items: Vec<(usize, f64, ClusterTargetInfo, Option<f64>)> = Vec::new();
         for (pi, plan) in plans.iter().enumerate() {
             let is_endpoint = if outgoing { plan.a == v } else { plan.b == v };
@@ -1137,7 +1309,6 @@ fn spread_cluster_ports(
     }
 }
 
-
 fn cluster_target_key(
     engine: &LayoutEngine<'_>,
     scope: Option<usize>,
@@ -1150,7 +1321,11 @@ fn cluster_target_key(
         return (0.0, 0.0);
     };
     let edge = &engine.diagram.edges[edge_ids[edge_k]];
-    let endpoint = if entering_cluster { &edge.to } else { &edge.from };
+    let endpoint = if entering_cluster {
+        &edge.to
+    } else {
+        &edge.from
+    };
     let parent_dir = engine.scope_dir(scope).normalized();
     let attach_side = if entering_cluster {
         upstream_side(parent_dir)
@@ -1162,7 +1337,6 @@ fn cluster_target_key(
         None => (0.0, 0.0),
     }
 }
-
 
 fn port_with_offset(
     engine: &LayoutEngine<'_>,
@@ -1187,10 +1361,18 @@ fn port_with_offset(
             let poly = crate::shape::shape_polygon(shape, rect);
             let sign = if downstream { 1.0 } else { -1.0 };
             let target = if horiz {
-                let dx = if matches!(dir.normalized(), Direction::RL) { -sign } else { sign };
+                let dx = if matches!(dir.normalized(), Direction::RL) {
+                    -sign
+                } else {
+                    sign
+                };
                 Point::new(shifted.x + dx * 200.0, shifted.y)
             } else {
-                let dy = if matches!(dir.normalized(), Direction::BT) { -sign } else { sign };
+                let dy = if matches!(dir.normalized(), Direction::BT) {
+                    -sign
+                } else {
+                    sign
+                };
                 Point::new(shifted.x, shifted.y + dy * 200.0)
             };
             ray_polygon_intersection(shifted, target, &poly)
@@ -1231,20 +1413,32 @@ fn route_self_border_edge(
     let d = dir.normalized();
     let horiz = d.is_horizontal();
     let upstream_main = if horiz {
-        if d == Direction::RL { scope_size.width - 4.0 } else { 4.0 }
+        if d == Direction::RL {
+            scope_size.width - 4.0
+        } else {
+            4.0
+        }
     } else if d == Direction::BT {
         scope_size.height - 4.0
     } else {
         4.0
     };
     let downstream_main = if horiz {
-        if d == Direction::RL { 4.0 } else { scope_size.width - 4.0 }
+        if d == Direction::RL {
+            4.0
+        } else {
+            scope_size.width - 4.0
+        }
     } else if d == Direction::BT {
         4.0
     } else {
         scope_size.height - 4.0
     };
-    let scope_cross = if horiz { scope_size.height } else { scope_size.width };
+    let scope_cross = if horiz {
+        scope_size.height
+    } else {
+        scope_size.width
+    };
 
     if a_is_border {
         let target = port_with_offset(engine, child_part, d, child_rect, 0.0, false);
@@ -1264,7 +1458,10 @@ fn route_self_border_edge(
             simplify_polyline(&mut pts);
             return pts;
         }
-        let corridor = gaps.get(child_rank - 1).copied().unwrap_or(upstream_main + 12.0);
+        let corridor = gaps
+            .get(child_rank - 1)
+            .copied()
+            .unwrap_or(upstream_main + 12.0);
         let prefer_high = target_cross > scope_cross * 0.5;
         let chan_cross = if prefer_high { scope_cross - 8.0 } else { 8.0 };
         let border = if horiz {
@@ -1273,9 +1470,15 @@ fn route_self_border_edge(
             Point::new(chan_cross, upstream_main)
         };
         let (p1, p2) = if horiz {
-            (Point::new(corridor, chan_cross), Point::new(corridor, target.y))
+            (
+                Point::new(corridor, chan_cross),
+                Point::new(corridor, target.y),
+            )
         } else {
-            (Point::new(chan_cross, corridor), Point::new(target.x, corridor))
+            (
+                Point::new(chan_cross, corridor),
+                Point::new(target.x, corridor),
+            )
         };
         let mut pts = vec![border, p1, p2, target];
         simplify_polyline(&mut pts);
@@ -1298,7 +1501,10 @@ fn route_self_border_edge(
             simplify_polyline(&mut pts);
             return pts;
         }
-        let corridor = gaps.get(child_rank).copied().unwrap_or(downstream_main - 12.0);
+        let corridor = gaps
+            .get(child_rank)
+            .copied()
+            .unwrap_or(downstream_main - 12.0);
         let prefer_high = start_cross > scope_cross * 0.5;
         let chan_cross = if prefer_high { scope_cross - 8.0 } else { 8.0 };
         let border = if horiz {
@@ -1307,9 +1513,15 @@ fn route_self_border_edge(
             Point::new(chan_cross, downstream_main)
         };
         let (p1, p2) = if horiz {
-            (Point::new(corridor, start.y), Point::new(corridor, chan_cross))
+            (
+                Point::new(corridor, start.y),
+                Point::new(corridor, chan_cross),
+            )
         } else {
-            (Point::new(start.x, corridor), Point::new(chan_cross, corridor))
+            (
+                Point::new(start.x, corridor),
+                Point::new(chan_cross, corridor),
+            )
         };
         let mut pts = vec![start, p1, p2, border];
         simplify_polyline(&mut pts);
@@ -1337,12 +1549,22 @@ fn route_self_loop(
     let committed: Vec<(usize, usize, Vec<Point>)> = committed_edges
         .iter()
         .map(|e| {
-            let a = participants.iter().position(|&p| p == e.from_part).unwrap_or(usize::MAX);
-            let b = participants.iter().position(|&p| p == e.to_part).unwrap_or(usize::MAX);
+            let a = participants
+                .iter()
+                .position(|&p| p == e.from_part)
+                .unwrap_or(usize::MAX);
+            let b = participants
+                .iter()
+                .position(|&p| p == e.to_part)
+                .unwrap_or(usize::MAX);
             (a, b, e.points.clone())
         })
         .collect();
-    let preferred: [u8; 4] = if dir.is_horizontal() { [0, 2, 1, 3] } else { [1, 3, 0, 2] };
+    let preferred: [u8; 4] = if dir.is_horizontal() {
+        [0, 2, 1, 3]
+    } else {
+        [1, 3, 0, 2]
+    };
     let mut best: Option<(f64, Vec<Point>)> = None;
     for (rank_i, &side) in preferred.iter().enumerate() {
         let p1 = side_port(engine, pf, rect, side, -10.0);
@@ -1362,8 +1584,13 @@ fn route_self_loop(
         };
         let mut pts = vec![p1, out1, out2, p2];
         simplify_polyline(&mut pts);
-        let cost = score_candidate(&pts, v, v, &polys, title_rects, &committed) + rank_i as f64 * 3.0;
-        if best.as_ref().map(|(bc, _)| cost < *bc - 1e-6).unwrap_or(true) {
+        let cost =
+            score_candidate(&pts, v, v, &polys, title_rects, &committed) + rank_i as f64 * 3.0;
+        if best
+            .as_ref()
+            .map(|(bc, _)| cost < *bc - 1e-6)
+            .unwrap_or(true)
+        {
             best = Some((cost, pts));
         }
     }
@@ -1413,7 +1640,13 @@ pub(crate) fn stitch_all_edges(
     clusters: &BTreeMap<String, ClusterLayout>,
 ) -> Vec<EdgeLayout> {
     let mut origins: SortedMap<Option<usize>, Point> = SortedMap::new();
-    origins.insert(None, Point::new(engine.diagram.config.diagram_padding, engine.diagram.config.diagram_padding));
+    origins.insert(
+        None,
+        Point::new(
+            engine.diagram.config.diagram_padding,
+            engine.diagram.config.diagram_padding,
+        ),
+    );
     for cl in clusters.values() {
         let si = engine.sg_idx[&cl.id];
         origins.insert(Some(si), Point::new(cl.rect.x, cl.rect.y));
@@ -1425,9 +1658,10 @@ pub(crate) fn stitch_all_edges(
     for edge in &engine.diagram.edges {
         let owner = engine.edge_scope.get(edge.id).copied().unwrap_or(None);
         let origin = origins.get(&owner).copied().unwrap_or(Point::new(0.0, 0.0));
-        let local = engine.scopes.get(&owner).and_then(|s| {
-            s.local_edges.iter().find(|le| le.edge_id == edge.id)
-        });
+        let local = engine
+            .scopes
+            .get(&owner)
+            .and_then(|s| s.local_edges.iter().find(|le| le.edge_id == edge.id));
         let Some(local) = local else {
             continue;
         };
@@ -1498,13 +1732,22 @@ pub(crate) fn stitch_all_edges(
         let edge_id = out[idx].id;
         let edge = &engine.diagram.edges[edge_id];
         if let Some(raw_label) = &edge.label {
-            if !raw_label.trim().is_empty() && !matches!(edge.line, crate::ast::EdgeLine::Invisible) {
+            if !raw_label.trim().is_empty() && !matches!(edge.line, crate::ast::EdgeLine::Invisible)
+            {
                 let tl = engine.fonts.layout_text(
                     raw_label,
                     engine.diagram.config.font_size * 0.88,
                     engine.diagram.config.max_label_width * 0.75,
                 );
-                let rect = place_edge_label(&out[idx].points, &tl, nodes, clusters, &placed_labels, &out, edge_id);
+                let rect = place_edge_label(
+                    &out[idx].points,
+                    &tl,
+                    nodes,
+                    clusters,
+                    &placed_labels,
+                    &out,
+                    edge_id,
+                );
                 placed_labels.push(rect);
                 out[idx].label = Some(tl);
                 out[idx].label_rect = Some(rect);
@@ -1538,7 +1781,6 @@ type ChannelGroups = SortedMap<(usize, u8), Vec<(f64, usize, usize)>>;
 type SortGroup<K> = SortedMap<K, Vec<((f64, f64), usize, usize)>>;
 type PortGroups = SortedMap<(Participant, bool), Vec<((f64, f64), f64, usize, usize)>>;
 
-
 fn precompute_cluster_channels(
     engine: &LayoutEngine<'_>,
     origins: &SortedMap<Option<usize>, Point>,
@@ -1552,15 +1794,28 @@ fn precompute_cluster_channels(
     for edge in &engine.diagram.edges {
         let owner = engine.edge_scope.get(edge.id).copied().unwrap_or(None);
         let origin = origins.get(&owner).copied().unwrap_or(Point::new(0.0, 0.0));
-        let Some(local) = engine.scopes.get(&owner).and_then(|s| s.local_edges.iter().find(|le| le.edge_id == edge.id)) else {
+        let Some(local) = engine
+            .scopes
+            .get(&owner)
+            .and_then(|s| s.local_edges.iter().find(|le| le.edge_id == edge.id))
+        else {
             continue;
         };
         for (part, endpoint, local_pt, entering) in [
-            (local.from_part, &edge.from, local.points.first().copied(), false),
+            (
+                local.from_part,
+                &edge.from,
+                local.points.first().copied(),
+                false,
+            ),
             (local.to_part, &edge.to, local.points.last().copied(), true),
         ] {
-            let Participant::Cluster(mut si) = part else { continue };
-            let Some(mut bp) = local_pt.map(|p| Point::new(p.x + origin.x, p.y + origin.y)) else { continue };
+            let Participant::Cluster(mut si) = part else {
+                continue;
+            };
+            let Some(mut bp) = local_pt.map(|p| Point::new(p.x + origin.x, p.y + origin.y)) else {
+                continue;
+            };
             loop {
                 if engine.diagram.subgraphs[si].id == *endpoint {
                     break;
@@ -1568,36 +1823,72 @@ fn precompute_cluster_channels(
                 let cl = &clusters[&engine.diagram.subgraphs[si].id];
                 let side = border_side(&cl.rect, bp);
                 let cross = if side == 1 || side == 3 { bp.y } else { bp.x };
-                border_groups.entry((si, side)).or_default().push((cross, edge.id, si));
+                border_groups
+                    .entry((si, side))
+                    .or_default()
+                    .push((cross, edge.id, si));
                 let key = cluster_border_target(engine, si, endpoint, entering, side)
                     .map(|info| (info.main_key, info.cross_key))
                     .unwrap_or((0.0, 0.0));
                 let horiz = cl.direction.is_horizontal();
                 let leaf_cross = nodes.get(endpoint).map(|nl| {
-                    if horiz { nl.rect.center().y } else { nl.rect.center().x }
+                    if horiz {
+                        nl.rect.center().y
+                    } else {
+                        nl.rect.center().x
+                    }
                 });
                 match engine.participant_in(Some(si), endpoint) {
                     Some(Participant::Node(ni)) => {
                         let nl = &nodes[&engine.diagram.nodes[ni].id];
-                        let gap_idx = if entering { nl.rank.saturating_sub(1) } else { nl.rank };
-                        gap_groups.entry((si, gap_idx, entering)).or_default().push((key, edge.id, si));
-                        port_groups.entry((Participant::Node(ni), entering)).or_default().push((key, 0.0, edge.id, si));
+                        let gap_idx = if entering {
+                            nl.rank.saturating_sub(1)
+                        } else {
+                            nl.rank
+                        };
+                        gap_groups
+                            .entry((si, gap_idx, entering))
+                            .or_default()
+                            .push((key, edge.id, si));
+                        port_groups
+                            .entry((Participant::Node(ni), entering))
+                            .or_default()
+                            .push((key, 0.0, edge.id, si));
                         break;
                     }
                     Some(Participant::Cluster(child_si)) if child_si != si => {
                         let child_cl = &clusters[&engine.diagram.subgraphs[child_si].id];
                         let child_rank = child_cl.rank.unwrap_or(0);
-                        let gap_idx = if entering { child_rank.saturating_sub(1) } else { child_rank };
-                        gap_groups.entry((si, gap_idx, entering)).or_default().push((key, edge.id, si));
+                        let gap_idx = if entering {
+                            child_rank.saturating_sub(1)
+                        } else {
+                            child_rank
+                        };
+                        gap_groups
+                            .entry((si, gap_idx, entering))
+                            .or_default()
+                            .push((key, edge.id, si));
                         let dir = cl.direction.normalized();
                         let (up, down) = upstream_downstream_faces(dir, &child_cl.rect);
                         let face_pt = if entering { up } else { down };
                         let face_cross = if horiz { face_pt.y } else { face_pt.x };
-                        let half_cross = if horiz { child_cl.rect.height } else { child_cl.rect.width } * 0.5;
+                        let half_cross = if horiz {
+                            child_cl.rect.height
+                        } else {
+                            child_cl.rect.width
+                        } * 0.5;
                         let raw_off = leaf_cross
-                            .map(|lc| (lc - face_cross).clamp(-(half_cross * 0.7).min(36.0), (half_cross * 0.7).min(36.0)))
+                            .map(|lc| {
+                                (lc - face_cross).clamp(
+                                    -(half_cross * 0.7).min(36.0),
+                                    (half_cross * 0.7).min(36.0),
+                                )
+                            })
                             .unwrap_or(0.0);
-                        port_groups.entry((Participant::Cluster(child_si), entering)).or_default().push((key, raw_off, edge.id, si));
+                        port_groups
+                            .entry((Participant::Cluster(child_si), entering))
+                            .or_default()
+                            .push((key, raw_off, edge.id, si));
                         bp = face_pt;
                         si = child_si;
                     }
@@ -1609,15 +1900,18 @@ fn precompute_cluster_channels(
 
     let mut ranks: SortedMap<(usize, usize), ChannelInfo> = SortedMap::new();
     for ((_si, _side), mut items) in border_groups {
-        crate::geom::compact_sort(&mut items, |a, b| a.0.total_cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+        crate::geom::compact_sort(&mut items, |a, b| {
+            a.0.total_cmp(&b.0).then_with(|| a.1.cmp(&b.1))
+        });
         for (idx, &(_, edge_id, sg_idx)) in items.iter().enumerate() {
             ranks.entry((edge_id, sg_idx)).or_default().border_rank = idx;
         }
     }
     for ((si, _gap, _entering), mut items) in gap_groups {
         crate::geom::compact_sort(&mut items, |a, b| {
-            a.0.0.total_cmp(&b.0.0)
-                .then_with(|| a.0.1.total_cmp(&b.0.1))
+            a.0 .0
+                .total_cmp(&b.0 .0)
+                .then_with(|| a.0 .1.total_cmp(&b.0 .1))
                 .then_with(|| a.1.cmp(&b.1))
         });
         let count = items.len();
@@ -1629,8 +1923,8 @@ fn precompute_cluster_channels(
     for ((_part, _entering), mut items) in port_groups {
         crate::geom::compact_sort(&mut items, |a, b| {
             a.1.total_cmp(&b.1)
-                .then_with(|| a.0.0.total_cmp(&b.0.0))
-                .then_with(|| a.0.1.total_cmp(&b.0.1))
+                .then_with(|| a.0 .0.total_cmp(&b.0 .0))
+                .then_with(|| a.0 .1.total_cmp(&b.0 .1))
                 .then_with(|| a.2.cmp(&b.2))
         });
         let count = items.len();
@@ -1686,8 +1980,18 @@ fn connect_inside(
 
     let dir = cluster.direction.normalized();
     let horiz = dir.is_horizontal();
-    let info = channel_ranks.get(&(edge_id, sg_idx)).copied().unwrap_or_default();
-    let port = port_with_offset(engine, child_part, dir, &child_rect, info.port_offset, !entering);
+    let info = channel_ranks
+        .get(&(edge_id, sg_idx))
+        .copied()
+        .unwrap_or_default();
+    let port = port_with_offset(
+        engine,
+        child_part,
+        dir,
+        &child_rect,
+        info.port_offset,
+        !entering,
+    );
 
     let r = &cluster.rect;
     let side = border_side(r, border_pt);
@@ -1699,10 +2003,16 @@ fn connect_inside(
     } else {
         child_rank == last_rank && faces_last
     };
-    let attach_is_main = if horiz { side == 1 || side == 3 } else { side == 0 || side == 2 };
+    let attach_is_main = if horiz {
+        side == 1 || side == 3
+    } else {
+        side == 0 || side == 2
+    };
 
     let upstream_band = match dir {
-        Direction::TB | Direction::TD => (r.y + 10.0 + cluster.title_text.height + cluster.children_rect.y) * 0.5,
+        Direction::TB | Direction::TD => {
+            (r.y + 10.0 + cluster.title_text.height + cluster.children_rect.y) * 0.5
+        }
         Direction::BT => (r.bottom() - 10.0 + cluster.children_rect.bottom()) * 0.5,
         Direction::LR => (r.x + 10.0 + cluster.children_rect.x) * 0.5,
         Direction::RL => (r.right() - 10.0 + cluster.children_rect.right()) * 0.5,
@@ -1716,12 +2026,20 @@ fn connect_inside(
 
     let corridor_main = if entering {
         if child_rank > 0 {
-            cluster.gaps.get(child_rank - 1).copied().unwrap_or(upstream_band)
+            cluster
+                .gaps
+                .get(child_rank - 1)
+                .copied()
+                .unwrap_or(upstream_band)
         } else {
             upstream_band
         }
     } else if child_rank < last_rank {
-        cluster.gaps.get(child_rank).copied().unwrap_or(downstream_band)
+        cluster
+            .gaps
+            .get(child_rank)
+            .copied()
+            .unwrap_or(downstream_band)
     } else {
         downstream_band
     };
@@ -1795,16 +2113,20 @@ fn connect_inside(
             nl.scope.as_deref() == Some(sg_id.as_str())
                 && !nl.rect.intersects(&child_rect)
                 && segment_intersects_rect(border_pt, elbow, &nl.rect.expand(1.0))
-                    || (nl.scope.as_deref() == Some(sg_id.as_str())
-                        && !nl.rect.intersects(&child_rect)
-                        && segment_intersects_rect(elbow, face_port, &nl.rect.expand(1.0)))
+                || (nl.scope.as_deref() == Some(sg_id.as_str())
+                    && !nl.rect.intersects(&child_rect)
+                    && segment_intersects_rect(elbow, face_port, &nl.rect.expand(1.0)))
         });
         if !blocked {
             pts.push(elbow);
             pts.push(face_port);
         } else {
             let lane_main = if direct {
-                if horiz { border_pt.y } else { border_pt.x }
+                if horiz {
+                    border_pt.y
+                } else {
+                    border_pt.x
+                }
             } else {
                 corridor_main + info.gap_offset
             };
@@ -1829,7 +2151,9 @@ fn connect_inside(
         if horiz {
             let top_limit = r.y + 8.0 + cluster.title_text.height + 4.0;
             let chan_y = if port.y <= r.center().y {
-                (top_limit + inset).min(cluster.children_rect.y - 4.0).max(top_limit)
+                (top_limit + inset)
+                    .min(cluster.children_rect.y - 4.0)
+                    .max(top_limit)
             } else {
                 r.bottom() - inset
             };
@@ -1881,7 +2205,6 @@ fn unit_dir(from: Point, to: Point) -> Point {
     }
 }
 
-
 fn place_edge_label(
     pts: &[Point],
     tl: &TextLayout,
@@ -1896,7 +2219,8 @@ fn place_edge_label(
     let mid_idx = (pts.len() - 1) / 2;
     let mut candidates = Vec::new();
     for offset_seg in [0isize, 1, -1, 2, -2] {
-        let idx = (mid_idx as isize + offset_seg).clamp(0, pts.len().saturating_sub(2) as isize) as usize;
+        let idx =
+            (mid_idx as isize + offset_seg).clamp(0, pts.len().saturating_sub(2) as isize) as usize;
         let a = pts[idx];
         let b = pts[idx + 1];
         let seg_mid = a.lerp(b, 0.5);
@@ -1915,12 +2239,24 @@ fn place_edge_label(
                             seg_mid.y + side * (lh * 0.5 + 6.0 + perp_extra),
                         )
                     };
-                    candidates.push(Rect::from_center(Point::new(cx, cy), Size { width: lw, height: lh }));
+                    candidates.push(Rect::from_center(
+                        Point::new(cx, cy),
+                        Size {
+                            width: lw,
+                            height: lh,
+                        },
+                    ));
                 }
             }
         }
         // Centered on the segment (classic Mermaid inline label with opaque halo).
-        let center_rect = Rect::from_center(seg_mid, Size { width: lw, height: lh });
+        let center_rect = Rect::from_center(
+            seg_mid,
+            Size {
+                width: lw,
+                height: lh,
+            },
+        );
         let seg_clear = if vertical {
             // Prefer beside the line if space permits; centered is fallback.
             false
@@ -1978,8 +2314,20 @@ fn place_edge_label(
     let seg_mid = a.lerp(b, 0.5);
     let vertical = (a.x - b.x).abs() < 1.0;
     if vertical {
-        Rect::from_center(Point::new(seg_mid.x + lw * 0.5 + 10.0, seg_mid.y), Size { width: lw, height: lh })
+        Rect::from_center(
+            Point::new(seg_mid.x + lw * 0.5 + 10.0, seg_mid.y),
+            Size {
+                width: lw,
+                height: lh,
+            },
+        )
     } else {
-        Rect::from_center(Point::new(seg_mid.x, seg_mid.y - lh * 0.5 - 10.0), Size { width: lw, height: lh })
+        Rect::from_center(
+            Point::new(seg_mid.x, seg_mid.y - lh * 0.5 - 10.0),
+            Size {
+                width: lw,
+                height: lh,
+            },
+        )
     }
 }

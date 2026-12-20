@@ -19,8 +19,10 @@ pub mod shape;
 mod sorted_map;
 pub mod theme;
 
-pub use ast::{ArrowHead, Diagram, Direction, Edge, EdgeLine, Node, NodeShape, StyleProps, Subgraph};
 pub use crate::autofix::{autofix, AppliedFix, AutofixResult};
+pub use ast::{
+    ArrowHead, Diagram, Direction, Edge, EdgeLine, Node, NodeShape, StyleProps, Subgraph,
+};
 pub use font::FontSet;
 pub use geom::{Point, Rect, Size};
 pub use layout::LayoutResult;
@@ -50,8 +52,14 @@ fn themed_layout(diagram: &Diagram, fonts: &FontSet, theme: &Theme) -> LayoutRes
     } else {
         diagram.config.font_size
     };
-    let padding = if need_pad { theme.padding } else { diagram.config.padding };
-    if (font_size - diagram.config.font_size).abs() > 1e-6 || (padding - diagram.config.padding).abs() > 1e-6 {
+    let padding = if need_pad {
+        theme.padding
+    } else {
+        diagram.config.padding
+    };
+    if (font_size - diagram.config.font_size).abs() > 1e-6
+        || (padding - diagram.config.padding).abs() > 1e-6
+    {
         let mut d = diagram.clone();
         d.config.font_size = font_size;
         d.config.padding = padding;
@@ -118,8 +126,16 @@ pub fn render_svg_with_theme(diagram: &Diagram, layout: &LayoutResult, theme: &T
 
 /// Renders a laid-out diagram to PNG bytes from the shared [`Scene`] using
 /// the embedded font set.
-pub fn render_png(diagram: &Diagram, layout: &LayoutResult, scale: f64) -> Result<Vec<u8>, RenderError> {
-    render::png::render_png(&render::build_scene(diagram, layout), &FontSet::embedded(), scale)
+pub fn render_png(
+    diagram: &Diagram,
+    layout: &LayoutResult,
+    scale: f64,
+) -> Result<Vec<u8>, RenderError> {
+    render::png::render_png(
+        &render::build_scene(diagram, layout),
+        &FontSet::embedded(),
+        scale,
+    )
 }
 
 /// Renders a laid-out diagram to PNG bytes using an explicit [`Theme`].
@@ -129,7 +145,11 @@ pub fn render_png_with_theme(
     theme: &Theme,
     scale: f64,
 ) -> Result<Vec<u8>, RenderError> {
-    render::png::render_png(&render::build_scene_with_theme(diagram, layout, theme), &FontSet::embedded(), scale)
+    render::png::render_png(
+        &render::build_scene_with_theme(diagram, layout, theme),
+        &FontSet::embedded(),
+        scale,
+    )
 }
 
 /// Renders a laid-out diagram to PNG bytes using a custom [`FontSet`].
@@ -155,10 +175,7 @@ impl Engine {
     }
 
     pub fn with_fonts(fonts: FontSet) -> Self {
-        Self {
-            fonts,
-            theme: None,
-        }
+        Self { fonts, theme: None }
     }
 
     pub fn with_theme(mut self, theme: Theme) -> Self {
@@ -202,7 +219,12 @@ impl Engine {
         render::svg::render_svg(&self.scene(diagram, layout))
     }
 
-    pub fn render_png(&self, diagram: &Diagram, layout: &LayoutResult, scale: f64) -> Result<Vec<u8>, RenderError> {
+    pub fn render_png(
+        &self,
+        diagram: &Diagram,
+        layout: &LayoutResult,
+        scale: f64,
+    ) -> Result<Vec<u8>, RenderError> {
         render::png::render_png(&self.scene(diagram, layout), &self.fonts, scale)
     }
 

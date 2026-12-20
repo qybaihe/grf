@@ -661,7 +661,10 @@ fn theme_templates_lint_clean_and_embedded_fonts_cover_labels() {
                 report.to_text()
             );
             assert!(
-                !report.issues.iter().any(|i| i.rule == "low_contrast" || i.rule == "text_overflow"),
+                !report
+                    .issues
+                    .iter()
+                    .any(|i| i.rule == "low_contrast" || i.rule == "text_overflow"),
                 "{} with {} produced contrast/overflow issues:\n{}",
                 p.display(),
                 theme.name,
@@ -692,7 +695,6 @@ fn stripped_release_binary_under_two_million_bytes() {
     }
 }
 
-
 #[test]
 fn low_contrast_flags_custom_styles_and_suggests_accessible_colors() {
     let src = r#"flowchart TB
@@ -715,7 +717,11 @@ fn low_contrast_flags_custom_styles_and_suggests_accessible_colors() {
     let engine = Engine::new();
     let l = engine.layout(&d);
     let r = engine.lint(&d, &l);
-    let lc: Vec<_> = r.issues.iter().filter(|i| i.rule == "low_contrast").collect();
+    let lc: Vec<_> = r
+        .issues
+        .iter()
+        .filter(|i| i.rule == "low_contrast")
+        .collect();
     let mut kinds: Vec<&str> = lc
         .iter()
         .map(|i| i.fix.params["element"].as_str().unwrap())
@@ -723,7 +729,13 @@ fn low_contrast_flags_custom_styles_and_suggests_accessible_colors() {
     kinds.sort_unstable();
     assert_eq!(
         kinds,
-        vec!["connector", "edge_label", "node_border", "node_label", "subgraph_title"],
+        vec![
+            "connector",
+            "edge_label",
+            "node_border",
+            "node_label",
+            "subgraph_title"
+        ],
         "unexpected low_contrast findings:\n{}",
         r.to_text()
     );
@@ -733,7 +745,8 @@ fn low_contrast_flags_custom_styles_and_suggests_accessible_colors() {
         let actual = issue.fix.params["actual_ratio"].as_f64().unwrap();
         let required = issue.fix.params["required_ratio"].as_f64().unwrap();
         assert!(actual < required);
-        let suggested = Color::parse(issue.fix.params["suggested_color"].as_str().unwrap()).unwrap();
+        let suggested =
+            Color::parse(issue.fix.params["suggested_color"].as_str().unwrap()).unwrap();
         let bg = Color::parse(issue.fix.params["background"].as_str().unwrap()).unwrap();
         assert!(
             contrast_ratio(suggested, bg) >= required,
@@ -747,14 +760,26 @@ fn low_contrast_flags_custom_styles_and_suggests_accessible_colors() {
     }
 
     // Dark active theme catches low-contrast custom overrides on dark surfaces.
-    let dark_src = "flowchart LR\nA[Dim Text] --> B[Good]\nstyle A fill:#1a1b26,color:#2a2c3d,stroke:#1f2130";
+    let dark_src =
+        "flowchart LR\nA[Dim Text] --> B[Good]\nstyle A fill:#1a1b26,color:#2a2c3d,stroke:#1f2130";
     let dd = parse(dark_src).unwrap();
     let dark_engine = Engine::new().with_theme(get_theme("tokyo-night").unwrap());
     let dl = dark_engine.layout(&dd);
     let dr = dark_engine.lint(&dd, &dl);
-    let dlc: Vec<_> = dr.issues.iter().filter(|i| i.rule == "low_contrast").collect();
-    assert_eq!(dlc.len(), 2, "dark theme contrast findings:\n{}", dr.to_text());
-    assert!(dlc.iter().all(|i| i.fix.params["recommended_theme"] == "zinc-dark"));
+    let dlc: Vec<_> = dr
+        .issues
+        .iter()
+        .filter(|i| i.rule == "low_contrast")
+        .collect();
+    assert_eq!(
+        dlc.len(),
+        2,
+        "dark theme contrast findings:\n{}",
+        dr.to_text()
+    );
+    assert!(dlc
+        .iter()
+        .all(|i| i.fix.params["recommended_theme"] == "zinc-dark"));
 }
 
 #[test]
@@ -773,7 +798,11 @@ A[Start] -->|go| B{Decision}"##;
     let l = engine.layout(&d);
     let r = engine.lint(&d, &l);
     assert_eq!(r.summary.errors, 0, "{}", r.to_text());
-    assert!(!r.issues.iter().any(|i| i.rule == "low_contrast"), "{}", r.to_text());
+    assert!(
+        !r.issues.iter().any(|i| i.rule == "low_contrast"),
+        "{}",
+        r.to_text()
+    );
 
     let lenient = "%%{init: {'themeVariables': {'bg': '#faf7f2', 'fg': '#1c1917', 'accent': '#bf4520'}}}%%\nflowchart TB\nX[One] --> Y[Two]";
     let dl = parse(lenient).unwrap();
@@ -788,7 +817,10 @@ A[Barely Visible] --> B[Next]"##;
     let db = parse(bad).unwrap();
     let lb = engine.layout(&db);
     let rb = engine.lint(&db, &lb);
-    assert!(rb.issues.iter().any(|i| i.rule == "low_contrast" && i.elements == vec!["A"]));
+    assert!(rb
+        .issues
+        .iter()
+        .any(|i| i.rule == "low_contrast" && i.elements == vec!["A"]));
 }
 
 #[test]
@@ -823,16 +855,35 @@ fn cli_theme_lint_and_autofix_work_together() {
     assert!(stderr.contains("semantics_preserved=true"), "{stderr}");
     assert!(!stderr.contains("low_contrast"), "{stderr}");
 
-    for theme in ["default", "editorial", "sketch", "sketch-dark", "tokyo-night", "terminal", "cjk-ink"] {
+    for theme in [
+        "default",
+        "editorial",
+        "sketch",
+        "sketch-dark",
+        "tokyo-night",
+        "terminal",
+        "cjk-ink",
+    ] {
         let tmpl = manifest_dir().join("examples/themes/cjk_order_architecture.mmd");
         let res = Command::new(bin())
-            .args(["lint", tmpl.to_str().unwrap(), "--theme", theme, "--format", "json"])
+            .args([
+                "lint",
+                tmpl.to_str().unwrap(),
+                "--theme",
+                theme,
+                "--format",
+                "json",
+            ])
             .output()
             .unwrap();
         let val: serde_json::Value = serde_json::from_slice(&res.stdout).unwrap();
         assert_eq!(val["summary"]["errors"], 0, "{theme}: {val}");
         assert!(
-            !val["issues"].as_array().unwrap().iter().any(|i| i["rule"] == "low_contrast"),
+            !val["issues"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|i| i["rule"] == "low_contrast"),
             "{theme} emitted low_contrast: {val}"
         );
     }
@@ -842,17 +893,20 @@ fn cli_theme_lint_and_autofix_work_together() {
 #[test]
 fn corpus_charts_have_zero_false_positive_low_contrast() {
     let corpus = manifest_dir().join("benches/corpus");
-    let manifest: serde_json::Value = serde_json::from_str(
-        &std::fs::read_to_string(corpus.join("manifest.json")).unwrap(),
-    )
-    .unwrap();
+    let manifest: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(corpus.join("manifest.json")).unwrap())
+            .unwrap();
     for entry in manifest.as_array().unwrap() {
         let file = entry["file"].as_str().unwrap();
         let d = parse(&std::fs::read_to_string(corpus.join(file)).unwrap()).unwrap();
         let engine = Engine::new();
         let l = engine.layout(&d);
         let r = engine.lint(&d, &l);
-        let lc: Vec<_> = r.issues.iter().filter(|i| i.rule == "low_contrast").collect();
+        let lc: Vec<_> = r
+            .issues
+            .iter()
+            .filter(|i| i.rule == "low_contrast")
+            .collect();
         match file {
             // Upstream verbatim custom styles with genuine WCAG failures:
             // OpenSearch title `#000000` on `#005eb8` (3.29:1) and Velora decision

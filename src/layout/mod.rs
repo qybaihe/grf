@@ -5,7 +5,7 @@ pub mod order;
 pub mod rank;
 pub mod route;
 
-use crate::ast::{Diagram, Direction, DiagramConfig, NodeShape};
+use crate::ast::{Diagram, DiagramConfig, Direction, NodeShape};
 use crate::font::{FontSet, TextLayout};
 use crate::geom::{round2, Point, Rect, Size};
 use crate::layout::coord::assign_coordinates;
@@ -126,7 +126,11 @@ pub fn layout(diagram: &Diagram, fonts: &FontSet) -> LayoutResult {
     let mut cluster_titles = Vec::with_capacity(diagram.subgraphs.len());
     for (i, sg) in diagram.subgraphs.iter().enumerate() {
         sg_idx.insert(sg.id.clone(), i);
-        cluster_titles.push(fonts.layout_text(&sg.title, cfg.font_size * 0.95, cfg.max_label_width * 1.5));
+        cluster_titles.push(fonts.layout_text(
+            &sg.title,
+            cfg.font_size * 0.95,
+            cfg.max_label_width * 1.5,
+        ));
     }
 
     let mut engine = LayoutEngine {
@@ -253,7 +257,6 @@ impl<'a> LayoutEngine<'a> {
         self.diagram.effective_direction(id)
     }
 
-    
     fn layout_scope(&mut self, scope: Option<usize>) {
         if compound::try_layout_compound(self, scope) {
             return;
@@ -265,7 +268,10 @@ impl<'a> LayoutEngine<'a> {
         let mut participants: Vec<Participant> = Vec::new();
         let mut sizes: Vec<Size> = Vec::new();
         for (ni, node) in self.diagram.nodes.iter().enumerate() {
-            let parent = node.parent.as_ref().and_then(|p| self.sg_idx.get(p).copied());
+            let parent = node
+                .parent
+                .as_ref()
+                .and_then(|p| self.sg_idx.get(p).copied());
             if parent == scope {
                 participants.push(Participant::Node(ni));
                 sizes.push(self.node_sizes[ni]);
@@ -278,11 +284,10 @@ impl<'a> LayoutEngine<'a> {
                     self.layout_scope(Some(si));
                 }
                 participants.push(Participant::Cluster(si));
-                let child_size = self
-                    .scopes
-                    .get(&Some(si))
-                    .map(|s| s.size)
-                    .unwrap_or(Size { width: 80.0, height: 48.0 });
+                let child_size = self.scopes.get(&Some(si)).map(|s| s.size).unwrap_or(Size {
+                    width: 80.0,
+                    height: 48.0,
+                });
                 sizes.push(child_size);
             }
         }
@@ -293,7 +298,10 @@ impl<'a> LayoutEngine<'a> {
         });
         if has_self_border {
             participants.push(Participant::SelfBorder);
-            sizes.push(Size { width: 0.0, height: 0.0 });
+            sizes.push(Size {
+                width: 0.0,
+                height: 0.0,
+            });
         }
 
         let n = participants.len();
@@ -344,14 +352,20 @@ impl<'a> LayoutEngine<'a> {
                 if v < n {
                     sizes[v]
                 } else {
-                    Size { width: 0.0, height: 0.0 }
+                    Size {
+                        width: 0.0,
+                        height: 0.0,
+                    }
                 }
             })
             .collect();
         // Self-border participates as a zero-size anchor on the outer margin.
         for (v, p) in participants.iter().enumerate() {
             if *p == Participant::SelfBorder {
-                full_sizes[v] = Size { width: 0.0, height: 0.0 };
+                full_sizes[v] = Size {
+                    width: 0.0,
+                    height: 0.0,
+                };
             }
         }
 
@@ -394,11 +408,19 @@ impl<'a> LayoutEngine<'a> {
         let ext_channels = scope.map(|si| self.external_counts[si]).unwrap_or(0);
         let title_band = if let Some(si) = scope {
             let t = &self.cluster_titles[si];
-            if t.width > 0.0 { t.height + 12.0 } else { 12.0 }
+            if t.width > 0.0 {
+                t.height + 12.0
+            } else {
+                12.0
+            }
         } else {
             0.0
         };
-        let pad_base = if scope.is_some() { cfg.cluster_padding.max(20.0) } else { 0.0 };
+        let pad_base = if scope.is_some() {
+            cfg.cluster_padding.max(20.0)
+        } else {
+            0.0
+        };
         let channel_extra = if ext_channels > 0 {
             ext_channels.min(10) as f64 * 4.0 + 10.0
         } else {
@@ -423,7 +445,11 @@ impl<'a> LayoutEngine<'a> {
             0.0
         };
         let pad_side = pad_base + channel_extra + ring_extra;
-        let pad_top = if scope.is_some() { pad_side + title_band } else { 0.0 };
+        let pad_top = if scope.is_some() {
+            pad_side + title_band
+        } else {
+            0.0
+        };
         let pad_bottom = pad_side;
         let loop_extra = if self_loops.is_empty() { 0.0 } else { 28.0 };
 
@@ -457,11 +483,16 @@ impl<'a> LayoutEngine<'a> {
         let height = (max_y - min_y) + pad_top + pad_bottom + loop_extra;
         let size = Size {
             width: width.max(min_cluster_w),
-            height: height.max(if scope.is_some() { 60.0 + title_band } else { 1.0 }),
+            height: height.max(if scope.is_some() {
+                60.0 + title_band
+            } else {
+                1.0
+            }),
         };
 
         // Rank spans and gaps in global main-axis coordinates (y for TB/BT, x for LR/RL).
-        let (rank_spans, gaps) = transform_rank_geometry(&coords.rank_spans, &coords.gaps, dir, shift_x, shift_y);
+        let (rank_spans, gaps) =
+            transform_rank_geometry(&coords.rank_spans, &coords.gaps, dir, shift_x, shift_y);
 
         // Build participant boxes for local routing.
         let mut boxes: SortedMap<usize, Rect> = SortedMap::new();
@@ -520,7 +551,6 @@ impl<'a> LayoutEngine<'a> {
         );
     }
 
-    
     fn assemble(&self) -> LayoutResult {
         let cfg = &self.diagram.config;
         let mut nodes = BTreeMap::new();
@@ -531,11 +561,19 @@ impl<'a> LayoutEngine<'a> {
         let mut bounds = Rect::new(0.0, 0.0, 0.0, 0.0);
         let mut has_any = false;
         for nl in nodes.values() {
-            bounds = if has_any { bounds.union(&nl.rect) } else { nl.rect };
+            bounds = if has_any {
+                bounds.union(&nl.rect)
+            } else {
+                nl.rect
+            };
             has_any = true;
         }
         for cl in clusters.values() {
-            bounds = if has_any { bounds.union(&cl.rect) } else { cl.rect };
+            bounds = if has_any {
+                bounds.union(&cl.rect)
+            } else {
+                cl.rect
+            };
             has_any = true;
         }
 
@@ -548,7 +586,11 @@ impl<'a> LayoutEngine<'a> {
                     (w[0].x - w[1].x).abs() + 8.0,
                     (w[0].y - w[1].y).abs() + 8.0,
                 );
-                bounds = if has_any { bounds.union(&seg_rect) } else { seg_rect };
+                bounds = if has_any {
+                    bounds.union(&seg_rect)
+                } else {
+                    seg_rect
+                };
                 has_any = true;
             }
             if let Some(lr) = el.label_rect {
@@ -639,7 +681,6 @@ impl<'a> LayoutEngine<'a> {
         }
     }
 
-    
     fn place_scope(
         &self,
         scope: Option<usize>,
@@ -675,10 +716,8 @@ impl<'a> LayoutEngine<'a> {
             let top_left = Point::new(tl.x + origin.x, tl.y + origin.y);
             let rect = Rect::new(top_left.x, top_left.y, child.size.width, child.size.height);
             let title_text = &self.cluster_titles[si];
-            let title_origin = Point::new(
-                rect.x + (rect.width - title_text.width) * 0.5,
-                rect.y + 8.0,
-            );
+            let title_origin =
+                Point::new(rect.x + (rect.width - title_text.width) * 0.5, rect.y + 8.0);
             let horiz = child.dir.is_horizontal();
             let rank_spans = child
                 .rank_spans
@@ -694,7 +733,13 @@ impl<'a> LayoutEngine<'a> {
             let gaps = child
                 .gaps
                 .iter()
-                .map(|&g| if horiz { g + top_left.x } else { g + top_left.y })
+                .map(|&g| {
+                    if horiz {
+                        g + top_left.x
+                    } else {
+                        g + top_left.y
+                    }
+                })
                 .collect();
             let children_rect = Rect::new(
                 child.children_rect.x + top_left.x,
@@ -771,21 +816,9 @@ pub(crate) fn transform_rank_geometry(
 pub(crate) fn upstream_downstream_faces(dir: Direction, rect: &Rect) -> (Point, Point) {
     let c = rect.center();
     match dir.normalized() {
-        Direction::TB | Direction::TD => (
-            Point::new(c.x, rect.y),
-            Point::new(c.x, rect.bottom()),
-        ),
-        Direction::BT => (
-            Point::new(c.x, rect.bottom()),
-            Point::new(c.x, rect.y),
-        ),
-        Direction::LR => (
-            Point::new(rect.x, c.y),
-            Point::new(rect.right(), c.y),
-        ),
-        Direction::RL => (
-            Point::new(rect.right(), c.y),
-            Point::new(rect.x, c.y),
-        ),
+        Direction::TB | Direction::TD => (Point::new(c.x, rect.y), Point::new(c.x, rect.bottom())),
+        Direction::BT => (Point::new(c.x, rect.bottom()), Point::new(c.x, rect.y)),
+        Direction::LR => (Point::new(rect.x, c.y), Point::new(rect.right(), c.y)),
+        Direction::RL => (Point::new(rect.right(), c.y), Point::new(rect.x, c.y)),
     }
 }

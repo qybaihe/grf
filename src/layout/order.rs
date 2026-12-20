@@ -159,9 +159,7 @@ impl LayeredGraph {
                 self.recompute_pos();
             }
             let (layers, crossings) = self.run_sweeps(best_crossings);
-            if crossings < best_crossings
-                || (crossings == best_crossings && restart == 0)
-            {
+            if crossings < best_crossings || (crossings == best_crossings && restart == 0) {
                 best_crossings = crossings;
                 best_layers = layers;
             }
@@ -174,7 +172,7 @@ impl LayeredGraph {
 
     /// Deterministic vertex/group insertion sifting within each layer's sibling
     /// groups to escape adjacent-transpose plateaus (e.g. dense bipartite fans).
-        fn sift_layers(&mut self) {
+    fn sift_layers(&mut self) {
         let mut global_best = self.total_crossings();
         if global_best == 0 {
             return;
@@ -342,7 +340,6 @@ impl LayeredGraph {
         self.recompute_pos();
     }
 
-    
     fn run_sweeps(&mut self, mut best_crossings: usize) -> (Vec<Vec<usize>>, usize) {
         let mut best_layers = self.layers.clone();
         let start_c = self.total_crossings();
@@ -423,7 +420,6 @@ impl LayeredGraph {
         }
     }
 
-    
     fn order_layer(&mut self, r: usize, from_above: bool, use_median: bool) {
         if !self.has_hierarchy() {
             let layer = &self.layers[r];
@@ -630,7 +626,6 @@ impl LayeredGraph {
         }
     }
 
-    
     fn transpose_layer(&mut self, r: usize) {
         let n = self.layers[r].len();
         if n <= 1 {
@@ -664,7 +659,6 @@ impl LayeredGraph {
         }
     }
 
-    
     fn transpose_compound_layer(&mut self, r: usize) {
         let n = self.layers[r].len();
         let mut passes = 0;
@@ -759,12 +753,29 @@ mod tests {
         // collapse into the 37-crossing reversed plateau (optimum is 33).
         let ranks = vec![0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
         let edges = vec![
-            (1, 5), (1, 14),
-            (0, 7), (2, 7), (3, 7),
-            (0, 11), (3, 11),
-            (4, 10), (1, 10), (2, 10), (3, 10),
-            (4, 12), (1, 12), (2, 12), (3, 12),
-            (4, 6), (3, 6), (4, 8), (3, 8), (4, 9), (3, 9), (4, 13), (3, 13),
+            (1, 5),
+            (1, 14),
+            (0, 7),
+            (2, 7),
+            (3, 7),
+            (0, 11),
+            (3, 11),
+            (4, 10),
+            (1, 10),
+            (2, 10),
+            (3, 10),
+            (4, 12),
+            (1, 12),
+            (2, 12),
+            (3, 12),
+            (4, 6),
+            (3, 6),
+            (4, 8),
+            (3, 8),
+            (4, 9),
+            (3, 9),
+            (4, 13),
+            (3, 13),
         ];
         let mut g = LayeredGraph::new(15, &ranks, &edges);
         g.minimize_crossings();
@@ -790,7 +801,15 @@ mod tests {
     fn fenwick_crossings_matches_quadratic() {
         let ranks = vec![0, 0, 0, 0, 1, 1, 1, 1];
         let edges = vec![
-            (0, 4), (0, 5), (1, 4), (1, 6), (2, 5), (2, 7), (3, 6), (3, 7), (0, 7),
+            (0, 4),
+            (0, 5),
+            (1, 4),
+            (1, 6),
+            (2, 5),
+            (2, 7),
+            (3, 6),
+            (3, 7),
+            (0, 7),
         ];
         let mut g = LayeredGraph::new(8, &ranks, &edges);
         for _ in 0..6 {

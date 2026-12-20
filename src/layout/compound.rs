@@ -1,7 +1,9 @@
 use crate::geom::{Point, Rect, Size};
 use crate::layout::coord::assign_coordinates_compound;
 use crate::layout::order::LayeredGraph;
-use crate::layout::{canonical_to_xy, dag, rank, route, ClusterLayout, LayoutEngine, Participant, ScopeGeom};
+use crate::layout::{
+    canonical_to_xy, dag, rank, route, ClusterLayout, LayoutEngine, Participant, ScopeGeom,
+};
 use crate::sorted_map::SortedMap;
 
 /// Flattens descendant subgraphs that share `scope`'s effective direction (and
@@ -33,7 +35,10 @@ pub(crate) fn try_layout_compound(engine: &mut LayoutEngine<'_>, scope: Option<u
         }
         // Require at least one descendant node so empty subgraphs use the atomic path.
         engine.diagram.nodes.iter().any(|n| {
-            let mut cur = n.parent.as_ref().and_then(|p| engine.sg_idx.get(p).copied());
+            let mut cur = n
+                .parent
+                .as_ref()
+                .and_then(|p| engine.sg_idx.get(p).copied());
             while let Some(c) = cur {
                 if c == si {
                     return true;
@@ -45,7 +50,10 @@ pub(crate) fn try_layout_compound(engine: &mut LayoutEngine<'_>, scope: Option<u
     };
 
     for (si, sg) in engine.diagram.subgraphs.iter().enumerate() {
-        let parent = sg.parent.as_ref().and_then(|p| engine.sg_idx.get(p).copied());
+        let parent = sg
+            .parent
+            .as_ref()
+            .and_then(|p| engine.sg_idx.get(p).copied());
         if parent == scope {
             if can_flatten(engine, si) {
                 flat_set.insert(si);
@@ -65,7 +73,10 @@ pub(crate) fn try_layout_compound(engine: &mut LayoutEngine<'_>, scope: Option<u
             if flat_set.contains(&si) || atomic_set.contains(&si) {
                 continue;
             }
-            let parent = sg.parent.as_ref().and_then(|p| engine.sg_idx.get(p).copied());
+            let parent = sg
+                .parent
+                .as_ref()
+                .and_then(|p| engine.sg_idx.get(p).copied());
             let Some(p) = parent else { continue };
             if flat_set.contains(&p) {
                 if can_flatten(engine, si) {
@@ -100,7 +111,10 @@ pub(crate) fn try_layout_compound(engine: &mut LayoutEngine<'_>, scope: Option<u
     };
 
     for (ni, node) in engine.diagram.nodes.iter().enumerate() {
-        let parent = node.parent.as_ref().and_then(|p| engine.sg_idx.get(p).copied());
+        let parent = node
+            .parent
+            .as_ref()
+            .and_then(|p| engine.sg_idx.get(p).copied());
         if is_in_atomic(engine, parent) {
             continue;
         }
@@ -119,7 +133,10 @@ pub(crate) fn try_layout_compound(engine: &mut LayoutEngine<'_>, scope: Option<u
         if !atomic_set.contains(&si) {
             continue;
         }
-        let parent = sg.parent.as_ref().and_then(|p| engine.sg_idx.get(p).copied());
+        let parent = sg
+            .parent
+            .as_ref()
+            .and_then(|p| engine.sg_idx.get(p).copied());
         let in_atomic_ancestor = match parent {
             None => false,
             Some(p) => atomic_set.contains(&p),
@@ -134,7 +151,10 @@ pub(crate) fn try_layout_compound(engine: &mut LayoutEngine<'_>, scope: Option<u
             .scopes
             .get(&Some(si))
             .map(|s| s.size)
-            .unwrap_or(Size { width: 80.0, height: 48.0 });
+            .unwrap_or(Size {
+                width: 80.0,
+                height: 48.0,
+            });
         let owner = if parent == scope { None } else { parent };
         atoms.push(Participant::Cluster(si));
         atom_sizes.push(child_size);
@@ -143,20 +163,24 @@ pub(crate) fn try_layout_compound(engine: &mut LayoutEngine<'_>, scope: Option<u
 
     let scope_id = scope.map(|si| engine.diagram.subgraphs[si].id.as_str());
     let has_self_border = scope_id.is_some_and(|sid| {
-        engine.diagram.edges.iter().any(|e| e.from == sid || e.to == sid)
+        engine
+            .diagram
+            .edges
+            .iter()
+            .any(|e| e.from == sid || e.to == sid)
     });
     if has_self_border {
         atoms.push(Participant::SelfBorder);
-        atom_sizes.push(Size { width: 0.0, height: 0.0 });
+        atom_sizes.push(Size {
+            width: 0.0,
+            height: 0.0,
+        });
         atom_cluster.push(None);
     }
 
     let n = atoms.len();
-    let atom_of: SortedMap<Participant, usize> = atoms
-        .iter()
-        .enumerate()
-        .map(|(i, &p)| (p, i))
-        .collect();
+    let atom_of: SortedMap<Participant, usize> =
+        atoms.iter().enumerate().map(|(i, &p)| (p, i)).collect();
 
     let resolve_atom = |engine: &LayoutEngine<'_>, id: &str| -> Option<usize> {
         if Some(id) == scope_id {
@@ -196,17 +220,28 @@ pub(crate) fn try_layout_compound(engine: &mut LayoutEngine<'_>, scope: Option<u
     let mut edge_ids = Vec::new();
     let mut self_loops = Vec::new();
     for edge in &engine.diagram.edges {
-        if let Participant::Cluster(si) = engine.participant_in(scope, &edge.from).unwrap_or(Participant::SelfBorder) {
-            if atomic_set.contains(&si) && engine.edge_owner_scope(&edge.from, &edge.to) == Some(si) {
+        if let Participant::Cluster(si) = engine
+            .participant_in(scope, &edge.from)
+            .unwrap_or(Participant::SelfBorder)
+        {
+            if atomic_set.contains(&si) && engine.edge_owner_scope(&edge.from, &edge.to) == Some(si)
+            {
                 continue;
             }
         }
-        if let Participant::Cluster(si) = engine.participant_in(scope, &edge.to).unwrap_or(Participant::SelfBorder) {
-            if atomic_set.contains(&si) && engine.edge_owner_scope(&edge.from, &edge.to) == Some(si) {
+        if let Participant::Cluster(si) = engine
+            .participant_in(scope, &edge.to)
+            .unwrap_or(Participant::SelfBorder)
+        {
+            if atomic_set.contains(&si) && engine.edge_owner_scope(&edge.from, &edge.to) == Some(si)
+            {
                 continue;
             }
         }
-        let (Some(u), Some(v)) = (resolve_atom(engine, &edge.from), resolve_atom(engine, &edge.to)) else {
+        let (Some(u), Some(v)) = (
+            resolve_atom(engine, &edge.from),
+            resolve_atom(engine, &edge.to),
+        ) else {
             continue;
         };
         if u == v {
@@ -268,7 +303,9 @@ pub(crate) fn try_layout_compound(engine: &mut LayoutEngine<'_>, scope: Option<u
     }
     // Sort clusters deepest-first so spacers materialize bottom-up cleanly.
     let mut flat_clusters: Vec<usize> = flat_set.iter().copied().collect();
-    crate::geom::compact_sort(&mut flat_clusters, |&a, &b| ancestors(Some(b)).len().cmp(&ancestors(Some(a)).len()));
+    crate::geom::compact_sort(&mut flat_clusters, |&a, &b| {
+        ancestors(Some(b)).len().cmp(&ancestors(Some(a)).len())
+    });
     for &c in &flat_clusters {
         let &(lo, hi) = &cluster_span[&c];
         let my_parent = cluster_parent.get(&c).copied().flatten();
@@ -310,7 +347,10 @@ pub(crate) fn try_layout_compound(engine: &mut LayoutEngine<'_>, scope: Option<u
     }
     for (a, &p) in atoms.iter().enumerate() {
         if matches!(p, Participant::Cluster(_)) {
-            early_sibs.entry(atom_cluster[a]).or_default().push(usize::MAX - a);
+            early_sibs
+                .entry(atom_cluster[a])
+                .or_default()
+                .push(usize::MAX - a);
         }
     }
     let item_matches = |tag: usize, v: usize| -> bool {
@@ -340,11 +380,20 @@ pub(crate) fn try_layout_compound(engine: &mut LayoutEngine<'_>, scope: Option<u
                     continue;
                 }
                 let mut votes = 0i32;
-                for layer in layered.layers.iter().take(ahi.min(bhi) + 1).skip(alo.max(blo)) {
+                for layer in layered
+                    .layers
+                    .iter()
+                    .take(ahi.min(bhi) + 1)
+                    .skip(alo.max(blo))
+                {
                     let pa = layer.iter().position(|&v| item_matches(ca, v));
                     let pb = layer.iter().position(|&v| item_matches(cb, v));
                     if let (Some(x), Some(y)) = (pa, pb) {
-                        if x < y { votes += 1; } else { votes -= 1; }
+                        if x < y {
+                            votes += 1;
+                        } else {
+                            votes -= 1;
+                        }
                     }
                 }
                 let want_a_first = votes >= 0;
@@ -367,7 +416,9 @@ pub(crate) fn try_layout_compound(engine: &mut LayoutEngine<'_>, scope: Option<u
                     else {
                         continue;
                     };
-                    if (want_a_first && bs < as_ && be < ae) || (!want_a_first && as_ < bs && ae < be) {
+                    if (want_a_first && bs < as_ && be < ae)
+                        || (!want_a_first && as_ < bs && ae < be)
+                    {
                         let (s0, e0, s1, e1) = if want_a_first {
                             (bs, be, as_, ae)
                         } else {
@@ -398,7 +449,16 @@ pub(crate) fn try_layout_compound(engine: &mut LayoutEngine<'_>, scope: Option<u
 
     let total_v = layered.rank_of.len();
     let full_sizes: Vec<Size> = (0..total_v)
-        .map(|v| if v < n { atom_sizes[v] } else { Size { width: 0.0, height: 0.0 } })
+        .map(|v| {
+            if v < n {
+                atom_sizes[v]
+            } else {
+                Size {
+                    width: 0.0,
+                    height: 0.0,
+                }
+            }
+        })
         .collect();
 
     let cpad = cfg.cluster_padding.max(18.0);
@@ -456,13 +516,30 @@ pub(crate) fn try_layout_compound(engine: &mut LayoutEngine<'_>, scope: Option<u
             let tb = title_band_of(engine, c);
             let title_w = engine.cluster_titles[c].width;
             if hi == g {
-                let title_extra = if horiz { (title_w * 0.5).min(24.0) } else { 0.0 };
-                let bt_extra = if dir == crate::ast::Direction::BT { tb } else { 0.0 };
+                let title_extra = if horiz {
+                    (title_w * 0.5).min(24.0)
+                } else {
+                    0.0
+                };
+                let bt_extra = if dir == crate::ast::Direction::BT {
+                    tb
+                } else {
+                    0.0
+                };
                 down_need = down_need.max(cpad + 4.0 * depth + bt_extra + title_extra);
             }
             if lo == g + 1 {
-                let title_extra = if horiz { (title_w * 0.5).min(24.0) } else { 0.0 };
-                let tb_extra = if matches!(dir, crate::ast::Direction::TB | crate::ast::Direction::TD) { tb } else { 0.0 };
+                let title_extra = if horiz {
+                    (title_w * 0.5).min(24.0)
+                } else {
+                    0.0
+                };
+                let tb_extra =
+                    if matches!(dir, crate::ast::Direction::TB | crate::ast::Direction::TD) {
+                        tb
+                    } else {
+                        0.0
+                    };
                 up_need = up_need.max(cpad + 4.0 * depth + tb_extra + title_extra);
             }
         }
@@ -480,7 +557,6 @@ pub(crate) fn try_layout_compound(engine: &mut LayoutEngine<'_>, scope: Option<u
         cpad * 1.5,
         Some(&rank_seps),
     );
-
 
     // Transform canonical (cross, main) -> local (x, y).
     let cross_of = |p: Point| if horiz { p.y } else { p.x };
@@ -534,7 +610,8 @@ pub(crate) fn try_layout_compound(engine: &mut LayoutEngine<'_>, scope: Option<u
             .iter()
             .map(|cl| (engine.sg_idx[&cl.id], cl.rect))
             .collect();
-        let mut parents: std::collections::BTreeSet<Option<usize>> = siblings.keys().copied().collect();
+        let mut parents: std::collections::BTreeSet<Option<usize>> =
+            siblings.keys().copied().collect();
         parents.extend(atomic_by_parent.keys().copied());
         let mut adjusted = false;
         'outer: for parent in parents {
@@ -547,7 +624,13 @@ pub(crate) fn try_layout_compound(engine: &mut LayoutEngine<'_>, scope: Option<u
             }
             if let Some(ats) = atomic_by_parent.get(&parent) {
                 for &a in ats {
-                    items.push((false, a, Rect::from_center(all_pts[a], full_sizes[a]), ranks[a], ranks[a]));
+                    items.push((
+                        false,
+                        a,
+                        Rect::from_center(all_pts[a], full_sizes[a]),
+                        ranks[a],
+                        ranks[a],
+                    ));
                 }
             }
             for i in 0..items.len() {
@@ -567,11 +650,20 @@ pub(crate) fn try_layout_compound(engine: &mut LayoutEngine<'_>, scope: Option<u
                     if lo_a.max(lo_b) <= hi_a.min(hi_b) {
                         // Rank-sharing siblings: separate on the cross axis.
                         let mut a_first = 0i32;
-                        for layer in layered.layers.iter().take(hi_a.min(hi_b) + 1).skip(lo_a.max(lo_b)) {
+                        for layer in layered
+                            .layers
+                            .iter()
+                            .take(hi_a.min(hi_b) + 1)
+                            .skip(lo_a.max(lo_b))
+                        {
                             let pa = layer.iter().position(|&v| belongs(fa, ia, v));
                             let pb = layer.iter().position(|&v| belongs(fb, ib, v));
                             if let (Some(x), Some(y)) = (pa, pb) {
-                                if x < y { a_first += 1; } else { a_first -= 1; }
+                                if x < y {
+                                    a_first += 1;
+                                } else {
+                                    a_first -= 1;
+                                }
                             }
                         }
                         let ca = cross_of(ra.center());
@@ -584,7 +676,11 @@ pub(crate) fn try_layout_compound(engine: &mut LayoutEngine<'_>, scope: Option<u
                         };
                         let u_cross_max = if horiz { ur.bottom() } else { ur.right() };
                         let l_cross_min = if horiz {
-                            if a_upper { rb.y } else { ra.y }
+                            if a_upper {
+                                rb.y
+                            } else {
+                                ra.y
+                            }
                         } else if a_upper {
                             rb.x
                         } else {
@@ -607,16 +703,28 @@ pub(crate) fn try_layout_compound(engine: &mut LayoutEngine<'_>, scope: Option<u
                                 .and_then(|s| layer[s..].iter().position(|&x| x == v))
                                 .is_some();
                             if (in_lower || after_lower) && !belongs(uf, ui, v) {
-                                if horiz { all_pts[v].y += delta; } else { all_pts[v].x += delta; }
+                                if horiz {
+                                    all_pts[v].y += delta;
+                                } else {
+                                    all_pts[v].x += delta;
+                                }
                             }
                         }
                     } else {
                         // Rank-disjoint siblings: widen the main-axis gap.
                         let (first_hi, second_lo, delta) = if hi_a < lo_b {
-                            let d = if horiz { ra.right() - rb.x + 8.0 } else { ra.bottom() - rb.y + 8.0 };
+                            let d = if horiz {
+                                ra.right() - rb.x + 8.0
+                            } else {
+                                ra.bottom() - rb.y + 8.0
+                            };
                             (hi_a, lo_b, d.max(1.0))
                         } else {
-                            let d = if horiz { rb.right() - ra.x + 8.0 } else { rb.bottom() - ra.y + 8.0 };
+                            let d = if horiz {
+                                rb.right() - ra.x + 8.0
+                            } else {
+                                rb.bottom() - ra.y + 8.0
+                            };
                             (hi_b, lo_a, d.max(1.0))
                         };
                         let (dx, dy) = match dir {
@@ -626,7 +734,9 @@ pub(crate) fn try_layout_compound(engine: &mut LayoutEngine<'_>, scope: Option<u
                             _ => (0.0, delta),
                         };
                         for v in 0..total_v {
-                            if layered.rank_of[v] >= second_lo && (v < n || layered.dummy_of[v].is_some()) {
+                            if layered.rank_of[v] >= second_lo
+                                && (v < n || layered.dummy_of[v].is_some())
+                            {
                                 all_pts[v].x += dx;
                                 all_pts[v].y += dy;
                             }
@@ -727,7 +837,11 @@ pub(crate) fn try_layout_compound(engine: &mut LayoutEngine<'_>, scope: Option<u
         0.0
     };
     let pad_side = pad_base + channel_extra + ring_extra;
-    let pad_top = if scope.is_some() { pad_side + title_band } else { 0.0 };
+    let pad_top = if scope.is_some() {
+        pad_side + title_band
+    } else {
+        0.0
+    };
     let pad_bottom = pad_side;
     let loop_extra = if self_loops.is_empty() { 0.0 } else { 28.0 };
 
@@ -761,7 +875,11 @@ pub(crate) fn try_layout_compound(engine: &mut LayoutEngine<'_>, scope: Option<u
     let height = (max_y - min_y) + pad_top + pad_bottom + loop_extra;
     let size = Size {
         width: width.max(if scope.is_some() { 80.0 } else { 1.0 }),
-        height: height.max(if scope.is_some() { 60.0 + title_band } else { 1.0 }),
+        height: height.max(if scope.is_some() {
+            60.0 + title_band
+        } else {
+            1.0
+        }),
     };
     let (rank_spans, gaps) = crate::layout::transform_rank_geometry(
         &coords.rank_spans,
@@ -896,7 +1014,11 @@ fn build_flat_geoms(
         let mut rw = (x1 - x0) + 2.0 * cpad;
         let mut rh = (y1 - y0) + 2.0 * cpad + tband;
         let title = &engine.cluster_titles[c];
-        let min_w = if has_title { title.width + 2.0 * cpad + 8.0 } else { 60.0 };
+        let min_w = if has_title {
+            title.width + 2.0 * cpad + 8.0
+        } else {
+            60.0
+        };
         if rw < min_w {
             let extra = min_w - rw;
             rx -= extra * 0.5;

@@ -51,7 +51,11 @@ fn compound_cyclic_multi_cluster_charts_have_minimal_crossings_and_zero_errors()
         }
         let svg1 = render_svg(&d, &l);
         let d2 = parse(&src).unwrap();
-        assert_eq!(svg1, render_svg(&d2, &layout(&d2)), "{file} nondeterministic SVG");
+        assert_eq!(
+            svg1,
+            render_svg(&d2, &layout(&d2)),
+            "{file} nondeterministic SVG"
+        );
     }
 }
 
@@ -77,20 +81,37 @@ fn perimeter_ports_self_loop_and_bidirectional_edges_are_clean() {
     let r = lint(&d, &l);
     assert_eq!(r.summary.errors, 0, "{}", r.to_text());
     assert!(r.summary.total_edge_crossings <= 2, "{}", r.to_text());
-    let self_loop = l.edges.iter().find(|e| e.from == "pc" && e.to == "pc").unwrap();
-    assert!(self_loop.points.len() >= 3, "self-loop should form an orthogonal loop");
-    assert!(self_loop.label_rect.is_some(), "self-loop label `pc + 4` must be placed");
+    let self_loop = l
+        .edges
+        .iter()
+        .find(|e| e.from == "pc" && e.to == "pc")
+        .unwrap();
+    assert!(
+        self_loop.points.len() >= 3,
+        "self-loop should form an orthogonal loop"
+    );
+    assert!(
+        self_loop.label_rect.is_some(),
+        "self-loop label `pc + 4` must be placed"
+    );
     let pc_rect = l.nodes["pc"].rect;
     assert!(
         self_loop.points.iter().any(|p| !pc_rect.contains_point(*p)),
         "self-loop should use a clean perimeter channel outside the node box"
     );
     assert!(
-        !r.issues.iter().any(|i| i.rule == "edge_crossing" && i.elements.contains(&format!("edge:{}", self_loop.id))),
+        !r.issues
+            .iter()
+            .any(|i| i.rule == "edge_crossing"
+                && i.elements.contains(&format!("edge:{}", self_loop.id))),
         "self-loop should not cross other edges:\n{}",
         r.to_text()
     );
-    let bidi = l.edges.iter().find(|e| e.from == "Connector" && e.to == "Source").unwrap();
+    let bidi = l
+        .edges
+        .iter()
+        .find(|e| e.from == "Connector" && e.to == "Source")
+        .unwrap();
     assert!(bidi.points.len() >= 2);
 }
 
@@ -132,7 +153,10 @@ fn autofix_url_cjk_wrap_padding_title_and_spacing_transforms() {
     let engine = Engine::new();
     let cases_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("benches/dogfood/cases");
     let expectations: serde_json::Value = serde_json::from_str(
-        &std::fs::read_to_string(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("benches/dogfood/expectations.json")).unwrap(),
+        &std::fs::read_to_string(
+            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("benches/dogfood/expectations.json"),
+        )
+        .unwrap(),
     )
     .unwrap();
     for (cid, policy) in expectations["cases"].as_object().unwrap() {
@@ -148,10 +172,17 @@ fn autofix_url_cjk_wrap_padding_title_and_spacing_transforms() {
             check_semantics_str(&src, &res.fixed_source, pol).is_ok(),
             "{cid} failed semantic guard"
         );
-        assert_eq!(res.after.summary.errors, 0, "{cid} errors:\n{}", res.after.to_text());
+        assert_eq!(
+            res.after.summary.errors,
+            0,
+            "{cid} errors:\n{}",
+            res.after.to_text()
+        );
         if pol == SubgraphPolicy::Flexible || res.before.summary.total_issues > 0 {
             assert!(
-                res.after.summary.warnings == 0 || res.after.summary.total_edge_crossings < res.before.summary.total_edge_crossings,
+                res.after.summary.warnings == 0
+                    || res.after.summary.total_edge_crossings
+                        < res.before.summary.total_edge_crossings,
                 "{cid} left warnings without reducing crossings:\n{}",
                 res.after.to_text()
             );
@@ -163,12 +194,17 @@ fn autofix_url_cjk_wrap_padding_title_and_spacing_transforms() {
 fn semantic_guard_rejects_cheating_and_label_drift() {
     let orig = "flowchart TB\nA[Start] --> B[POST /api/v2/organizations/123/items]\nB --> C[Done]";
     // URL break after `/` is allowed without adding spaces.
-    let ok_url = "flowchart TB\nA[Start] --> B[POST /api/v2/organizations/<br/>123/items]\nB --> C[Done]";
+    let ok_url =
+        "flowchart TB\nA[Start] --> B[POST /api/v2/organizations/<br/>123/items]\nB --> C[Done]";
     assert!(check_semantics_str(orig, ok_url, SubgraphPolicy::Flexible).is_ok());
     // Inserted raw space inside unbroken URL token is rejected.
-    let bad_space = "flowchart TB\nA[Start] --> B[POST /api/v2/organizations/ 123/items]\nB --> C[Done]";
+    let bad_space =
+        "flowchart TB\nA[Start] --> B[POST /api/v2/organizations/ 123/items]\nB --> C[Done]";
     assert!(check_semantics_str(orig, bad_space, SubgraphPolicy::Flexible).is_err());
-    assert!(!labels_equivalent(Some("organizations/123"), Some("organizations/ 123")));
+    assert!(!labels_equivalent(
+        Some("organizations/123"),
+        Some("organizations/ 123")
+    ));
     // Deleted edge, invisible `~~~` edge, deleted node, and rewritten label are rejected.
     let del_edge = "flowchart TB\nA[Start] --> B[POST /api/v2/organizations/123/items]";
     assert!(check_semantics_str(orig, del_edge, SubgraphPolicy::Flexible).is_err());
@@ -186,8 +222,14 @@ fn semantic_guard_rejects_cheating_and_label_drift() {
 fn four_blind_spot_lint_rules_detect_flaws_without_clean_false_positives() {
     let cases: &[(&str, &[&str])] = &[
         ("12_blind_spot_midword_wrap.mmd", &["awkward_line_break"]),
-        ("13_blind_spot_disconnected_void.mmd", &["disconnected_components", "canvas_void"]),
-        ("14_blind_spot_excessive_spacing.mmd", &["excessive_spacing"]),
+        (
+            "13_blind_spot_disconnected_void.mmd",
+            &["disconnected_components", "canvas_void"],
+        ),
+        (
+            "14_blind_spot_excessive_spacing.mmd",
+            &["excessive_spacing"],
+        ),
         ("15_blind_spot_tall_tb_triage.mmd", &["deep_chain_ranks"]),
     ];
     for (file, expected_rules) in cases {
@@ -201,7 +243,9 @@ fn four_blind_spot_lint_rules_detect_flaws_without_clean_false_positives() {
             );
         }
     }
-    let clean = parse("flowchart TB\nA[Start] --> B{OK?}\nB -->|Yes| C[Done]\nB -->|No| D[Retry]\nD --> B").unwrap();
+    let clean =
+        parse("flowchart TB\nA[Start] --> B{OK?}\nB -->|Yes| C[Done]\nB -->|No| D[Retry]\nD --> B")
+            .unwrap();
     let r = lint(&clean, &layout(&clean));
     assert!(r.clean, "clean chart false positive:\n{}", r.to_text());
 }
@@ -217,7 +261,14 @@ fn cli_autofix_dry_run_render_autofix_and_check_semantics() {
 
     // --dry-run writes no file.
     let out = Command::new(bin())
-        .args(["lint", input.to_str().unwrap(), "--autofix", "--dry-run", "--format", "json"])
+        .args([
+            "lint",
+            input.to_str().unwrap(),
+            "--autofix",
+            "--dry-run",
+            "--format",
+            "json",
+        ])
         .output()
         .unwrap();
     assert!(out.status.success());
@@ -255,7 +306,12 @@ fn cli_autofix_dry_run_render_autofix_and_check_semantics() {
     let cheat = dir.join("cheat.mmd");
     std::fs::write(&cheat, "flowchart LR\nA[One] --> B[Two]\n").unwrap();
     let bad = Command::new(bin())
-        .args(["lint", cheat.to_str().unwrap(), "--check-semantics", input.to_str().unwrap()])
+        .args([
+            "lint",
+            cheat.to_str().unwrap(),
+            "--check-semantics",
+            input.to_str().unwrap(),
+        ])
         .output()
         .unwrap();
     assert_eq!(bad.status.code(), Some(1));
@@ -263,7 +319,13 @@ fn cli_autofix_dry_run_render_autofix_and_check_semantics() {
     // render --autofix renders the in-memory fixed diagram.
     let svg_out = dir.join("chain.svg");
     let status = Command::new(bin())
-        .args(["render", input.to_str().unwrap(), "--autofix", "-o", svg_out.to_str().unwrap()])
+        .args([
+            "render",
+            input.to_str().unwrap(),
+            "--autofix",
+            "-o",
+            svg_out.to_str().unwrap(),
+        ])
         .status()
         .unwrap();
     assert!(status.success());

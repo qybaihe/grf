@@ -89,7 +89,10 @@ pub fn assign_coordinates_compound(
             coords[v].1 = (start + end) * 0.5;
         }
         if r + 1 < layer_count {
-            let rs = rank_seps.and_then(|v| v.get(r)).copied().unwrap_or(rank_sep);
+            let rs = rank_seps
+                .and_then(|v| v.get(r))
+                .copied()
+                .unwrap_or(rank_sep);
             gaps.push(end + rs * 0.5);
             cursor = end + rs;
         } else {
@@ -133,10 +136,14 @@ pub fn assign_coordinates_compound(
     // Neighbor-median alignment passes (down then up), enforcing separation.
     for _ in 0..10 {
         for r in 1..layer_count {
-            relax_layer(graph, r, &mut x, &cross_ext, adj_extra, node_sep, dummy_sep, true);
+            relax_layer(
+                graph, r, &mut x, &cross_ext, adj_extra, node_sep, dummy_sep, true,
+            );
         }
         for r in (0..layer_count.saturating_sub(1)).rev() {
-            relax_layer(graph, r, &mut x, &cross_ext, adj_extra, node_sep, dummy_sep, false);
+            relax_layer(
+                graph, r, &mut x, &cross_ext, adj_extra, node_sep, dummy_sep, false,
+            );
         }
     }
 
@@ -220,7 +227,9 @@ fn relax_layer(
         if neigh.is_empty() {
             desired[i] = x[v];
         } else {
-            crate::geom::compact_sort(&mut neigh, |a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+            crate::geom::compact_sort(&mut neigh, |a, b| {
+                a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal)
+            });
             let mid = neigh.len() / 2;
             desired[i] = if neigh.len() % 2 == 1 {
                 neigh[mid]
@@ -244,14 +253,20 @@ fn relax_layer(
         if new_x[i] > max_pos {
             new_x[i] = max_pos;
         } else if desired[i] < new_x[i] {
-            new_x[i] = desired[i].max(if i > 0 { new_x[i - 1] + gap_at(i) } else { f64::NEG_INFINITY });
+            new_x[i] = desired[i].max(if i > 0 {
+                new_x[i - 1] + gap_at(i)
+            } else {
+                f64::NEG_INFINITY
+            });
         }
     }
     // Recenter layer drift around its previous center if unconstrained.
     let old_first = layer[0];
     let old_last = layer[m - 1];
-    let old_mid = (x[old_first] - cross_ext[old_first] * 0.5 + x[old_last] + cross_ext[old_last] * 0.5) * 0.5;
-    let new_mid = (new_x[0] - cross_ext[old_first] * 0.5 + new_x[m - 1] + cross_ext[old_last] * 0.5) * 0.5;
+    let old_mid =
+        (x[old_first] - cross_ext[old_first] * 0.5 + x[old_last] + cross_ext[old_last] * 0.5) * 0.5;
+    let new_mid =
+        (new_x[0] - cross_ext[old_first] * 0.5 + new_x[m - 1] + cross_ext[old_last] * 0.5) * 0.5;
     let drift = old_mid - new_mid;
     for (i, &v) in layer.iter().enumerate() {
         x[v] = new_x[i] + drift * 0.25;

@@ -83,7 +83,6 @@ impl<K: Ord, V> SortedMap<K, V> {
         self.items.iter().map(|(k, v)| (k, v))
     }
 
-
     #[inline]
     pub(crate) fn values(&self) -> impl Iterator<Item = &V> {
         self.items.iter().map(|(_, v)| v)
@@ -177,4 +176,3 @@ where
         self.get(key).expect("key not found in SortedMap")
     }
 }
-
