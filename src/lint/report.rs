@@ -218,7 +218,13 @@ impl LintReport {
                 let pts = issue
                     .points
                     .iter()
-                    .map(|p| format!("({}, {})", crate::geom::fmt_fixed(p.x, 1), crate::geom::fmt_fixed(p.y, 1)))
+                    .map(|p| {
+                        format!(
+                            "({}, {})",
+                            crate::geom::fmt_fixed(p.x, 1),
+                            crate::geom::fmt_fixed(p.y, 1)
+                        )
+                    })
                     .collect::<Vec<_>>()
                     .join(", ");
                 meta.push(format!("points: {pts}"));
@@ -229,7 +235,11 @@ impl LintReport {
             if !meta.is_empty() {
                 let _ = writeln!(out, "  {}", meta.join(" | "));
             }
-            let _ = writeln!(out, "  fix [{}]: {}", issue.fix.action, issue.fix.suggestion);
+            let _ = writeln!(
+                out,
+                "  fix [{}]: {}",
+                issue.fix.action, issue.fix.suggestion
+            );
         }
         out
     }
@@ -262,6 +272,57 @@ pub fn write_json_str(out: &mut String, s: &str) {
         }
     }
     out.push('"');
+}
+
+/// Serializes a [`serde_json::Value`] as single-line compact JSON (safe for
+/// newline-delimited JSON-RPC / MCP stdio framing), avoiding linking `serde_json`'s
+/// `Serializer`/`PrettyFormatter` into size-constrained binaries.
+#[doc(hidden)]
+pub fn json_stringify(v: &serde_json::Value) -> String {
+    fn write(out: &mut String, v: &serde_json::Value) {
+        use serde_json::Value;
+        match v {
+            Value::Null => out.push_str("null"),
+            Value::Bool(b) => out.push_str(if *b { "true" } else { "false" }),
+            Value::Number(n) => {
+                if let Some(i) = n.as_i64() {
+                    let _ = write!(out, "{i}");
+                } else if let Some(u) = n.as_u64() {
+                    let _ = write!(out, "{u}");
+                } else if let Some(f) = n.as_f64() {
+                    out.push_str(&json_num(f));
+                } else {
+                    out.push_str("null");
+                }
+            }
+            Value::String(s) => write_json_str(out, s),
+            Value::Array(items) => {
+                out.push('[');
+                for (i, item) in items.iter().enumerate() {
+                    if i > 0 {
+                        out.push(',');
+                    }
+                    write(out, item);
+                }
+                out.push(']');
+            }
+            Value::Object(map) => {
+                out.push('{');
+                for (i, (k, val)) in map.iter().enumerate() {
+                    if i > 0 {
+                        out.push(',');
+                    }
+                    write_json_str(out, k);
+                    out.push(':');
+                    write(out, val);
+                }
+                out.push('}');
+            }
+        }
+    }
+    let mut out = String::with_capacity(256);
+    write(&mut out, v);
+    out
 }
 
 fn write_json_value(out: &mut String, v: &serde_json::Value, depth: usize) {

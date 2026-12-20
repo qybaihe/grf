@@ -1,0 +1,52 @@
+{
+  "name": "grf-wasm",
+  "version": "0.1.0",
+  "description": "Deterministic pure-Rust Mermaid flowchart renderer (SVG/PNG), WCAG + geometry linter, and verified autofixer for Browser WASM and Node.js",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "main": "./index.js",
+  "module": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js",
+      "default": "./index.js"
+    },
+    "./pkg/*": "./pkg/*",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "grf": "./bin/grf.mjs"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "bin/",
+    "pkg/",
+    "README.md"
+  ],
+  "scripts": {
+    "build:wasm": "wasm-pack build ../crates/grf-wasm --target web --release --out-dir ../../npm/pkg",
+    "test": "node --test test/*.test.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/qybaihe/grf.git",
+    "directory": "npm"
+  },
+  "homepage": "https://qybaihe.github.io/grf/",
+  "keywords": [
+    "mermaid",
+    "flowchart",
+    "diagram",
+    "svg",
+    "png",
+    "wasm",
+    "webassembly",
+    "lint"
+  ],
+  "engines": {
+    "node": ">=18"
+  }
+}

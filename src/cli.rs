@@ -15,6 +15,11 @@ USAGE:
                          [--check-semantics <original.mmd>] [--preserve-subgraphs]
                          [--theme <name>] [--theme-file <custom.json>]
     grf --lint <input.mmd> [--format text|json]
+    grf mcp               Run built-in stdio JSON-RPC 2.0 MCP server (grf_render, grf_lint, grf_autofix, grf_themes)
+    grf setup [--all | --skill | --mcp] [--client <name>] [--project] [--dry-run] [--uninstall]
+                          Idempotently register MCP + Agent Skill in local AI coding clients
+    grf doctor [--verify-handshake] [--json]
+                          Check binary, fonts, client registrations, and live MCP stdio handshake
 
 ARGS:
     <input.mmd>                  Path to a Mermaid flowchart file, or '-' for stdin
@@ -59,6 +64,9 @@ enum Command {
     Batch,
     Lint,
     Themes,
+    Mcp,
+    Setup,
+    Doctor,
     Help,
     Version,
 }
@@ -67,6 +75,7 @@ struct Args {
     cmd: Command,
     input: Option<String>,
     batch_args: Vec<String>,
+    passthrough_args: Vec<String>,
     output: Option<String>,
     format: Option<String>,
     scale: f64,
@@ -106,6 +115,19 @@ where
         Command::Themes => {
             print_themes();
             return ExitCode::SUCCESS;
+        }
+        Command::Mcp => {
+            if !parsed.passthrough_args.is_empty() {
+                eprintln!("error: `grf mcp` takes no arguments");
+                return ExitCode::from(2);
+            }
+            return ExitCode::from(crate::mcp::run_stdio() as u8);
+        }
+        Command::Setup => {
+            return ExitCode::from(crate::setup::run(&parsed.passthrough_args) as u8);
+        }
+        Command::Doctor => {
+            return ExitCode::from(crate::doctor::run(&parsed.passthrough_args) as u8);
         }
         _ => {}
     }
@@ -175,7 +197,8 @@ where
 
             if parsed.autofix {
                 let base_report = engine.lint(&diagram, &layout);
-                let res = grf::autofix::autofix_analyzed(&engine, &source, diagram, layout, base_report);
+                let res =
+                    grf::autofix::autofix_analyzed(&engine, &source, diagram, layout, base_report);
                 let out_path = parsed.output.clone().unwrap_or_else(|| {
                     if input_path == "-" {
                         "-".to_string()
@@ -195,19 +218,42 @@ where
                 } else {
                     false
                 };
-                let summary_text = format_autofix_text(&res, if parsed.dry_run { None } else { Some(&out_path) }, &sem_errors, sem_checked);
+                let summary_text = format_autofix_text(
+                    &res,
+                    if parsed.dry_run {
+                        None
+                    } else {
+                        Some(&out_path)
+                    },
+                    &sem_errors,
+                    sem_checked,
+                );
                 if out_path == "-" && wrote {
                     if json {
-                        let payload = format_autofix_json(&res, Some(&out_path), &sem_errors, sem_checked);
+                        let payload =
+                            format_autofix_json(&res, Some(&out_path), &sem_errors, sem_checked);
                         eprintln!("{payload}");
                     } else {
                         eprint!("{summary_text}");
                     }
                 } else if json {
-                    let payload = format_autofix_json(&res, if parsed.dry_run { None } else { Some(&out_path) }, &sem_errors, sem_checked);
+                    let payload = format_autofix_json(
+                        &res,
+                        if parsed.dry_run {
+                            None
+                        } else {
+                            Some(&out_path)
+                        },
+                        &sem_errors,
+                        sem_checked,
+                    );
                     if write_output("-", payload.as_bytes()).is_err() {}
-                } else if write_output("-", summary_text.as_bytes()).is_err() {}
-                if res.after.summary.errors > 0 || !sem_errors.is_empty() || !res.semantics_preserved {
+                } else if write_output("-", summary_text.as_bytes()).is_err() {
+                }
+                if res.after.summary.errors > 0
+                    || !sem_errors.is_empty()
+                    || !res.semantics_preserved
+                {
                     return ExitCode::from(1);
                 }
                 return ExitCode::SUCCESS;
@@ -326,7 +372,10 @@ fn run_batch(args: &Args) -> ExitCode {
     }
     let out_dir = Path::new(&args.batch_args[0]);
     if let Err(e) = std::fs::create_dir_all(out_dir) {
-        eprintln!("error: failed to create output directory `{}`: {e}", out_dir.display());
+        eprintln!(
+            "error: failed to create output directory `{}`: {e}",
+            out_dir.display()
+        );
         return ExitCode::from(2);
     }
     let engine = match build_engine(args) {
@@ -358,7 +407,10 @@ fn run_batch(args: &Args) -> ExitCode {
             .unwrap_or("diagram");
         if fmt == "svg" || fmt == "both" {
             let out = out_dir.join(format!("{stem}.svg"));
-            if let Err(e) = write_output(&out.to_string_lossy(), engine.render_svg(&diagram, &layout).as_bytes()) {
+            if let Err(e) = write_output(
+                &out.to_string_lossy(),
+                engine.render_svg(&diagram, &layout).as_bytes(),
+            ) {
                 eprintln!("error: failed to write `{}`: {e}", out.display());
                 return ExitCode::from(2);
             }
@@ -450,13 +502,7 @@ fn print_themes() {
             };
             let c = t.contrast_report();
             let badge = if c.passes_wcag() { "WCAG AA" } else { "legacy" };
-            println!(
-                "  {:<18} [{}, {}]{}",
-                t.name,
-                t.mode_badge(),
-                kind,
-                aliases
-            );
+            println!("  {:<18} [{}, {}]{}", t.name, t.mode_badge(), kind, aliases);
             println!("      EN: {}", t.description_en);
             println!("      中文: {}", t.description_zh);
             println!(
@@ -472,7 +518,9 @@ fn resolve_render_format(args: &Args) -> Result<&'static str, String> {
         return match f.as_str() {
             "svg" => Ok("svg"),
             "png" => Ok("png"),
-            other => Err(format!("unsupported render format `{other}` (expected svg|png)")),
+            other => Err(format!(
+                "unsupported render format `{other}` (expected svg|png)"
+            )),
         };
     }
     if let Some(out) = &args.output {
@@ -529,7 +577,11 @@ fn format_autofix_text(
 ) -> String {
     use std::fmt::Write;
     let mut out = String::new();
-    let mode = if written.is_some() { "autofix" } else { "autofix (dry-run)" };
+    let mode = if written.is_some() {
+        "autofix"
+    } else {
+        "autofix (dry-run)"
+    };
     let _ = writeln!(
         out,
         "grf {mode}: {} fix(es) applied | semantics_preserved={}",
@@ -594,7 +646,11 @@ fn format_autofix_json(
     let mut out = String::from("{\n  \"changed\": ");
     out.push_str(if res.changed { "true" } else { "false" });
     out.push_str(",\n  \"semantics_preserved\": ");
-    out.push_str(if res.semantics_preserved { "true" } else { "false" });
+    out.push_str(if res.semantics_preserved {
+        "true"
+    } else {
+        "false"
+    });
     out.push_str(",\n  \"output\": ");
     if let Some(p) = written {
         write_json_str(&mut out, p);
@@ -616,7 +672,11 @@ fn format_autofix_json(
         out.push('\n');
     }
     out.push_str("  ],\n  \"semantics_ok\": ");
-    out.push_str(if sem_errors.is_empty() { "true" } else { "false" });
+    out.push_str(if sem_errors.is_empty() {
+        "true"
+    } else {
+        "false"
+    });
     if sem_checked {
         out.push_str(",\n  \"semantic_errors\": [");
         for (i, e) in sem_errors.iter().enumerate() {
@@ -641,7 +701,11 @@ fn format_semantic_lint_json(report: &grf::LintReport, sem_errors: &[String]) ->
     let trimmed = base.trim_end().strip_suffix('}').unwrap_or(&base);
     let mut out = trimmed.to_string();
     out.push_str(",\n  \"semantics_ok\": ");
-    out.push_str(if sem_errors.is_empty() { "true" } else { "false" });
+    out.push_str(if sem_errors.is_empty() {
+        "true"
+    } else {
+        "false"
+    });
     out.push_str(",\n  \"semantic_errors\": [");
     for (i, e) in sem_errors.iter().enumerate() {
         if i > 0 {
@@ -658,6 +722,7 @@ fn parse_args(raw: &[String]) -> Result<Args, String> {
         cmd: Command::Render,
         input: None,
         batch_args: Vec::new(),
+        passthrough_args: Vec::new(),
         output: None,
         format: None,
         scale: 2.0,
@@ -676,6 +741,29 @@ fn parse_args(raw: &[String]) -> Result<Args, String> {
     while i < raw.len() {
         let a = raw[i].as_str();
         match a {
+            "-h" | "--help" | "help" if !cmd_set => {
+                args.cmd = Command::Help;
+                return Ok(args);
+            }
+            "-V" | "--version" if !cmd_set => {
+                args.cmd = Command::Version;
+                return Ok(args);
+            }
+            "mcp" if !cmd_set && args.input.is_none() => {
+                args.cmd = Command::Mcp;
+                args.passthrough_args = raw[i + 1..].to_vec();
+                return Ok(args);
+            }
+            "setup" if !cmd_set && args.input.is_none() => {
+                args.cmd = Command::Setup;
+                args.passthrough_args = raw[i + 1..].to_vec();
+                return Ok(args);
+            }
+            "doctor" if !cmd_set && args.input.is_none() => {
+                args.cmd = Command::Doctor;
+                args.passthrough_args = raw[i + 1..].to_vec();
+                return Ok(args);
+            }
             "-h" | "--help" | "help" => {
                 args.cmd = Command::Help;
                 return Ok(args);
@@ -720,7 +808,9 @@ fn parse_args(raw: &[String]) -> Result<Args, String> {
             }
             "--check-semantics" => {
                 i += 1;
-                let val = raw.get(i).ok_or_else(|| "missing value for `--check-semantics`".to_string())?;
+                let val = raw
+                    .get(i)
+                    .ok_or_else(|| "missing value for `--check-semantics`".to_string())?;
                 args.check_semantics = Some(val.clone());
             }
             s if s.starts_with("--check-semantics=") => {
@@ -728,39 +818,56 @@ fn parse_args(raw: &[String]) -> Result<Args, String> {
             }
             "-o" | "--output" => {
                 i += 1;
-                let val = raw.get(i).ok_or_else(|| format!("missing value for `{a}`"))?;
+                let val = raw
+                    .get(i)
+                    .ok_or_else(|| format!("missing value for `{a}`"))?;
                 args.output = Some(val.clone());
             }
             "--format" => {
                 i += 1;
-                let val = raw.get(i).ok_or_else(|| "missing value for `--format`".to_string())?;
+                let val = raw
+                    .get(i)
+                    .ok_or_else(|| "missing value for `--format`".to_string())?;
                 args.format = Some(val.clone());
             }
             "--scale" => {
                 i += 1;
-                let val = raw.get(i).ok_or_else(|| "missing value for `--scale`".to_string())?;
+                let val = raw
+                    .get(i)
+                    .ok_or_else(|| "missing value for `--scale`".to_string())?;
                 args.scale = grf::geom::parse_decimal(val)
                     .ok_or_else(|| format!("invalid --scale value `{val}`"))?;
             }
             "--font" => {
                 i += 1;
-                let val = raw.get(i).ok_or_else(|| "missing value for `--font`".to_string())?;
+                let val = raw
+                    .get(i)
+                    .ok_or_else(|| "missing value for `--font`".to_string())?;
                 args.fonts.push(val.clone());
             }
             "--theme" => {
                 i += 1;
-                let val = raw.get(i).ok_or_else(|| "missing value for `--theme`".to_string())?;
+                let val = raw
+                    .get(i)
+                    .ok_or_else(|| "missing value for `--theme`".to_string())?;
                 args.theme = Some(val.clone());
             }
             "--theme-file" => {
                 i += 1;
-                let val = raw.get(i).ok_or_else(|| "missing value for `--theme-file`".to_string())?;
+                let val = raw
+                    .get(i)
+                    .ok_or_else(|| "missing value for `--theme-file`".to_string())?;
                 args.theme_file = Some(val.clone());
             }
             "--seed" => {
                 i += 1;
-                let val = raw.get(i).ok_or_else(|| "missing value for `--seed`".to_string())?;
-                args.seed = Some(val.parse::<u64>().map_err(|_| format!("invalid --seed value `{val}`"))?);
+                let val = raw
+                    .get(i)
+                    .ok_or_else(|| "missing value for `--seed`".to_string())?;
+                args.seed = Some(
+                    val.parse::<u64>()
+                        .map_err(|_| format!("invalid --seed value `{val}`"))?,
+                );
             }
             s if s.starts_with("--format=") => {
                 args.format = Some(s["--format=".len()..].to_string());
@@ -781,7 +888,10 @@ fn parse_args(raw: &[String]) -> Result<Args, String> {
             }
             s if s.starts_with("--seed=") => {
                 let val = &s["--seed=".len()..];
-                args.seed = Some(val.parse::<u64>().map_err(|_| format!("invalid --seed value `{val}`"))?);
+                args.seed = Some(
+                    val.parse::<u64>()
+                        .map_err(|_| format!("invalid --seed value `{val}`"))?,
+                );
             }
             s if s.starts_with("--output=") => {
                 args.output = Some(s["--output=".len()..].to_string());
@@ -818,7 +928,9 @@ fn parse_args(raw: &[String]) -> Result<Args, String> {
     if args.cmd == Command::Lint {
         if let Some(f) = &args.format {
             if f != "text" && f != "json" {
-                return Err(format!("unsupported lint format `{f}` (expected text|json)"));
+                return Err(format!(
+                    "unsupported lint format `{f}` (expected text|json)"
+                ));
             }
         }
     }
@@ -835,7 +947,10 @@ mod tests {
 
     #[test]
     fn parses_render_args() {
-        let a = parse_args(&v(&["render", "in.mmd", "-o", "out.png", "--scale", "3", "--lint"])).unwrap();
+        let a = parse_args(&v(&[
+            "render", "in.mmd", "-o", "out.png", "--scale", "3", "--lint",
+        ]))
+        .unwrap();
         assert_eq!(a.cmd, Command::Render);
         assert_eq!(a.input.as_deref(), Some("in.mmd"));
         assert_eq!(a.output.as_deref(), Some("out.png"));

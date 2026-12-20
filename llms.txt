@@ -1,0 +1,54 @@
+# grf — Deterministic Pure-Rust Mermaid Flowchart Engine
+
+> < 2 MB pure-Rust, zero-headless-browser Mermaid flowchart layout, SVG/PNG rendering, WCAG 2.x + geometry lint, and semantics-preserving autofix engine with 22 built-in themes and embedded Latin + CJK fonts.
+
+## 1-Shot Non-Interactive Agent Onboarding
+
+If a user asks you to install, set up, or configure `grf`, run this exact non-interactive command:
+
+- **macOS / Linux (Binary + MCP + Skill + Live Handshake Verification)**:
+  ```sh
+  curl -fsSL https://qybaihe.github.io/grf/install.sh | sh -s -- --setup
+  ```
+- **Windows (PowerShell)**:
+  ```powershell
+  $env:GRF_SETUP_ARGS="--setup"; irm https://qybaihe.github.io/grf/install.ps1 | iex
+  ```
+- **Rust / crates.io**:
+  ```sh
+  cargo install --locked grf
+  grf setup --all && grf doctor --verify-handshake
+  ```
+- **Skill-only via `skills` CLI**:
+  ```sh
+  npx skills add qybaihe/grf
+  ```
+- **Mode Flags** (append after `--` on Unix, or pass to `grf setup ...`):
+  - `--setup` / `--all` (default): installs SHA-256 verified binary to `~/.local/bin/grf` (or `GRF_INSTALL_DIR`), registers **both MCP + Skill** for detected clients (`Claude Code`, `Codex`, `Cursor`, `Kimi Code`, `OpenCode`, `Windsurf`, `Gemini CLI`, universal `~/.agents/skills/grf/SKILL.md`), and runs `grf doctor --verify-handshake`.
+  - `--skill`: installs binary + **Skill only** (zero MCP schema tokens).
+  - `--mcp`: installs binary + **MCP only**.
+  - `--version <tag>`: pin a release tag (e.g. `v0.1.0`; or `GRF_VERSION=v0.1.0`).
+  - `--from-local <path>`: install from a local `grf` binary offline (also verifies copied binary via `doctor --verify-handshake`).
+  - `--uninstall`: removes `grf` MCP entries and skills without touching unrelated config keys.
+
+After setup, **CLI + Skill work immediately** (`grf render flow.mmd --theme editorial -o flow.svg`). MCP tools activate on new or reloaded client sessions.
+
+## Core Capabilities
+- **Deterministic Layout & Rendering**: pure-Rust Sugiyama layered layout (`flowchart TD|TB|LR|RL|BT`, `graph ...`), nested `subgraph` clusters, all 14 Mermaid node shapes, edge styles, SVG + PNG (`--scale`), byte-identical Native == WASM output.
+- **22 Built-in Themes** (`grf themes`): Editorial & Minimal (`editorial`, `zinc-light`, `zinc-dark`, `graphite`, `enterprise`, `default`), Developer IDE (`tokyo-night`, `catppuccin-mocha`, `github-dark`, `dracula`, `nord`, `one-dark`, `solarized-light`, `solarized-dark`, `monokai`, `gruvbox-dark`), Material & Sketch (`sketch`, `sketch-dark`, `blueprint`, `terminal`), CJK (`cjk-editorial`, `cjk-ink`) — all with WCAG 2.x contrast verification.
+- **Geometry + Contrast Lint** (`grf lint flow.mmd --format json`): `node_overlap`, `text_overflow`, `edge_crossing`, `edge_node_collision`, `edge_label_overlap`, `subgraph_overlap`, `aspect_ratio`, `awkward_line_break`, `canvas_void`, `excessive_spacing`, `low_contrast`, with structured `fix` hints.
+- **Verified Autofix** (`grf lint flow.mmd --autofix -o flow.fixed.mmd`): every candidate fix must pass exact semantic equivalence (nodes, labels, directed edges, no `~~~` invisible-edge gaming) and strictly improve lint metrics.
+- **Zero-Tokio Stdio MCP Server** (`grf mcp`): 4 tools (`grf_render`, `grf_lint`, `grf_autofix`, `grf_themes`), built-in `initialize.instructions`, and `grf://skill/SKILL.md` MCP resource.
+
+## Agent Workflow
+1. Pick an intentional theme (`editorial` for docs, `tokyo-night`/`github-dark` for dark mode, `sketch` for hand-drawn, `cjk-ink`/`cjk-editorial` for Chinese).
+2. Write clean Mermaid: use `subgraph ID["Title"] ... end`, wrap long/CJK labels with `<br/>`, never use `~~~` invisible edges.
+3. Run `grf_lint` / `grf lint --format json`, then `grf_autofix` / `grf lint --autofix` until errors and warnings are 0.
+4. Render with `grf_render` or `grf render flow.fixed.mmd --theme editorial -o flow.svg`.
+
+## Key Links
+- Skill Playbook: `https://qybaihe.github.io/grf/skills/grf/SKILL.md`
+- MCP & Setup Docs: `https://github.com/qybaihe/grf/blob/main/docs/mcp.md`
+- Repository: `https://github.com/qybaihe/grf`
+- Releases: `https://github.com/qybaihe/grf/releases`
+- Rust API Docs: `https://docs.rs/grf`

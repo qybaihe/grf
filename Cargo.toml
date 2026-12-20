@@ -1,9 +1,41 @@
-[package]
-name = "grf"
+[workspace]
+members = [".", "crates/grf-wasm"]
+default-members = ["."]
+resolver = "2"
+
+[workspace.package]
 version = "0.1.0"
 edition = "2021"
-description = "Deterministic pure-Rust Mermaid flowchart layout, rendering, and geometry lint engine"
 license = "MIT OR Apache-2.0"
+repository = "https://github.com/qybaihe/grf"
+homepage = "https://qybaihe.github.io/grf/"
+
+[package]
+name = "grf"
+version.workspace = true
+edition.workspace = true
+description = "Deterministic pure-Rust Mermaid flowchart layout, SVG/PNG rendering, WCAG + geometry lint, and verified autofix engine"
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+documentation = "https://docs.rs/grf"
+readme = "README.md"
+keywords = ["mermaid", "flowchart", "diagram", "svg", "lint"]
+categories = ["visualization", "command-line-utilities", "rendering"]
+include = [
+    "/Cargo.toml",
+    "/Cargo.lock",
+    "/README.md",
+    "/LICENSE-MIT",
+    "/LICENSE-APACHE",
+    "/src/**/*.rs",
+    "/assets/fonts/*.ttf",
+    "/assets/fonts/*.txt",
+    "/skills/grf/SKILL.md",
+    "/tests/**/*.rs",
+    "/tests/fixtures/*.mmd",
+    "/examples/**/*.mmd",
+]
 
 [lib]
 name = "grf"

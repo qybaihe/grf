@@ -1,0 +1,243 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-binaries:
+    name: Build ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            archive_ext: tar.gz
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            archive_ext: tar.gz
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            archive_ext: tar.gz
+          - os: ubuntu-latest
+            target: aarch64-unknown-linux-gnu
+            archive_ext: tar.gz
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            archive_ext: zip
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install cross linker (aarch64 Linux)
+        if: matrix.target == 'aarch64-unknown-linux-gnu'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build release binary
+        run: cargo build --release --locked --target ${{ matrix.target }}
+
+      - name: Enforce stripped binary size < 2,000,000 bytes (Unix)
+        if: runner.os != 'Windows'
+        run: |
+          set -euo pipefail
+          SIZE=$(wc -c < "target/${{ matrix.target }}/release/grf" | tr -d ' ')
+          echo "Binary size: ${SIZE} bytes"
+          test "$SIZE" -lt 2000000
+
+      - name: Package Unix archive (.tar.gz)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          TARGET="${{ matrix.target }}"
+          STAGE="dist/grf-${TARGET}"
+          mkdir -p "$STAGE" release
+          cp "target/${TARGET}/release/grf" "$STAGE/grf"
+          cp LICENSE-MIT LICENSE-APACHE README.md "$STAGE/"
+          mkdir -p "$STAGE/skills/grf"
+          cp skills/grf/SKILL.md "$STAGE/skills/grf/SKILL.md"
+          ARCHIVE="grf-${TARGET}.tar.gz"
+          tar -czf "release/${ARCHIVE}" -C dist "grf-${TARGET}"
+          (cd release && shasum -a 256 "${ARCHIVE}" > "${ARCHIVE}.sha256")
+
+      - name: Package Windows archive (.zip)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $Target = "${{ matrix.target }}"
+          $Stage = "dist/grf-$Target"
+          New-Item -ItemType Directory -Force -Path "$Stage/skills/grf" | Out-Null
+          New-Item -ItemType Directory -Force -Path "release" | Out-Null
+          Copy-Item "target/$Target/release/grf.exe" "$Stage/grf.exe"
+          Copy-Item LICENSE-MIT, LICENSE-APACHE, README.md $Stage
+          Copy-Item skills/grf/SKILL.md "$Stage/skills/grf/SKILL.md"
+          $Archive = "grf-$Target.zip"
+          Compress-Archive -Path $Stage -DestinationPath "release/$Archive" -Force
+          $Hash = (Get-FileHash "release/$Archive" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$Hash  $Archive" | Out-File -FilePath "release/$Archive.sha256" -Encoding ascii -NoNewline
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bin-${{ matrix.target }}
+          path: release/
+          if-no-files-found: error
+
+  build-wasm:
+    name: Build WASM + npm tarball
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install wasm-pack
+        run: cargo install wasm-pack --locked
+
+      - name: Build WASM package
+        run: |
+          wasm-pack build crates/grf-wasm --target web --release --out-dir ../../npm/pkg
+          rm -f npm/pkg/.gitignore
+          VERSION=$(node -p "require('./npm/package.json').version")
+          sed -i "s/return \"0.1.0\";/return \"${VERSION}\";/" npm/index.js
+
+      - name: Test npm wrapper against real WASM
+        working-directory: npm
+        run: npm test
+
+      - name: Pack npm tarball
+        working-directory: npm
+        run: |
+          set -euo pipefail
+          TGZ=$(npm pack --silent)
+          mkdir -p ../release
+          mv "$TGZ" "../release/$TGZ"
+          (cd ../release && sha256sum "$TGZ" > "$TGZ.sha256")
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wasm-npm
+          path: release/
+          if-no-files-found: error
+
+  github-release:
+    name: Create GitHub Release
+    needs: [build-binaries, build-wasm]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: "*"
+          path: dist
+          merge-multiple: true
+
+      - name: Assemble and verify SHA256SUMS.txt
+        run: |
+          set -euo pipefail
+          cd dist
+          cat *.sha256 > SHA256SUMS.txt
+          rm -f *.sha256
+          sha256sum -c SHA256SUMS.txt
+          ls -lh
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/*.tar.gz
+            dist/*.zip
+            dist/*.tgz
+            dist/SHA256SUMS.txt
+
+  publish-crates:
+    name: Publish to crates.io (optional, token-gated)
+    needs: github-release
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    env:
+      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+    steps:
+      - name: Skip when CARGO_REGISTRY_TOKEN is absent
+        if: env.CARGO_REGISTRY_TOKEN == ''
+        run: echo "CARGO_REGISTRY_TOKEN secret is not set; skipping crates.io publish."
+
+      - uses: actions/checkout@v4
+        if: env.CARGO_REGISTRY_TOKEN != ''
+
+      - name: Install Rust toolchain
+        if: env.CARGO_REGISTRY_TOKEN != ''
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Publish grf
+        if: env.CARGO_REGISTRY_TOKEN != ''
+        run: cargo publish --locked -p grf --token "$CARGO_REGISTRY_TOKEN"
+
+      - name: Publish grf-wasm (after index propagation)
+        if: env.CARGO_REGISTRY_TOKEN != ''
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5; do
+            if cargo publish --locked -p grf-wasm --token "$CARGO_REGISTRY_TOKEN"; then
+              exit 0
+            fi
+            echo "Retry $attempt/5 after waiting for crates.io index..."
+            sleep 20
+          done
+          exit 1
+
+  publish-npm:
+    name: Publish to npm (optional, token-gated)
+    needs: github-release
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    env:
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+    steps:
+      - name: Skip when NPM_TOKEN is absent
+        if: env.NPM_TOKEN == ''
+        run: echo "NPM_TOKEN secret is not set; skipping npm publish."
+
+      - uses: actions/download-artifact@v4
+        if: env.NPM_TOKEN != ''
+        with:
+          name: wasm-npm
+          path: release
+
+      - uses: actions/setup-node@v4
+        if: env.NPM_TOKEN != ''
+        with:
+          node-version: "20"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Publish npm tarball
+        if: env.NPM_TOKEN != ''
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish ./release/grf-wasm-*.tgz --access public

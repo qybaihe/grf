@@ -1,0 +1,20 @@
+[package]
+name = "grf-wasm"
+version.workspace = true
+edition.workspace = true
+description = "WebAssembly (wasm-bindgen) bindings for grf: deterministic Mermaid flowchart layout, SVG/PNG rendering, WCAG + geometry lint, and verified autofix"
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+documentation = "https://docs.rs/grf-wasm"
+readme = "README.md"
+keywords = ["mermaid", "flowchart", "wasm", "svg", "diagram"]
+categories = ["visualization", "wasm", "rendering"]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+grf = { path = "../..", version = "0.1.0" }
+serde_json = { version = "1", default-features = false, features = ["std"] }
+wasm-bindgen = "0.2"

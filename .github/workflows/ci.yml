@@ -1,0 +1,116 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    name: Rust (fmt, clippy, tests, WASM check, dogfood)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Clippy (grf)
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: Clippy (grf-wasm)
+        run: cargo clippy --locked -p grf-wasm --all-targets -- -D warnings
+
+      - name: Test grf
+        run: cargo test --locked
+
+      - name: Test grf-wasm native wrapper parity
+        run: cargo test --locked -p grf-wasm
+
+      - name: Check grf-wasm on wasm32-unknown-unknown
+        run: cargo check --locked -p grf-wasm --target wasm32-unknown-unknown
+
+      - name: Dogfood verifier anti-gaming self-test
+        run: python3 benches/dogfood/verify_fix.py --self-test
+
+  binary-size:
+    name: Release binary size gate (< 2,000,000 B)
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build stripped release binary
+        run: cargo build --release --locked
+
+      - name: Enforce < 2,000,000 byte limit
+        shell: bash
+        run: |
+          set -euo pipefail
+          SIZE=$(wc -c < target/release/grf | tr -d ' ')
+          echo "Stripped release binary size on ${{ matrix.os }}: ${SIZE} bytes (limit: 2000000)"
+          if [ "$SIZE" -ge 2000000 ]; then
+            echo "::error::Release binary is ${SIZE} bytes, exceeding the 2,000,000 byte guardrail!"
+            exit 1
+          fi
+          ./target/release/grf doctor --verify-handshake
+
+  packaging:
+    name: Packaging & installers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Verify crates.io package
+        run: cargo package --locked
+
+      - name: Verify npm package dry-run
+        working-directory: npm
+        run: npm pack --dry-run
+
+      - name: Lint install.sh
+        run: |
+          sh -n install.sh
+          if command -v shellcheck >/dev/null 2>&1; then
+            shellcheck install.sh
+          fi
+
+      - name: Test local offline installer in isolated HOME
+        run: |
+          set -euo pipefail
+          cargo build --release --locked
+          SANDBOX=$(mktemp -d)
+          trap 'rm -rf "$SANDBOX"' EXIT
+          HOME="$SANDBOX" GRF_INSTALL_DIR="$SANDBOX/.local/bin" sh ./install.sh --from-local target/release/grf --setup --client claude,codex
+          HOME="$SANDBOX" "$SANDBOX/.local/bin/grf" doctor --verify-handshake
+          HOME="$SANDBOX" "$SANDBOX/.local/bin/grf" setup --uninstall --client claude,codex
