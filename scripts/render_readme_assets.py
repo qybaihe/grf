@@ -196,7 +196,7 @@ def badge_svg(label: str, value: str, value_bg: str = "#dce4f5", value_fg: str =
 def write_badges() -> None:
     badges = {
         "badge-release.svg": badge_svg("RELEASE", "v0.1.0", ACCENT, "#ffffff"),
-        "badge-engine.svg": badge_svg("ENGINE", "Pure Rust · 1.98 MB"),
+        "badge-engine.svg": badge_svg("ENGINE", "Pure Rust · < 2 MB"),
         "badge-themes.svg": badge_svg("THEMES", "22 WCAG AA"),
         "badge-agents.svg": badge_svg("AGENTS", "CLI + WASM + MCP + Skill"),
         "badge-license.svg": badge_svg("LICENSE", "MIT OR Apache-2.0"),
@@ -557,8 +557,8 @@ def write_benchmark() -> None:
     ])
     c2_rows = "\n".join([
         bar_row(436, r1_y + 76, 328, "mermaid-cli (node_modules + launcher)", "379.40 MB", 1.0, "bad"),
-        bar_row(436, r1_y + 142, 328, "grf (stripped, Latin + CJK fonts)", "1.98 MB", 1979424 / 379395065, "good"),
-        f'    <text x="436" y="{r1_y + 208}" class="big mono">192× smaller</text>',
+        bar_row(436, r1_y + 142, 328, "grf (stripped, Latin + CJK fonts)", "< 2 MB", 1995984 / 379395065, "good"),
+        f'    <text x="436" y="{r1_y + 208}" class="big mono">190× smaller</text>',
     ])
     c3_rows = "\n".join([
         bar_row(824, r1_y + 76, 328, "mermaid-cli (Node + Chrome tree)", "245.72 MB", 1.0, "bad"),
@@ -614,13 +614,13 @@ def write_benchmark() -> None:
 
     doc = f"""<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-labelledby="title desc">
   <title id="title">grf vs mermaid-cli — 20 Real-World Open-Source Repositories</title>
-  <desc id="desc">grf renders in 6.64 ms vs 1283.12 ms (188.5x faster), installs in 1.98 MB vs 379.40 MB (192x smaller), uses 5.08 MB vs 245.72 MB RSS, scores 60 vs 54 edge crossings, and passes 15/15 verified autofix cases.</desc>
+  <desc id="desc">grf renders in 6.64 ms vs 1283.12 ms (188.5x faster), installs in < 2 MB vs 379.40 MB (190x smaller), uses 5.08 MB vs 245.72 MB RSS, scores 60 vs 54 edge crossings, and passes 15/15 verified autofix cases.</desc>
   <style>{css}</style>
   <rect width="{W}" height="{H}" rx="20" fill="var(--bg)"/>
   <text x="28" y="42" class="head">Benchmark: grf vs mermaid-cli (Chromium) on 20 Real-World Repos</text>
   <text x="28" y="68" class="sub">Apple M5 Pro · 7 interleaved cold-start runs/chart (grf) vs 5 (mmdc 12.2.0) · medians of 20 per-chart medians · See benches/RESULTS.md</text>
 {card(28, r1_y, 368, r1_h, "1 · Cold-Start SVG Latency", "188.5× faster", c1_rows, "Median of 20 per-chart cold starts; batch: 109 ms / 20 SVGs")}
-{card(416, r1_y, 368, r1_h, "2 · Install Footprint", "192× smaller", c2_rows, "1,979,424 B (1.89 MiB) stripped binary · 0 C deps · 0 browser")}
+{card(416, r1_y, 368, r1_h, "2 · Install Footprint", "190× smaller", c2_rows, "1,995,984 B (1.90 MiB) stripped binary · 0 C deps · 0 browser")}
 {card(804, r1_y, 368, r1_h, "3 · Peak Memory (RSS)", "48.4× lower", c3_rows, "Median max resident set size (/usr/bin/time -l child tree)")}
 {card(28, r2_y, 568, r2_h, "4 · Edge Crossings (20 Repos)", "−80% vs Phase 1B", c4_rows, "12 / 20 charts have 0 SVG crossings · 0 geometry lint errors across all 20")}
 {card(616, r2_y, 568, r2_h, "5 · Verified Autofix + Semantics Guard", "15 / 15 (100%)", c5_rows, "Non-planar K3,3 reduced 10 → 2 SVG crossings; exact nodes, labels & edges preserved")}
@@ -881,7 +881,7 @@ WEBSITE_HTML_TEMPLATE = r"""<!DOCTYPE html>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>grf — Pure-Rust Mermaid Layout, Rendering &amp; Lint</title>
-  <meta name="description" content="Deterministic, zero-GPU, pure-Rust Mermaid flowchart layout, SVG/PNG renderer & geometry+WCAG lint engine. 188x faster and 192x smaller than mermaid-cli, with 22 WCAG AA themes and verified --autofix for AI agents." />
+  <meta name="description" content="Deterministic, zero-GPU, pure-Rust Mermaid flowchart layout, SVG/PNG renderer & geometry+WCAG lint engine. 188x faster and 190x smaller than mermaid-cli, with 22 WCAG AA themes and verified --autofix for AI agents." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 88 88'%3E%3Cpath fill='%23bf4520' d='M44 5 65 24 44 43 23 24Z'/%3E%3Crect x='8' y='60' width='34' height='23' rx='5.5' fill='%23242d40'/%3E%3Crect x='47' y='60' width='33' height='23' rx='11.5' fill='%234f5d75'/%3E%3C/svg%3E" />
   <style>
     :root {
@@ -1098,12 +1098,12 @@ WEBSITE_HTML_TEMPLATE = r"""<!DOCTYPE html>
       <h1>Mermaid flowcharts,<br /><span>reimagined in pure Rust.</span></h1>
       <p class="hero-lead">
         Deterministic layout, standalone SVG/PNG rendering, and geometry + WCAG contrast lint in a single
-        <strong>1.98 MB</strong> binary — <strong>188× faster</strong> and <strong>192× smaller</strong> than
+        <strong>&lt; 2 MB</strong> binary — <strong>188× faster</strong> and <strong>190× smaller</strong> than
         <code>mermaid-cli</code>, with <strong>22 designer-grade themes</strong> and verified <code>--autofix</code> for AI agents.
       </p>
       <div class="metric-pills">
         <div class="metric-pill"><b>6.64 ms</b><span>median cold-start SVG</span></div>
-        <div class="metric-pill"><b>1.98 MB</b><span>stripped binary + CJK fonts</span></div>
+        <div class="metric-pill"><b>&lt; 2 MB</b><span>stripped binary + CJK fonts</span></div>
         <div class="metric-pill"><b>22 presets</b><span>4 families · all WCAG AA</span></div>
         <div class="metric-pill"><b>15 / 15</b><span>verified --autofix semantics</span></div>
         <div class="metric-pill"><b>Native == WASM</b><span>byte-identical output</span></div>
@@ -1223,7 +1223,7 @@ WEBSITE_HTML_TEMPLATE = r"""<!DOCTYPE html>
       <div class="bench-svg">/*__BENCH_SVG__*/</div>
       <div class="cards-4">
         <div class="kpi"><div class="k-label">Cold-start speedup</div><div class="k-val">188.5×</div><div class="k-sub">6.64 ms vs 1,283.12 ms median</div></div>
-        <div class="kpi"><div class="k-label">Install footprint</div><div class="k-val">192×</div><div class="k-sub">1.98 MB vs 379.40 MB smaller</div></div>
+        <div class="kpi"><div class="k-label">Install footprint</div><div class="k-val">190×</div><div class="k-sub">< 2 MB vs 379.40 MB smaller</div></div>
         <div class="kpi"><div class="k-label">Peak memory (RSS)</div><div class="k-val">48.4×</div><div class="k-sub">5.08 MB vs 245.72 MB median</div></div>
         <div class="kpi"><div class="k-label">SVG edge crossings</div><div class="k-val">60 vs 54</div><div class="k-sub">−80% vs Phase 1B (298) · 12/20 zero-crossing</div></div>
       </div>

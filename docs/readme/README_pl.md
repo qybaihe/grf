@@ -6,9 +6,9 @@
 
 # grf: układanie, renderowanie i lint Mermaid w czystym języku Rust
 
-Silnik układania schematów blokowych Mermaid, renderowania SVG/PNG i lintowania geometrii + WCAG w czystym języku Rust, bez GPU, o rozmiarze `< 2 MB` — **188× szybszy** i **192× mniejszy** niż `mermaid-cli` (Chromium), z **22 motywami klasy projektowej** i zweryfikowanym **`--autofix`** dla agentów AI.
+Silnik układania schematów blokowych Mermaid, renderowania SVG/PNG i lintowania geometrii + WCAG w czystym języku Rust, bez GPU, o rozmiarze `< 2 MB` — **188× szybszy** i **190× mniejszy** niż `mermaid-cli` (Chromium), z **22 motywami klasy projektowej** i zweryfikowanym **`--autofix`** dla agentów AI.
 
-[![Release v0.1.0](../assets/badge-release.svg)](https://github.com/qybaihe/grf/releases) [![Engine: Pure Rust · 1.98 MB](../assets/badge-engine.svg)](#benchmark) [![Themes: 22 WCAG AA](../assets/badge-themes.svg)](#theme-gallery) [![Agents: CLI + WASM + MCP + Skill](../assets/badge-agents.svg)](#reference) [![License: MIT OR Apache-2.0](../assets/badge-license.svg)](#license)
+[![Release v0.1.0](../assets/badge-release.svg)](https://github.com/qybaihe/grf/releases) [![Engine: Pure Rust · < 2 MB](../assets/badge-engine.svg)](#benchmark) [![Themes: 22 WCAG AA](../assets/badge-themes.svg)](#theme-gallery) [![Agents: CLI + WASM + MCP + Skill](../assets/badge-agents.svg)](#reference) [![License: MIT OR Apache-2.0](../assets/badge-license.svg)](#license)
 
 **[Oficjalna strona](https://qybaihe.github.io/grf/) · [Interaktywna przeglądarka motywów](https://qybaihe.github.io/grf/#themes) · [Przewodnik po Agentach i MCP](https://github.com/qybaihe/grf/blob/main/docs/mcp.md) · [Raport z testów wydajności](../../benches/RESULTS.md)**
 
@@ -68,7 +68,7 @@ Możesz też pobrać gotowy plik binarny z [Releases](https://github.com/qybaihe
 ```sh
 cargo install --locked grf
 # From a local checkout:
-cargo build --release   # target/release/grf — 1,979,424 bytes (1.98 MB / 1.89 MiB) stripped (arm64-apple-darwin)
+cargo build --release   # target/release/grf — 1,995,984 bytes (< 2 MB / 1.90 MiB) stripped (arm64-apple-darwin)
 ```
 
 ---
@@ -161,7 +161,7 @@ Pomiary wykonano na **20 złożonych schematach blokowych Mermaid wyodrębnionyc
 
 | Metryka | **grf v0.1.0 (Czysty Rust)** | `mermaid-cli` 12.2.0 (Chromium + Dagre) | Różnica |
 | --- | ---: | ---: | ---: |
-| **Plik binarny po strip / rozmiar instalacji** | **1.98 MB** (`1,979,424 B`, czcionki Latin + CJK) | **379.40 MB** (`node_modules` + Chrome launcher) | **192× mniejszy** |
+| **Plik binarny po strip / rozmiar instalacji** | **< 2 MB** (`1,995,984 B`, czcionki Latin + CJK) | **379.40 MB** (`node_modules` + Chrome launcher) | **190× mniejszy** |
 | **Mediana zimnego startu SVG (20 wykresów)** | **6.64 ms** | **1,283.12 ms** | **188.5× szybszy** |
 | **Szczytowy RSS (mediana / maks.)** | **5.08 MB** / 5.26 MB | **245.72 MB** / 253.43 MB | **48.4× niższy** |
 | **Wsadowo: 20 SVG w jednym rozgrzanym procesie** | **109.1 ms** (5.5 ms/wykres) | **9,151.2 ms** (persistent Chrome) | **83.9× szybszy** |

@@ -6,9 +6,9 @@
 
 # grf: Διάταξη, απόδοση και lint Mermaid σε καθαρή Rust
 
-Μηχανή διάταξης διαγραμμάτων ροής Mermaid, απόδοσης SVG/PNG και γεωμετρικού + WCAG lint σε καθαρή Rust, χωρίς GPU, μεγέθους `< 2 MB` — **188× ταχύτερη** και **192× μικρότερη** από το `mermaid-cli` (Chromium), με **22 θέματα επιπέδου σχεδιαστή** και επαληθευμένο **`--autofix`** για πράκτορες ΤΝ.
+Μηχανή διάταξης διαγραμμάτων ροής Mermaid, απόδοσης SVG/PNG και γεωμετρικού + WCAG lint σε καθαρή Rust, χωρίς GPU, μεγέθους `< 2 MB` — **188× ταχύτερη** και **190× μικρότερη** από το `mermaid-cli` (Chromium), με **22 θέματα επιπέδου σχεδιαστή** και επαληθευμένο **`--autofix`** για πράκτορες ΤΝ.
 
-[![Release v0.1.0](../assets/badge-release.svg)](https://github.com/qybaihe/grf/releases) [![Engine: Pure Rust · 1.98 MB](../assets/badge-engine.svg)](#benchmark) [![Themes: 22 WCAG AA](../assets/badge-themes.svg)](#theme-gallery) [![Agents: CLI + WASM + MCP + Skill](../assets/badge-agents.svg)](#reference) [![License: MIT OR Apache-2.0](../assets/badge-license.svg)](#license)
+[![Release v0.1.0](../assets/badge-release.svg)](https://github.com/qybaihe/grf/releases) [![Engine: Pure Rust · < 2 MB](../assets/badge-engine.svg)](#benchmark) [![Themes: 22 WCAG AA](../assets/badge-themes.svg)](#theme-gallery) [![Agents: CLI + WASM + MCP + Skill](../assets/badge-agents.svg)](#reference) [![License: MIT OR Apache-2.0](../assets/badge-license.svg)](#license)
 
 **[Επίσημος ιστότοπος](https://qybaihe.github.io/grf/) · [Διαδραστικός εξερευνητής θεμάτων](https://qybaihe.github.io/grf/#themes) · [Οδηγός Agent & MCP](https://github.com/qybaihe/grf/blob/main/docs/mcp.md) · [Αναφορά επιδόσεων](../../benches/RESULTS.md)**
 
@@ -68,7 +68,7 @@ $env:GRF_SETUP_ARGS="--setup"; irm https://raw.githubusercontent.com/qybaihe/grf
 ```sh
 cargo install --locked grf
 # From a local checkout:
-cargo build --release   # target/release/grf — 1,979,424 bytes (1.98 MB / 1.89 MiB) stripped (arm64-apple-darwin)
+cargo build --release   # target/release/grf — 1,995,984 bytes (< 2 MB / 1.90 MiB) stripped (arm64-apple-darwin)
 ```
 
 ---
@@ -161,7 +161,7 @@ grf lint fixed.mmd --check-semantics original.mmd --preserve-subgraphs
 
 | Μετρική | **grf v0.1.0 (Καθαρή Rust)** | `mermaid-cli` 12.2.0 (Chromium + Dagre) | Διαφορά |
 | --- | ---: | ---: | ---: |
-| **Δυαδικό μετά το strip / αποτύπωμα εγκατάστασης** | **1.98 MB** (`1,979,424 B`, γραμματοσειρές Latin + CJK) | **379.40 MB** (`node_modules` + Chrome launcher) | **192× μικρότερο** |
+| **Δυαδικό μετά το strip / αποτύπωμα εγκατάστασης** | **< 2 MB** (`1,995,984 B`, γραμματοσειρές Latin + CJK) | **379.40 MB** (`node_modules` + Chrome launcher) | **190× μικρότερο** |
 | **Διάμεσος ψυχρής εκκίνησης SVG (20 διαγράμματα)** | **6.64 ms** | **1,283.12 ms** | **188.5× ταχύτερο** |
 | **Μέγιστη RSS (διάμεσος / μέγ.)** | **5.08 MB** / 5.26 MB | **245.72 MB** / 253.43 MB | **48.4× χαμηλότερη** |
 | **Ομαδικά: 20 SVG σε μία θερμή διεργασία** | **109.1 ms** (5.5 ms/διάγραμμα) | **9,151.2 ms** (persistent Chrome) | **83.9× ταχύτερο** |

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="740" viewBox="0 0 1200 740" role="img" aria-labelledby="title desc">
   <title id="title">grf vs mermaid-cli — 20 Real-World Open-Source Repositories</title>
-  <desc id="desc">grf renders in 6.64 ms vs 1283.12 ms (188.5x faster), installs in 1.98 MB vs 379.40 MB (192x smaller), uses 5.08 MB vs 245.72 MB RSS, scores 60 vs 54 edge crossings, and passes 15/15 verified autofix cases.</desc>
+  <desc id="desc">grf renders in 6.64 ms vs 1283.12 ms (188.5x faster), installs in < 2 MB vs 379.40 MB (190x smaller), uses 5.08 MB vs 245.72 MB RSS, scores 60 vs 54 edge crossings, and passes 15/15 verified autofix cases.</desc>
   <style>
     :root {
       --bg: #f7f7f5; --panel: #ffffff; --panel-edge: #d8dce3; --track: #ebedf2;
@@ -55,17 +55,17 @@
     <rect x="416" y="96" width="368" height="286" rx="16" fill="var(--panel)" stroke="var(--panel-edge)" stroke-width="1.5"/>
     <text x="436" y="128" class="ctitle">2 · Install Footprint</text>
     <rect x="670" y="109" width="96" height="25" rx="12.5" class="pill-bg"/>
-    <text x="718.0" y="126" text-anchor="middle" class="pill-txt">192× smaller</text>
+    <text x="718.0" y="126" text-anchor="middle" class="pill-txt">190× smaller</text>
     <text x="436" y="172" class="lbl">mermaid-cli (node_modules + launcher)</text>
     <text x="764" y="172" text-anchor="end" class="val bar-bad-txt">379.40 MB</text>
     <rect x="436" y="181" width="328" height="14" rx="7" fill="var(--track)"/>
     <rect x="436" y="181" width="328" height="14" rx="7" class="bar-bad"/>
     <text x="436" y="238" class="lbl-good">grf (stripped, Latin + CJK fonts)</text>
-    <text x="764" y="238" text-anchor="end" class="val bar-good-txt">1.98 MB</text>
+    <text x="764" y="238" text-anchor="end" class="val bar-good-txt">&lt; 2 MB</text>
     <rect x="436" y="247" width="328" height="14" rx="7" fill="var(--track)"/>
     <rect x="436" y="247" width="8" height="14" rx="7" class="bar-good"/>
-    <text x="436" y="304" class="big mono">192× smaller</text>
-    <text x="436" y="364" class="foot">1,979,424 B (1.89 MiB) stripped binary · 0 C deps · 0 browser</text>
+    <text x="436" y="304" class="big mono">190× smaller</text>
+    <text x="436" y="364" class="foot">1,995,984 B (1.90 MiB) stripped binary · 0 C deps · 0 browser</text>
   </g>
   <g>
     <rect x="804" y="96" width="368" height="286" rx="16" fill="var(--panel)" stroke="var(--panel-edge)" stroke-width="1.5"/>

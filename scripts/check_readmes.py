@@ -52,8 +52,8 @@ LANGS = [
     ("ro", "Română", "LATIN"),
 ]
 
-KEY_NUMBERS = ["1.98", "1,979,424", "192", "188", "60", "54", "22", "6.64", "379.40"]
-STALE_SIZE_PATTERNS = ["< 1.9 MB", "1.89 MB", "1,894,032", "200× smaller", "200x smaller", "200배", "体积小 200", "體積小 200"]
+KEY_NUMBERS = ["1.90", "1,995,984", "190", "188", "60", "54", "22", "6.64", "379.40"]
+STALE_SIZE_PATTERNS = ["< 1.9 MB", "1.89 MB", "1,894,032", "1.98 MB", "1,979,424", "192× smaller", "192x smaller", "192배", "200× smaller", "200x smaller", "200배", "体积小 200", "體積小 200", "体积小 192", "體積小 192"]
 PLACEHOLDERS = ["TODO", "TBD", "FIXME", "Lorem ipsum", "[translate", "<placeholder>", "\ufffd"]
 
 SCRIPT_RANGES = {
