@@ -6,7 +6,7 @@
 
 # grf: Mermaid-Layout, Rendering & Lint in reinem Rust
 
-`< 2 MB` große Engine für Mermaid-Flussdiagramm-Layout, SVG/PNG-Rendering sowie Geometrie- & WCAG-Lint in reinem Rust ganz ohne GPU — **188× schneller** und **192×–223× kleiner** als `mermaid-cli` (Chromium), mit **22 Design-Themes** und verifiziertem **`--autofix`** für KI-Agenten.
+`< 2 MB` große Engine für Mermaid-Flussdiagramm-Layout, SVG/PNG-Rendering sowie Geometrie- & WCAG-Lint in reinem Rust ganz ohne GPU — **188× schneller** und **198×–223× kleiner** als `mermaid-cli` (Chromium), mit **22 Design-Themes** und verifiziertem **`--autofix`** für KI-Agenten.
 
 [![Release v0.1.0](../assets/badge-release.svg)](https://github.com/qybaihe/grf/releases) [![Engine: Pure Rust · < 2 MB](../assets/badge-engine.svg)](#benchmark) [![Themes: 22 WCAG AA](../assets/badge-themes.svg)](#theme-gallery) [![Agents: CLI + WASM + MCP + Skill](../assets/badge-agents.svg)](#reference) [![License: MIT OR Apache-2.0](../assets/badge-license.svg)](#license)
 
@@ -68,7 +68,7 @@ Alternativ laden Sie ein fertiges Binary von [Releases](https://github.com/qybai
 ```sh
 cargo install --locked grf
 # From a local checkout:
-cargo build --release   # target/release/grf — 1,698,816 bytes (1.70 MB / 1.62 MiB) stripped on macOS arm64; 1,979,976 bytes (1.98 MB / 1.89 MiB) on Linux x86_64 (< 2 MB)
+cargo build --release   # target/release/grf — 1,698,816 bytes (1.70 MB / 1.62 MiB) stripped on macOS arm64; 1,918,232 bytes (1.92 MB / 1.83 MiB) on Linux x86_64 (< 2 MB)
 ```
 
 ---
@@ -161,7 +161,7 @@ Gemessen an **20 komplexen Mermaid-Flussdiagrammen, die wörtlich aus 20 freizü
 
 | Metrik | **grf v0.1.0 (Reines Rust)** | `mermaid-cli` 12.2.0 (Chromium + Dagre) | Unterschied |
 | --- | ---: | ---: | ---: |
-| **Gestriptes Binary / Installationsgröße** | **< 2 MB** (`1,698,816 B` / `1.70 MB` macOS arm64 · `1,979,976 B` / `1.98 MB` Linux x86_64, Latin- + CJK-Schriften) | **379.40 MB** (`node_modules` + Chrome launcher) | **192×–223× kleiner** |
+| **Gestriptes Binary / Installationsgröße** | **< 2 MB** (`1,698,816 B` / `1.70 MB` macOS arm64 · `1,918,232 B` / `1.92 MB` Linux x86_64, Latin- + CJK-Schriften) | **379.40 MB** (`node_modules` + Chrome launcher) | **198×–223× kleiner** |
 | **Median Kaltstart SVG (20 Diagramme)** | **6.64 ms** | **1,283.12 ms** | **188.5× schneller** |
 | **Maximaler RSS (Median / Max.)** | **5.08 MB** / 5.26 MB | **245.72 MB** / 253.43 MB | **48.4× geringer** |
 | **Batch: 20 SVGs in einem warmen Prozess** | **109.1 ms** (5.5 ms/Diagramm) | **9,151.2 ms** (persistent Chrome) | **83.9× schneller** |

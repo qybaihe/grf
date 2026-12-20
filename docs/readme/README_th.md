@@ -6,7 +6,7 @@
 
 # grf: เอนจินจัดเลย์เอาต์ เรนเดอร์ และตรวจสอบ Mermaid ด้วย Rust ล้วน
 
-เอนจินจัดเลย์เอาต์ผังงาน Mermaid เรนเดอร์ SVG/PNG และตรวจสอบเรขาคณิต + ความคมชัด WCAG ด้วย Rust ล้วน ไม่ต้องใช้ GPU ขนาด `< 2 MB` — **เร็วกว่า 188×** และ **เล็กกว่า 192×–223×** เมื่อเทียบกับ `mermaid-cli` (Chromium) พร้อม **22 ธีมระดับดีไซเนอร์** และ **`--autofix`** ที่ผ่านการตรวจสอบแล้วสำหรับ AI Agent
+เอนจินจัดเลย์เอาต์ผังงาน Mermaid เรนเดอร์ SVG/PNG และตรวจสอบเรขาคณิต + ความคมชัด WCAG ด้วย Rust ล้วน ไม่ต้องใช้ GPU ขนาด `< 2 MB` — **เร็วกว่า 188×** และ **เล็กกว่า 198×–223×** เมื่อเทียบกับ `mermaid-cli` (Chromium) พร้อม **22 ธีมระดับดีไซเนอร์** และ **`--autofix`** ที่ผ่านการตรวจสอบแล้วสำหรับ AI Agent
 
 [![Release v0.1.0](../assets/badge-release.svg)](https://github.com/qybaihe/grf/releases) [![Engine: Pure Rust · < 2 MB](../assets/badge-engine.svg)](#benchmark) [![Themes: 22 WCAG AA](../assets/badge-themes.svg)](#theme-gallery) [![Agents: CLI + WASM + MCP + Skill](../assets/badge-agents.svg)](#reference) [![License: MIT OR Apache-2.0](../assets/badge-license.svg)](#license)
 
@@ -68,7 +68,7 @@ $env:GRF_SETUP_ARGS="--setup"; irm https://raw.githubusercontent.com/qybaihe/grf
 ```sh
 cargo install --locked grf
 # From a local checkout:
-cargo build --release   # target/release/grf — 1,698,816 bytes (1.70 MB / 1.62 MiB) stripped on macOS arm64; 1,979,976 bytes (1.98 MB / 1.89 MiB) on Linux x86_64 (< 2 MB)
+cargo build --release   # target/release/grf — 1,698,816 bytes (1.70 MB / 1.62 MiB) stripped on macOS arm64; 1,918,232 bytes (1.92 MB / 1.83 MiB) on Linux x86_64 (< 2 MB)
 ```
 
 ---
@@ -161,7 +161,7 @@ grf lint fixed.mmd --check-semantics original.mmd --preserve-subgraphs
 
 | ตัวชี้วัด | **grf v0.1.0 (Rust ล้วน)** | `mermaid-cli` 12.2.0 (Chromium + Dagre) | ความแตกต่าง |
 | --- | ---: | ---: | ---: |
-| **ไบนารี strip แล้ว / ขนาดติดตั้ง** | **< 2 MB** (`1,698,816 B` / `1.70 MB` macOS arm64 · `1,979,976 B` / `1.98 MB` Linux x86_64, ฟอนต์ Latin + CJK) | **379.40 MB** (`node_modules` + Chrome launcher) | **เล็กกว่า 192×–223×** |
+| **ไบนารี strip แล้ว / ขนาดติดตั้ง** | **< 2 MB** (`1,698,816 B` / `1.70 MB` macOS arm64 · `1,918,232 B` / `1.92 MB` Linux x86_64, ฟอนต์ Latin + CJK) | **379.40 MB** (`node_modules` + Chrome launcher) | **เล็กกว่า 198×–223×** |
 | **ค่ามัธยฐานการเรนเดอร์ SVG แบบเริ่มเย็น (20 รูป)** | **6.64 ms** | **1,283.12 ms** | **เร็วกว่า 188.5×** |
 | **หน่วยความจำสูงสุด RSS (มัธยฐาน / สูงสุด)** | **5.08 MB** / 5.26 MB | **245.72 MB** / 253.43 MB | **ต่ำกว่า 48.4×** |
 | **แบทช์: 20 SVG ในโปรเซสเดียวที่อุ่นเครื่องแล้ว** | **109.1 ms** (5.5 ms/รูป) | **9,151.2 ms** (persistent Chrome) | **เร็วกว่า 83.9×** |

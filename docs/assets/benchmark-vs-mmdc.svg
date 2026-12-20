@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="740" viewBox="0 0 1200 740" role="img" aria-labelledby="title desc">
   <title id="title">grf vs mermaid-cli — 20 Real-World Open-Source Repositories</title>
-  <desc id="desc">grf renders in 6.64 ms vs 1283.12 ms (188.5x faster), installs in &lt; 2 MB (1.70 MB / 1,698,816 B on macOS arm64; 1.98 MB / 1,979,976 B on Linux x86_64) vs 379.40 MB (192x-223x smaller), uses 5.08 MB vs 245.72 MB RSS, scores 60 vs 54 edge crossings, and passes 15/15 verified autofix cases.</desc>
+  <desc id="desc">grf renders in 6.64 ms vs 1283.12 ms (188.5x faster), installs in &lt; 2 MB (1.70 MB / 1,698,816 B on macOS arm64; 1.92 MB / 1,918,232 B on Linux x86_64) vs 379.40 MB (198x-223x smaller), uses 5.08 MB vs 245.72 MB RSS, scores 60 vs 54 edge crossings, and passes 15/15 verified autofix cases.</desc>
   <style>
     :root {
       --bg: #f7f7f5; --panel: #ffffff; --panel-edge: #d8dce3; --track: #ebedf2;
@@ -55,7 +55,7 @@
     <rect x="416" y="96" width="368" height="286" rx="16" fill="var(--panel)" stroke="var(--panel-edge)" stroke-width="1.5"/>
     <text x="436" y="128" class="ctitle">2 · Install Footprint</text>
     <rect x="642" y="109" width="124" height="25" rx="12.5" class="pill-bg"/>
-    <text x="704.0" y="126" text-anchor="middle" class="pill-txt">192–223× smaller</text>
+    <text x="704.0" y="126" text-anchor="middle" class="pill-txt">198–223× smaller</text>
     <text x="436" y="172" class="lbl">mermaid-cli (node_modules + launcher)</text>
     <text x="764" y="172" text-anchor="end" class="val bar-bad-txt">379.40 MB</text>
     <rect x="436" y="181" width="328" height="14" rx="7" fill="var(--track)"/>
@@ -64,8 +64,8 @@
     <text x="764" y="238" text-anchor="end" class="val bar-good-txt">1.70 MB</text>
     <rect x="436" y="247" width="328" height="14" rx="7" fill="var(--track)"/>
     <rect x="436" y="247" width="8" height="14" rx="7" class="bar-good"/>
-    <text x="436" y="304" class="big mono">192–223× smaller</text>
-    <text x="436" y="364" class="foot">1.70 MB (1,698,816 B) macOS · 1.98 MB (1,979,976 B) Linux</text>
+    <text x="436" y="304" class="big mono">198–223× smaller</text>
+    <text x="436" y="364" class="foot">1.70 MB (1,698,816 B) macOS · 1.92 MB (1,918,232 B) Linux</text>
   </g>
   <g>
     <rect x="804" y="96" width="368" height="286" rx="16" fill="var(--panel)" stroke="var(--panel-edge)" stroke-width="1.5"/>

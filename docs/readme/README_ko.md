@@ -6,7 +6,7 @@
 
 # grf: 순수 Rust Mermaid 레이아웃, 렌더링 및 Lint 엔진
 
-`< 2 MB` 순수 Rust, 무GPU Mermaid 순서도 레이아웃, SVG/PNG 렌더러 및 기하+WCAG 린트 엔진 — `mermaid-cli`(Chromium) 대비 **188배 빠르고** **192–223배 작으며**, **22가지 디자이너급 테마**와 AI 에이전트를 위한 검증된 **`--autofix`**를 제공합니다.
+`< 2 MB` 순수 Rust, 무GPU Mermaid 순서도 레이아웃, SVG/PNG 렌더러 및 기하+WCAG 린트 엔진 — `mermaid-cli`(Chromium) 대비 **188배 빠르고** **198–223배 작으며**, **22가지 디자이너급 테마**와 AI 에이전트를 위한 검증된 **`--autofix`**를 제공합니다.
 
 [![Release v0.1.0](../assets/badge-release.svg)](https://github.com/qybaihe/grf/releases) [![Engine: Pure Rust · < 2 MB](../assets/badge-engine.svg)](#benchmark) [![Themes: 22 WCAG AA](../assets/badge-themes.svg)](#theme-gallery) [![Agents: CLI + WASM + MCP + Skill](../assets/badge-agents.svg)](#reference) [![License: MIT OR Apache-2.0](../assets/badge-license.svg)](#license)
 
@@ -68,7 +68,7 @@ $env:GRF_SETUP_ARGS="--setup"; irm https://raw.githubusercontent.com/qybaihe/grf
 ```sh
 cargo install --locked grf
 # From a local checkout:
-cargo build --release   # target/release/grf — 1,698,816 bytes (1.70 MB / 1.62 MiB) stripped on macOS arm64; 1,979,976 bytes (1.98 MB / 1.89 MiB) on Linux x86_64 (< 2 MB)
+cargo build --release   # target/release/grf — 1,698,816 bytes (1.70 MB / 1.62 MiB) stripped on macOS arm64; 1,918,232 bytes (1.92 MB / 1.83 MiB) on Linux x86_64 (< 2 MB)
 ```
 
 ---
@@ -161,7 +161,7 @@ grf lint fixed.mmd --check-semantics original.mmd --preserve-subgraphs
 
 | 지표 | **grf v0.1.0 (순수 Rust)** | `mermaid-cli` 12.2.0 (Chromium + Dagre) | 차이 |
 | --- | ---: | ---: | ---: |
-| **스트립된 바이너리 / 설치 용량** | **< 2 MB** (`1,698,816 B` / `1.70 MB` macOS arm64 · `1,979,976 B` / `1.98 MB` Linux x86_64, 라틴 + CJK 폰트 내장) | **379.40 MB** (`node_modules` + Chrome launcher) | **192–223배 작음** |
+| **스트립된 바이너리 / 설치 용량** | **< 2 MB** (`1,698,816 B` / `1.70 MB` macOS arm64 · `1,918,232 B` / `1.92 MB` Linux x86_64, 라틴 + CJK 폰트 내장) | **379.40 MB** (`node_modules` + Chrome launcher) | **198–223배 작음** |
 | **콜드 스타트 SVG 중앙값 (20개 차트)** | **6.64 ms** | **1,283.12 ms** | **188.5배 빠름** |
 | **최대 RSS (중앙값 / 최대)** | **5.08 MB** / 5.26 MB | **245.72 MB** / 253.43 MB | **48.4배 낮음** |
 | **배치: 단일 웜 프로세스에서 SVG 20개** | **109.1 ms** (5.5 ms/차트) | **9,151.2 ms** (persistent Chrome) | **83.9배 빠름** |

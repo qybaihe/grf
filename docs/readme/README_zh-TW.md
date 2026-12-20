@@ -6,7 +6,7 @@
 
 # grf：純 Rust Mermaid 版面配置、渲染與幾何 Lint 引擎
 
-`< 2 MB` 純 Rust、零 GPU 的 Mermaid 流程圖版面配置、SVG/PNG 渲染與幾何 + WCAG 對比度 Lint 引擎 —— 比 `mermaid-cli`（Chromium）**快 188×**、**體積小 192×–223×**，內建 **22 套設計師級主題**，並為 AI Agent 提供經過語意校驗的 **`--autofix`**。
+`< 2 MB` 純 Rust、零 GPU 的 Mermaid 流程圖版面配置、SVG/PNG 渲染與幾何 + WCAG 對比度 Lint 引擎 —— 比 `mermaid-cli`（Chromium）**快 188×**、**體積小 198×–223×**，內建 **22 套設計師級主題**，並為 AI Agent 提供經過語意校驗的 **`--autofix`**。
 
 [![Release v0.1.0](../assets/badge-release.svg)](https://github.com/qybaihe/grf/releases) [![Engine: Pure Rust · < 2 MB](../assets/badge-engine.svg)](#benchmark) [![Themes: 22 WCAG AA](../assets/badge-themes.svg)](#theme-gallery) [![Agents: CLI + WASM + MCP + Skill](../assets/badge-agents.svg)](#reference) [![License: MIT OR Apache-2.0](../assets/badge-license.svg)](#license)
 
@@ -68,7 +68,7 @@ $env:GRF_SETUP_ARGS="--setup"; irm https://raw.githubusercontent.com/qybaihe/grf
 ```sh
 cargo install --locked grf
 # From a local checkout:
-cargo build --release   # target/release/grf — 1,698,816 bytes (1.70 MB / 1.62 MiB) stripped on macOS arm64; 1,979,976 bytes (1.98 MB / 1.89 MiB) on Linux x86_64 (< 2 MB)
+cargo build --release   # target/release/grf — 1,698,816 bytes (1.70 MB / 1.62 MiB) stripped on macOS arm64; 1,918,232 bytes (1.92 MB / 1.83 MiB) on Linux x86_64 (< 2 MB)
 ```
 
 ---
@@ -161,7 +161,7 @@ grf lint fixed.mmd --check-semantics original.mmd --preserve-subgraphs
 
 | 指標 | **grf v0.1.0 (純 Rust)** | `mermaid-cli` 12.2.0 (Chromium + Dagre) | 對比差異 |
 | --- | ---: | ---: | ---: |
-| **裁剪後二進位檔 / 安裝體積** | **< 2 MB** (`1,698,816 B` / `1.70 MB` macOS arm64 · `1,979,976 B` / `1.98 MB` Linux x86_64, 內建拉丁 + CJK 字型) | **379.40 MB** (`node_modules` + Chrome launcher) | **體積小 192×–223×** |
+| **裁剪後二進位檔 / 安裝體積** | **< 2 MB** (`1,698,816 B` / `1.70 MB` macOS arm64 · `1,918,232 B` / `1.92 MB` Linux x86_64, 內建拉丁 + CJK 字型) | **379.40 MB** (`node_modules` + Chrome launcher) | **體積小 198×–223×** |
 | **冷啟動 SVG 中位耗時（20 張圖）** | **6.64 ms** | **1,283.12 ms** | **快 188.5×** |
 | **峰值記憶體 RSS（中位 / 最大）** | **5.08 MB** / 5.26 MB | **245.72 MB** / 253.43 MB | **降低 48.4×** |
 | **批次渲染：單一進程 20 張 SVG** | **109.1 ms** (5.5 ms/張) | **9,151.2 ms** (persistent Chrome) | **快 83.9×** |

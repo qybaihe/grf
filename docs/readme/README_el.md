@@ -6,7 +6,7 @@
 
 # grf: Διάταξη, απόδοση και lint Mermaid σε καθαρή Rust
 
-Μηχανή διάταξης διαγραμμάτων ροής Mermaid, απόδοσης SVG/PNG και γεωμετρικού + WCAG lint σε καθαρή Rust, χωρίς GPU, μεγέθους `< 2 MB` — **188× ταχύτερη** και **192×–223× μικρότερη** από το `mermaid-cli` (Chromium), με **22 θέματα επιπέδου σχεδιαστή** και επαληθευμένο **`--autofix`** για πράκτορες ΤΝ.
+Μηχανή διάταξης διαγραμμάτων ροής Mermaid, απόδοσης SVG/PNG και γεωμετρικού + WCAG lint σε καθαρή Rust, χωρίς GPU, μεγέθους `< 2 MB` — **188× ταχύτερη** και **198×–223× μικρότερη** από το `mermaid-cli` (Chromium), με **22 θέματα επιπέδου σχεδιαστή** και επαληθευμένο **`--autofix`** για πράκτορες ΤΝ.
 
 [![Release v0.1.0](../assets/badge-release.svg)](https://github.com/qybaihe/grf/releases) [![Engine: Pure Rust · < 2 MB](../assets/badge-engine.svg)](#benchmark) [![Themes: 22 WCAG AA](../assets/badge-themes.svg)](#theme-gallery) [![Agents: CLI + WASM + MCP + Skill](../assets/badge-agents.svg)](#reference) [![License: MIT OR Apache-2.0](../assets/badge-license.svg)](#license)
 
@@ -68,7 +68,7 @@ $env:GRF_SETUP_ARGS="--setup"; irm https://raw.githubusercontent.com/qybaihe/grf
 ```sh
 cargo install --locked grf
 # From a local checkout:
-cargo build --release   # target/release/grf — 1,698,816 bytes (1.70 MB / 1.62 MiB) stripped on macOS arm64; 1,979,976 bytes (1.98 MB / 1.89 MiB) on Linux x86_64 (< 2 MB)
+cargo build --release   # target/release/grf — 1,698,816 bytes (1.70 MB / 1.62 MiB) stripped on macOS arm64; 1,918,232 bytes (1.92 MB / 1.83 MiB) on Linux x86_64 (< 2 MB)
 ```
 
 ---
@@ -161,7 +161,7 @@ grf lint fixed.mmd --check-semantics original.mmd --preserve-subgraphs
 
 | Μετρική | **grf v0.1.0 (Καθαρή Rust)** | `mermaid-cli` 12.2.0 (Chromium + Dagre) | Διαφορά |
 | --- | ---: | ---: | ---: |
-| **Δυαδικό μετά το strip / αποτύπωμα εγκατάστασης** | **< 2 MB** (`1,698,816 B` / `1.70 MB` macOS arm64 · `1,979,976 B` / `1.98 MB` Linux x86_64, γραμματοσειρές Latin + CJK) | **379.40 MB** (`node_modules` + Chrome launcher) | **192×–223× μικρότερο** |
+| **Δυαδικό μετά το strip / αποτύπωμα εγκατάστασης** | **< 2 MB** (`1,698,816 B` / `1.70 MB` macOS arm64 · `1,918,232 B` / `1.92 MB` Linux x86_64, γραμματοσειρές Latin + CJK) | **379.40 MB** (`node_modules` + Chrome launcher) | **198×–223× μικρότερο** |
 | **Διάμεσος ψυχρής εκκίνησης SVG (20 διαγράμματα)** | **6.64 ms** | **1,283.12 ms** | **188.5× ταχύτερο** |
 | **Μέγιστη RSS (διάμεσος / μέγ.)** | **5.08 MB** / 5.26 MB | **245.72 MB** / 253.43 MB | **48.4× χαμηλότερη** |
 | **Ομαδικά: 20 SVG σε μία θερμή διεργασία** | **109.1 ms** (5.5 ms/διάγραμμα) | **9,151.2 ms** (persistent Chrome) | **83.9× ταχύτερο** |

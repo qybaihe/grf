@@ -6,7 +6,7 @@
 
 # grf: Layout, renderização e lint de Mermaid em Rust puro
 
-Motor de layout de fluxogramas Mermaid, renderizador SVG/PNG e lint geométrico + WCAG em Rust puro, sem GPU e com `< 2 MB` — **188× mais rápido** e **192×–223× menor** que o `mermaid-cli` (Chromium), com **22 temas de nível profissional** e **`--autofix`** verificado para agentes de IA.
+Motor de layout de fluxogramas Mermaid, renderizador SVG/PNG e lint geométrico + WCAG em Rust puro, sem GPU e com `< 2 MB` — **188× mais rápido** e **198×–223× menor** que o `mermaid-cli` (Chromium), com **22 temas de nível profissional** e **`--autofix`** verificado para agentes de IA.
 
 [![Release v0.1.0](../assets/badge-release.svg)](https://github.com/qybaihe/grf/releases) [![Engine: Pure Rust · < 2 MB](../assets/badge-engine.svg)](#benchmark) [![Themes: 22 WCAG AA](../assets/badge-themes.svg)](#theme-gallery) [![Agents: CLI + WASM + MCP + Skill](../assets/badge-agents.svg)](#reference) [![License: MIT OR Apache-2.0](../assets/badge-license.svg)](#license)
 
@@ -68,7 +68,7 @@ Ou baixe um binário pré-compilado em [Releases](https://github.com/qybaihe/grf
 ```sh
 cargo install --locked grf
 # From a local checkout:
-cargo build --release   # target/release/grf — 1,698,816 bytes (1.70 MB / 1.62 MiB) stripped on macOS arm64; 1,979,976 bytes (1.98 MB / 1.89 MiB) on Linux x86_64 (< 2 MB)
+cargo build --release   # target/release/grf — 1,698,816 bytes (1.70 MB / 1.62 MiB) stripped on macOS arm64; 1,918,232 bytes (1.92 MB / 1.83 MiB) on Linux x86_64 (< 2 MB)
 ```
 
 ---
@@ -161,7 +161,7 @@ Medido em **20 fluxogramas Mermaid complexos extraídos literalmente de 20 repos
 
 | Métrica | **grf v0.1.0 (Rust puro)** | `mermaid-cli` 12.2.0 (Chromium + Dagre) | Diferença |
 | --- | ---: | ---: | ---: |
-| **Binário strippado / tamanho da instalação** | **< 2 MB** (`1,698,816 B` / `1.70 MB` macOS arm64 · `1,979,976 B` / `1.98 MB` Linux x86_64, fontes Latin + CJK) | **379.40 MB** (`node_modules` + Chrome launcher) | **192×–223× menor** |
+| **Binário strippado / tamanho da instalação** | **< 2 MB** (`1,698,816 B` / `1.70 MB` macOS arm64 · `1,918,232 B` / `1.92 MB` Linux x86_64, fontes Latin + CJK) | **379.40 MB** (`node_modules` + Chrome launcher) | **198×–223× menor** |
 | **Mediana de inicialização a frio SVG (20 gráficos)** | **6.64 ms** | **1,283.12 ms** | **188.5× mais rápido** |
 | **RSS de pico (mediana / máx.)** | **5.08 MB** / 5.26 MB | **245.72 MB** / 253.43 MB | **48.4× menor** |
 | **Lote: 20 SVGs em um único processo aquecido** | **109.1 ms** (5.5 ms/gráfico) | **9,151.2 ms** (persistent Chrome) | **83.9× mais rápido** |

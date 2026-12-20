@@ -6,7 +6,7 @@
 
 # grf: компоновка, рендеринг и линтинг Mermaid на чистом Rust
 
-Движок компоновки блок-схем Mermaid, рендеринга SVG/PNG и проверки геометрии и контраста WCAG на чистом Rust без GPU размером `< 2 MB` — в **188× быстрее** и в **192×–223× меньше**, чем `mermaid-cli` (Chromium), с **22 дизайнерскими темами** и проверенным **`--autofix`** для ИИ-агентов.
+Движок компоновки блок-схем Mermaid, рендеринга SVG/PNG и проверки геометрии и контраста WCAG на чистом Rust без GPU размером `< 2 MB` — в **188× быстрее** и в **198×–223× меньше**, чем `mermaid-cli` (Chromium), с **22 дизайнерскими темами** и проверенным **`--autofix`** для ИИ-агентов.
 
 [![Release v0.1.0](../assets/badge-release.svg)](https://github.com/qybaihe/grf/releases) [![Engine: Pure Rust · < 2 MB](../assets/badge-engine.svg)](#benchmark) [![Themes: 22 WCAG AA](../assets/badge-themes.svg)](#theme-gallery) [![Agents: CLI + WASM + MCP + Skill](../assets/badge-agents.svg)](#reference) [![License: MIT OR Apache-2.0](../assets/badge-license.svg)](#license)
 
@@ -68,7 +68,7 @@ $env:GRF_SETUP_ARGS="--setup"; irm https://raw.githubusercontent.com/qybaihe/grf
 ```sh
 cargo install --locked grf
 # From a local checkout:
-cargo build --release   # target/release/grf — 1,698,816 bytes (1.70 MB / 1.62 MiB) stripped on macOS arm64; 1,979,976 bytes (1.98 MB / 1.89 MiB) on Linux x86_64 (< 2 MB)
+cargo build --release   # target/release/grf — 1,698,816 bytes (1.70 MB / 1.62 MiB) stripped on macOS arm64; 1,918,232 bytes (1.92 MB / 1.83 MiB) on Linux x86_64 (< 2 MB)
 ```
 
 ---
@@ -161,7 +161,7 @@ grf lint fixed.mmd --check-semantics original.mmd --preserve-subgraphs
 
 | Метрика | **grf v0.1.0 (Чистый Rust)** | `mermaid-cli` 12.2.0 (Chromium + Dagre) | Разница |
 | --- | ---: | ---: | ---: |
-| **Бинарник после strip / размер установки** | **< 2 MB** (`1,698,816 B` / `1.70 MB` macOS arm64 · `1,979,976 B` / `1.98 MB` Linux x86_64, шрифты Latin + CJK) | **379.40 MB** (`node_modules` + Chrome launcher) | **В 192×–223× меньше** |
+| **Бинарник после strip / размер установки** | **< 2 MB** (`1,698,816 B` / `1.70 MB` macOS arm64 · `1,918,232 B` / `1.92 MB` Linux x86_64, шрифты Latin + CJK) | **379.40 MB** (`node_modules` + Chrome launcher) | **В 198×–223× меньше** |
 | **Медианный холодный старт SVG (20 схем)** | **6.64 ms** | **1,283.12 ms** | **В 188.5× быстрее** |
 | **Пиковый RSS (медиана / макс.)** | **5.08 MB** / 5.26 MB | **245.72 MB** / 253.43 MB | **В 48.4× ниже** |
 | **Пакетная обработка: 20 SVG в одном процессе** | **109.1 ms** (5.5 ms/схему) | **9,151.2 ms** (persistent Chrome) | **В 83.9× быстрее** |
