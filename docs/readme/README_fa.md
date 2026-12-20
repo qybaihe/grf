@@ -6,9 +6,9 @@
 
 # grf: موتور چیدمان، رندر و بررسی Mermaid با Rust خالص
 
-موتور چیدمان فلوچارت‌های Mermaid، رندر SVG/PNG و بررسی هندسی + کنتراست WCAG با Rust خالص، بدون نیاز به GPU و با حجم `< 1.9 MB` — **188× سریع‌تر** و **200× کوچک‌تر** از `mermaid-cli` (Chromium)، همراه با **22 پوسته در سطح طراحی حرفه‌ای** و قابلیت **`--autofix`** تأییدشده برای ایجنت‌های هوش مصنوعی.
+موتور چیدمان فلوچارت‌های Mermaid، رندر SVG/PNG و بررسی هندسی + کنتراست WCAG با Rust خالص، بدون نیاز به GPU و با حجم `< 2 MB` — **188× سریع‌تر** و **192× کوچک‌تر** از `mermaid-cli` (Chromium)، همراه با **22 پوسته در سطح طراحی حرفه‌ای** و قابلیت **`--autofix`** تأییدشده برای ایجنت‌های هوش مصنوعی.
 
-[![Release v0.1.0](../assets/badge-release.svg)](https://github.com/qybaihe/grf/releases) [![Engine: Pure Rust · 1.89 MB](../assets/badge-engine.svg)](#benchmark) [![Themes: 22 WCAG AA](../assets/badge-themes.svg)](#theme-gallery) [![Agents: CLI + WASM + MCP + Skill](../assets/badge-agents.svg)](#reference) [![License: MIT OR Apache-2.0](../assets/badge-license.svg)](#license)
+[![Release v0.1.0](../assets/badge-release.svg)](https://github.com/qybaihe/grf/releases) [![Engine: Pure Rust · 1.98 MB](../assets/badge-engine.svg)](#benchmark) [![Themes: 22 WCAG AA](../assets/badge-themes.svg)](#theme-gallery) [![Agents: CLI + WASM + MCP + Skill](../assets/badge-agents.svg)](#reference) [![License: MIT OR Apache-2.0](../assets/badge-license.svg)](#license)
 
 **[وب‌سایت رسمی](https://qybaihe.github.io/grf/) · [کاوشگر تعاملی پوسته‌ها](https://qybaihe.github.io/grf/#themes) · [راهنمای ایجنت و MCP](https://github.com/qybaihe/grf/blob/main/docs/mcp.md) · [گزارش بنچمارک](../../benches/RESULTS.md)**
 
@@ -84,7 +84,7 @@ $env:GRF_SETUP_ARGS="--setup"; irm https://raw.githubusercontent.com/qybaihe/grf
 ```sh
 cargo install --locked grf
 # From a local checkout:
-cargo build --release   # target/release/grf — 1,894,032 bytes stripped (arm64-apple-darwin)
+cargo build --release   # target/release/grf — 1,979,424 bytes (1.98 MB / 1.89 MiB) stripped (arm64-apple-darwin)
 ```
 
 </div>
@@ -187,7 +187,7 @@ grf lint fixed.mmd --check-semantics original.mmd --preserve-subgraphs
 
 | معیار | **grf v0.1.0 (Rust خالص)** | `mermaid-cli` 12.2.0 (Chromium + Dagre) | تفاوت |
 | --- | ---: | ---: | ---: |
-| **باینری strip شده / حجم نصب** | **1.89 MB** (`1,894,032 B`, قلم‌های لاتین + CJK) | **379.40 MB** (`node_modules` + Chrome launcher) | **200× کوچک‌تر** |
+| **باینری strip شده / حجم نصب** | **1.98 MB** (`1,979,424 B`, قلم‌های لاتین + CJK) | **379.40 MB** (`node_modules` + Chrome launcher) | **192× کوچک‌تر** |
 | **میانه شروع سرد SVG (20 نمودار)** | **6.64 ms** | **1,283.12 ms** | **188.5× سریع‌تر** |
 | **حداکثر RSS (میانه / بیشینه)** | **5.08 MB** / 5.26 MB | **245.72 MB** / 253.43 MB | **48.4× کمتر** |
 | **دسته‌ای: 20 SVG در یک فرایند گرم** | **109.1 ms** (5.5 ms/نمودار) | **9,151.2 ms** (persistent Chrome) | **83.9× سریع‌تر** |

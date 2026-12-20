@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>grf — Pure-Rust Mermaid Layout, Rendering &amp; Lint</title>
-  <meta name="description" content="Deterministic, zero-GPU, pure-Rust Mermaid flowchart layout, SVG/PNG renderer & geometry+WCAG lint engine. 188x faster and 200x smaller than mermaid-cli, with 22 WCAG AA themes and verified --autofix for AI agents." />
+  <meta name="description" content="Deterministic, zero-GPU, pure-Rust Mermaid flowchart layout, SVG/PNG renderer & geometry+WCAG lint engine. 188x faster and 192x smaller than mermaid-cli, with 22 WCAG AA themes and verified --autofix for AI agents." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 88 88'%3E%3Cpath fill='%23bf4520' d='M44 5 65 24 44 43 23 24Z'/%3E%3Crect x='8' y='60' width='34' height='23' rx='5.5' fill='%23242d40'/%3E%3Crect x='47' y='60' width='33' height='23' rx='11.5' fill='%234f5d75'/%3E%3C/svg%3E" />
   <style>
     :root {
@@ -235,16 +235,16 @@
 
   <main id="top" class="wrap">
     <section class="hero">
-      <div class="eyebrow">Pure Rust · Zero Chromium · Zero GPU · &lt; 1.9 MB</div>
+      <div class="eyebrow">Pure Rust · Zero Chromium · Zero GPU · &lt; 2 MB</div>
       <h1>Mermaid flowcharts,<br /><span>reimagined in pure Rust.</span></h1>
       <p class="hero-lead">
         Deterministic layout, standalone SVG/PNG rendering, and geometry + WCAG contrast lint in a single
-        <strong>1.89 MB</strong> binary — <strong>188× faster</strong> and <strong>200× smaller</strong> than
+        <strong>1.98 MB</strong> binary — <strong>188× faster</strong> and <strong>192× smaller</strong> than
         <code>mermaid-cli</code>, with <strong>22 designer-grade themes</strong> and verified <code>--autofix</code> for AI agents.
       </p>
       <div class="metric-pills">
         <div class="metric-pill"><b>6.64 ms</b><span>median cold-start SVG</span></div>
-        <div class="metric-pill"><b>1.89 MB</b><span>stripped binary + CJK fonts</span></div>
+        <div class="metric-pill"><b>1.98 MB</b><span>stripped binary + CJK fonts</span></div>
         <div class="metric-pill"><b>22 presets</b><span>4 families · all WCAG AA</span></div>
         <div class="metric-pill"><b>15 / 15</b><span>verified --autofix semantics</span></div>
         <div class="metric-pill"><b>Native == WASM</b><span>byte-identical output</span></div>
@@ -966,7 +966,7 @@
       </div>
       <div class="bench-svg"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="auto" viewBox="0 0 1200 740" role="img" aria-labelledby="title desc">
   <title id="web-bench-title">grf vs mermaid-cli — 20 Real-World Open-Source Repositories</title>
-  <desc id="web-bench-desc">grf renders in 6.64 ms vs 1283.12 ms (188.5x faster), installs in 1.89 MB vs 379.40 MB (200x smaller), uses 5.08 MB vs 245.72 MB RSS, scores 60 vs 54 edge crossings, and passes 15/15 verified autofix cases.</desc>
+  <desc id="web-bench-desc">grf renders in 6.64 ms vs 1283.12 ms (188.5x faster), installs in 1.98 MB vs 379.40 MB (192x smaller), uses 5.08 MB vs 245.72 MB RSS, scores 60 vs 54 edge crossings, and passes 15/15 verified autofix cases.</desc>
   <style>
     :root {
       --bg: #f7f7f5; --panel: #ffffff; --panel-edge: #d8dce3; --track: #ebedf2;
@@ -1021,17 +1021,17 @@
     <rect x="416" y="96" width="368" height="286" rx="16" fill="var(--panel)" stroke="var(--panel-edge)" stroke-width="1.5"/>
     <text x="436" y="128" class="ctitle">2 · Install Footprint</text>
     <rect x="670" y="109" width="96" height="25" rx="12.5" class="pill-bg"/>
-    <text x="718.0" y="126" text-anchor="middle" class="pill-txt">200× smaller</text>
+    <text x="718.0" y="126" text-anchor="middle" class="pill-txt">192× smaller</text>
     <text x="436" y="172" class="lbl">mermaid-cli (node_modules + launcher)</text>
     <text x="764" y="172" text-anchor="end" class="val bar-bad-txt">379.40 MB</text>
     <rect x="436" y="181" width="328" height="14" rx="7" fill="var(--track)"/>
     <rect x="436" y="181" width="328" height="14" rx="7" class="bar-bad"/>
     <text x="436" y="238" class="lbl-good">grf (stripped, Latin + CJK fonts)</text>
-    <text x="764" y="238" text-anchor="end" class="val bar-good-txt">1.89 MB</text>
+    <text x="764" y="238" text-anchor="end" class="val bar-good-txt">1.98 MB</text>
     <rect x="436" y="247" width="328" height="14" rx="7" fill="var(--track)"/>
     <rect x="436" y="247" width="8" height="14" rx="7" class="bar-good"/>
-    <text x="436" y="304" class="big mono">200× smaller</text>
-    <text x="436" y="364" class="foot">1,894,032 B stripped static binary · 0 C deps · 0 browser</text>
+    <text x="436" y="304" class="big mono">192× smaller</text>
+    <text x="436" y="364" class="foot">1,979,424 B (1.89 MiB) stripped binary · 0 C deps · 0 browser</text>
   </g>
   <g>
     <rect x="804" y="96" width="368" height="286" rx="16" fill="var(--panel)" stroke="var(--panel-edge)" stroke-width="1.5"/>
@@ -1089,7 +1089,7 @@
 </svg></div>
       <div class="cards-4">
         <div class="kpi"><div class="k-label">Cold-start speedup</div><div class="k-val">188.5×</div><div class="k-sub">6.64 ms vs 1,283.12 ms median</div></div>
-        <div class="kpi"><div class="k-label">Install footprint</div><div class="k-val">200×</div><div class="k-sub">1.89 MB vs 379.40 MB smaller</div></div>
+        <div class="kpi"><div class="k-label">Install footprint</div><div class="k-val">192×</div><div class="k-sub">1.98 MB vs 379.40 MB smaller</div></div>
         <div class="kpi"><div class="k-label">Peak memory (RSS)</div><div class="k-val">48.4×</div><div class="k-sub">5.08 MB vs 245.72 MB median</div></div>
         <div class="kpi"><div class="k-label">SVG edge crossings</div><div class="k-val">60 vs 54</div><div class="k-sub">−80% vs Phase 1B (298) · 12/20 zero-crossing</div></div>
       </div>

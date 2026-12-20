@@ -6,9 +6,9 @@
 
 # grf: ശുദ്ധ Rust-ൽ Mermaid ലേഔട്ട്, റെൻഡറിംഗ് & ലിന്റ് എഞ്ചിൻ
 
-GPU ഇല്ലാതെ പ്രവർത്തിക്കുന്ന `< 1.9 MB` വലുപ്പമുള്ള ശുദ്ധ Rust Mermaid ഫ്ലോചാർട്ട് ലേഔട്ട്, SVG/PNG റെൻഡറർ, ജ്യാമിതി + WCAG ലിന്റ് എഞ്ചിൻ — `mermaid-cli` (Chromium)-നേക്കാൾ **188× വേഗതയേറിയതും** **200× ചെറുതും**, **22 ഡിസൈനർ-ഗ്രേഡ് തീമുകളും** AI ഏജന്റുകൾക്കായി പരിശോധിച്ചുറപ്പിച്ച **`--autofix`**-ഉം സഹിതം.
+GPU ഇല്ലാതെ പ്രവർത്തിക്കുന്ന `< 2 MB` വലുപ്പമുള്ള ശുദ്ധ Rust Mermaid ഫ്ലോചാർട്ട് ലേഔട്ട്, SVG/PNG റെൻഡറർ, ജ്യാമിതി + WCAG ലിന്റ് എഞ്ചിൻ — `mermaid-cli` (Chromium)-നേക്കാൾ **188× വേഗതയേറിയതും** **192× ചെറുതും**, **22 ഡിസൈനർ-ഗ്രേഡ് തീമുകളും** AI ഏജന്റുകൾക്കായി പരിശോധിച്ചുറപ്പിച്ച **`--autofix`**-ഉം സഹിതം.
 
-[![Release v0.1.0](../assets/badge-release.svg)](https://github.com/qybaihe/grf/releases) [![Engine: Pure Rust · 1.89 MB](../assets/badge-engine.svg)](#benchmark) [![Themes: 22 WCAG AA](../assets/badge-themes.svg)](#theme-gallery) [![Agents: CLI + WASM + MCP + Skill](../assets/badge-agents.svg)](#reference) [![License: MIT OR Apache-2.0](../assets/badge-license.svg)](#license)
+[![Release v0.1.0](../assets/badge-release.svg)](https://github.com/qybaihe/grf/releases) [![Engine: Pure Rust · 1.98 MB](../assets/badge-engine.svg)](#benchmark) [![Themes: 22 WCAG AA](../assets/badge-themes.svg)](#theme-gallery) [![Agents: CLI + WASM + MCP + Skill](../assets/badge-agents.svg)](#reference) [![License: MIT OR Apache-2.0](../assets/badge-license.svg)](#license)
 
 **[ഔദ്യോഗിക വെബ്സൈറ്റ്](https://qybaihe.github.io/grf/) · [ഇന്ററാക്ടീവ് തീം എക്സ്പ്ലോറർ](https://qybaihe.github.io/grf/#themes) · [ഏജന്റ് & MCP ഗൈഡ്](https://github.com/qybaihe/grf/blob/main/docs/mcp.md) · [ബെഞ്ച്മാർക്ക് റിപ്പോർട്ട്](../../benches/RESULTS.md)**
 
@@ -68,7 +68,7 @@ $env:GRF_SETUP_ARGS="--setup"; irm https://raw.githubusercontent.com/qybaihe/grf
 ```sh
 cargo install --locked grf
 # From a local checkout:
-cargo build --release   # target/release/grf — 1,894,032 bytes stripped (arm64-apple-darwin)
+cargo build --release   # target/release/grf — 1,979,424 bytes (1.98 MB / 1.89 MiB) stripped (arm64-apple-darwin)
 ```
 
 ---
@@ -161,7 +161,7 @@ grf lint fixed.mmd --check-semantics original.mmd --preserve-subgraphs
 
 | അളവ് | **grf v0.1.0 (ശുദ്ധ Rust)** | `mermaid-cli` 12.2.0 (Chromium + Dagre) | വ്യത്യാസം |
 | --- | ---: | ---: | ---: |
-| **സ്ട്രിപ്പ് ചെയ്ത ബൈനറി / ഇൻസ്റ്റാൾ വലുപ്പം** | **1.89 MB** (`1,894,032 B`, ലാറ്റിൻ + CJK ഫോണ്ടുകൾ) | **379.40 MB** (`node_modules` + Chrome launcher) | **200× ചെറുത്** |
+| **സ്ട്രിപ്പ് ചെയ്ത ബൈനറി / ഇൻസ്റ്റാൾ വലുപ്പം** | **1.98 MB** (`1,979,424 B`, ലാറ്റിൻ + CJK ഫോണ്ടുകൾ) | **379.40 MB** (`node_modules` + Chrome launcher) | **192× ചെറുത്** |
 | **മീഡിയൻ കോൾഡ്-സ്റ്റാർട്ട് SVG (20 ചാർട്ടുകൾ)** | **6.64 ms** | **1,283.12 ms** | **188.5× വേഗത** |
 | **പീക്ക് RSS (മീഡിയൻ / പരമാവധി)** | **5.08 MB** / 5.26 MB | **245.72 MB** / 253.43 MB | **48.4× കുറവ്** |
 | **ബാച്ച്: ഒറ്റ വാം പ്രോസസ്സിൽ 20 SVG** | **109.1 ms** (5.5 ms/ചാർട്ട്) | **9,151.2 ms** (persistent Chrome) | **83.9× വേഗത** |

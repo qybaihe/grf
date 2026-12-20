@@ -6,9 +6,9 @@
 
 # grf: Pure-Rust Mermaid Layout, Rendering & Lint
 
-`< 1.9 MB` pure-Rust, zero-GPU Mermaid flowchart layout, SVG/PNG renderer & geometry+WCAG lint engine — **188× faster** and **200× smaller** than `mermaid-cli` (Chromium), with **22 designer-grade themes** and verified **`--autofix`** for AI agents.
+`< 2 MB` pure-Rust, zero-GPU Mermaid flowchart layout, SVG/PNG renderer & geometry+WCAG lint engine — **188× faster** and **192× smaller** than `mermaid-cli` (Chromium), with **22 designer-grade themes** and verified **`--autofix`** for AI agents.
 
-[![Release v0.1.0](docs/assets/badge-release.svg)](https://github.com/qybaihe/grf/releases) [![Engine: Pure Rust · 1.89 MB](docs/assets/badge-engine.svg)](#benchmark) [![Themes: 22 WCAG AA](docs/assets/badge-themes.svg)](#theme-gallery) [![Agents: CLI + WASM + MCP + Skill](docs/assets/badge-agents.svg)](#reference) [![License: MIT OR Apache-2.0](docs/assets/badge-license.svg)](#license)
+[![Release v0.1.0](docs/assets/badge-release.svg)](https://github.com/qybaihe/grf/releases) [![Engine: Pure Rust · 1.98 MB](docs/assets/badge-engine.svg)](#benchmark) [![Themes: 22 WCAG AA](docs/assets/badge-themes.svg)](#theme-gallery) [![Agents: CLI + WASM + MCP + Skill](docs/assets/badge-agents.svg)](#reference) [![License: MIT OR Apache-2.0](docs/assets/badge-license.svg)](#license)
 
 **[Official Website](https://qybaihe.github.io/grf/) · [Interactive Theme Explorer](https://qybaihe.github.io/grf/#themes) · [Agent & MCP Guide](https://github.com/qybaihe/grf/blob/main/docs/mcp.md) · [Benchmark Report](benches/RESULTS.md)**
 
@@ -68,7 +68,7 @@ Or download a prebuilt binary from [Releases](https://github.com/qybaihe/grf/rel
 ```sh
 cargo install --locked grf
 # From a local checkout:
-cargo build --release   # target/release/grf — 1,894,032 bytes stripped (arm64-apple-darwin)
+cargo build --release   # target/release/grf — 1,979,424 bytes (1.98 MB / 1.89 MiB) stripped (arm64-apple-darwin)
 ```
 
 ---
@@ -161,7 +161,7 @@ Measured on **20 complex Mermaid flowcharts extracted verbatim from 20 permissiv
 
 | Metric | **grf v0.1.0 (Pure Rust)** | `mermaid-cli` 12.2.0 (Chromium + Dagre) | Delta |
 | --- | ---: | ---: | ---: |
-| **Stripped binary / install footprint** | **1.89 MB** (`1,894,032 B`, Latin + CJK fonts) | **379.40 MB** (`node_modules` + Chrome launcher) | **200× smaller** |
+| **Stripped binary / install footprint** | **1.98 MB** (`1,979,424 B` / `1.89 MiB`, Latin + CJK fonts) | **379.40 MB** (`node_modules` + Chrome launcher) | **192× smaller** |
 | **Median cold-start SVG (20 charts)** | **6.64 ms** | **1,283.12 ms** | **188.5× faster** |
 | **Peak RSS (median / max)** | **5.08 MB** / 5.26 MB | **245.72 MB** / 253.43 MB | **48.4× lower** |
 | **Batch: 20 SVGs in one warm process** | **109.1 ms** (5.5 ms/chart) | **9,151.2 ms** (persistent Chrome) | **83.9× faster** |

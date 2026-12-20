@@ -6,9 +6,9 @@
 
 # grf：Pure Rust 製 Mermaid レイアウト・レンダリング・Lint エンジン
 
-`< 1.9 MB` の Pure Rust・GPU 不要な Mermaid フローチャートのレイアウト、SVG/PNG レンダラー、ジオメトリ＋WCAG Lint エンジン —— `mermaid-cli`（Chromium）比で **188× 高速**・**200× 小型**。**22 種類のデザイナーグレードのテーマ**と、AI エージェント向けの検証済み **`--autofix`** を搭載。
+`< 2 MB` の Pure Rust・GPU 不要な Mermaid フローチャートのレイアウト、SVG/PNG レンダラー、ジオメトリ＋WCAG Lint エンジン —— `mermaid-cli`（Chromium）比で **188× 高速**・**192× 小型**。**22 種類のデザイナーグレードのテーマ**と、AI エージェント向けの検証済み **`--autofix`** を搭載。
 
-[![Release v0.1.0](../assets/badge-release.svg)](https://github.com/qybaihe/grf/releases) [![Engine: Pure Rust · 1.89 MB](../assets/badge-engine.svg)](#benchmark) [![Themes: 22 WCAG AA](../assets/badge-themes.svg)](#theme-gallery) [![Agents: CLI + WASM + MCP + Skill](../assets/badge-agents.svg)](#reference) [![License: MIT OR Apache-2.0](../assets/badge-license.svg)](#license)
+[![Release v0.1.0](../assets/badge-release.svg)](https://github.com/qybaihe/grf/releases) [![Engine: Pure Rust · 1.98 MB](../assets/badge-engine.svg)](#benchmark) [![Themes: 22 WCAG AA](../assets/badge-themes.svg)](#theme-gallery) [![Agents: CLI + WASM + MCP + Skill](../assets/badge-agents.svg)](#reference) [![License: MIT OR Apache-2.0](../assets/badge-license.svg)](#license)
 
 **[公式サイト](https://qybaihe.github.io/grf/) · [インタラクティブ・テーマエクスプローラー](https://qybaihe.github.io/grf/#themes) · [Agent & MCP ガイド](https://github.com/qybaihe/grf/blob/main/docs/mcp.md) · [ベンチマークレポート](../../benches/RESULTS.md)**
 
@@ -68,7 +68,7 @@ $env:GRF_SETUP_ARGS="--setup"; irm https://raw.githubusercontent.com/qybaihe/grf
 ```sh
 cargo install --locked grf
 # From a local checkout:
-cargo build --release   # target/release/grf — 1,894,032 bytes stripped (arm64-apple-darwin)
+cargo build --release   # target/release/grf — 1,979,424 bytes (1.98 MB / 1.89 MiB) stripped (arm64-apple-darwin)
 ```
 
 ---
@@ -161,7 +161,7 @@ grf lint fixed.mmd --check-semantics original.mmd --preserve-subgraphs
 
 | 指標 | **grf v0.1.0 (Pure Rust)** | `mermaid-cli` 12.2.0 (Chromium + Dagre) | 差分 |
 | --- | ---: | ---: | ---: |
-| **strip 済みバイナリ / インストール容量** | **1.89 MB** (`1,894,032 B`, ラテン＋CJK フォント内蔵) | **379.40 MB** (`node_modules` + Chrome launcher) | **200× 小型** |
+| **strip 済みバイナリ / インストール容量** | **1.98 MB** (`1,979,424 B`, ラテン＋CJK フォント内蔵) | **379.40 MB** (`node_modules` + Chrome launcher) | **192× 小型** |
 | **コールドスタート SVG 中央値（20 チャート）** | **6.64 ms** | **1,283.12 ms** | **188.5× 高速** |
 | **ピーク RSS（中央値 / 最大）** | **5.08 MB** / 5.26 MB | **245.72 MB** / 253.43 MB | **48.4× 低減** |
 | **バッチ：単一ウォームプロセスで 20 SVG** | **109.1 ms** (5.5 ms/チャート) | **9,151.2 ms** (persistent Chrome) | **83.9× 高速** |

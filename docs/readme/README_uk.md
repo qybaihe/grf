@@ -6,9 +6,9 @@
 
 # grf: компонування, рендеринг і лінтинг Mermaid на чистому Rust
 
-Рушій компонування блок-схем Mermaid, рендерингу SVG/PNG і перевірки геометрії та контрасту WCAG на чистому Rust без GPU розміром `< 1.9 MB` — у **188× швидший** і в **200× менший**, ніж `mermaid-cli` (Chromium), із **22 дизайнерськими темами** та перевіреним **`--autofix`** для ШІ-агентів.
+Рушій компонування блок-схем Mermaid, рендерингу SVG/PNG і перевірки геометрії та контрасту WCAG на чистому Rust без GPU розміром `< 2 MB` — у **188× швидший** і в **192× менший**, ніж `mermaid-cli` (Chromium), із **22 дизайнерськими темами** та перевіреним **`--autofix`** для ШІ-агентів.
 
-[![Release v0.1.0](../assets/badge-release.svg)](https://github.com/qybaihe/grf/releases) [![Engine: Pure Rust · 1.89 MB](../assets/badge-engine.svg)](#benchmark) [![Themes: 22 WCAG AA](../assets/badge-themes.svg)](#theme-gallery) [![Agents: CLI + WASM + MCP + Skill](../assets/badge-agents.svg)](#reference) [![License: MIT OR Apache-2.0](../assets/badge-license.svg)](#license)
+[![Release v0.1.0](../assets/badge-release.svg)](https://github.com/qybaihe/grf/releases) [![Engine: Pure Rust · 1.98 MB](../assets/badge-engine.svg)](#benchmark) [![Themes: 22 WCAG AA](../assets/badge-themes.svg)](#theme-gallery) [![Agents: CLI + WASM + MCP + Skill](../assets/badge-agents.svg)](#reference) [![License: MIT OR Apache-2.0](../assets/badge-license.svg)](#license)
 
 **[Офіційний сайт](https://qybaihe.github.io/grf/) · [Інтерактивний оглядач тем](https://qybaihe.github.io/grf/#themes) · [Посібник з Agent і MCP](https://github.com/qybaihe/grf/blob/main/docs/mcp.md) · [Звіт про бенчмарки](../../benches/RESULTS.md)**
 
@@ -68,7 +68,7 @@ $env:GRF_SETUP_ARGS="--setup"; irm https://raw.githubusercontent.com/qybaihe/grf
 ```sh
 cargo install --locked grf
 # From a local checkout:
-cargo build --release   # target/release/grf — 1,894,032 bytes stripped (arm64-apple-darwin)
+cargo build --release   # target/release/grf — 1,979,424 bytes (1.98 MB / 1.89 MiB) stripped (arm64-apple-darwin)
 ```
 
 ---
@@ -161,7 +161,7 @@ grf lint fixed.mmd --check-semantics original.mmd --preserve-subgraphs
 
 | Метрика | **grf v0.1.0 (Чистий Rust)** | `mermaid-cli` 12.2.0 (Chromium + Dagre) | Різниця |
 | --- | ---: | ---: | ---: |
-| **Бінарник після strip / розмір встановлення** | **1.89 MB** (`1,894,032 B`, шрифти Latin + CJK) | **379.40 MB** (`node_modules` + Chrome launcher) | **У 200× менший** |
+| **Бінарник після strip / розмір встановлення** | **1.98 MB** (`1,979,424 B`, шрифти Latin + CJK) | **379.40 MB** (`node_modules` + Chrome launcher) | **У 192× менший** |
 | **Медіанний холодний старт SVG (20 схем)** | **6.64 ms** | **1,283.12 ms** | **У 188.5× швидший** |
 | **Піковий RSS (медіана / макс.)** | **5.08 MB** / 5.26 MB | **245.72 MB** / 253.43 MB | **У 48.4× нижчий** |
 | **Пакетно: 20 SVG в одному теплому процесі** | **109.1 ms** (5.5 ms/схему) | **9,151.2 ms** (persistent Chrome) | **У 83.9× швидший** |

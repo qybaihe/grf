@@ -6,9 +6,9 @@
 
 # grf: Saf Rust ile Mermaid Yerleşimi, Render ve Lint Motoru
 
-`< 1.9 MB` boyutunda saf Rust, GPU gerektirmeyen Mermaid akış şeması yerleşimi, SVG/PNG render ve geometri+WCAG lint motoru — `mermaid-cli` (Chromium) ile kıyaslandığında **188× daha hızlı** ve **200× daha küçük**; **22 tasarımcı kalitesinde tema** ve AI ajanları için doğrulanmış **`--autofix`** içerir.
+`< 2 MB` boyutunda saf Rust, GPU gerektirmeyen Mermaid akış şeması yerleşimi, SVG/PNG render ve geometri+WCAG lint motoru — `mermaid-cli` (Chromium) ile kıyaslandığında **188× daha hızlı** ve **192× daha küçük**; **22 tasarımcı kalitesinde tema** ve AI ajanları için doğrulanmış **`--autofix`** içerir.
 
-[![Release v0.1.0](../assets/badge-release.svg)](https://github.com/qybaihe/grf/releases) [![Engine: Pure Rust · 1.89 MB](../assets/badge-engine.svg)](#benchmark) [![Themes: 22 WCAG AA](../assets/badge-themes.svg)](#theme-gallery) [![Agents: CLI + WASM + MCP + Skill](../assets/badge-agents.svg)](#reference) [![License: MIT OR Apache-2.0](../assets/badge-license.svg)](#license)
+[![Release v0.1.0](../assets/badge-release.svg)](https://github.com/qybaihe/grf/releases) [![Engine: Pure Rust · 1.98 MB](../assets/badge-engine.svg)](#benchmark) [![Themes: 22 WCAG AA](../assets/badge-themes.svg)](#theme-gallery) [![Agents: CLI + WASM + MCP + Skill](../assets/badge-agents.svg)](#reference) [![License: MIT OR Apache-2.0](../assets/badge-license.svg)](#license)
 
 **[Resmî Web Sitesi](https://qybaihe.github.io/grf/) · [Etkileşimli Tema Gezgini](https://qybaihe.github.io/grf/#themes) · [Ajan ve MCP Rehberi](https://github.com/qybaihe/grf/blob/main/docs/mcp.md) · [Kıyaslama Raporu](../../benches/RESULTS.md)**
 
@@ -68,7 +68,7 @@ Alternatif olarak [Releases](https://github.com/qybaihe/grf/releases) sayfasınd
 ```sh
 cargo install --locked grf
 # From a local checkout:
-cargo build --release   # target/release/grf — 1,894,032 bytes stripped (arm64-apple-darwin)
+cargo build --release   # target/release/grf — 1,979,424 bytes (1.98 MB / 1.89 MiB) stripped (arm64-apple-darwin)
 ```
 
 ---
@@ -161,7 +161,7 @@ grf lint fixed.mmd --check-semantics original.mmd --preserve-subgraphs
 
 | Ölçüt | **grf v0.1.0 (Saf Rust)** | `mermaid-cli` 12.2.0 (Chromium + Dagre) | Fark |
 | --- | ---: | ---: | ---: |
-| **Ayıklanmış ikili / kurulum boyutu** | **1.89 MB** (`1,894,032 B`, Latin + CJK yazı tipleri) | **379.40 MB** (`node_modules` + Chrome launcher) | **200× daha küçük** |
+| **Ayıklanmış ikili / kurulum boyutu** | **1.98 MB** (`1,979,424 B`, Latin + CJK yazı tipleri) | **379.40 MB** (`node_modules` + Chrome launcher) | **192× daha küçük** |
 | **Medyan soğuk başlangıç SVG (20 grafik)** | **6.64 ms** | **1,283.12 ms** | **188.5× daha hızlı** |
 | **En yüksek RSS (medyan / maks.)** | **5.08 MB** / 5.26 MB | **245.72 MB** / 253.43 MB | **48.4× daha düşük** |
 | **Toplu iş: tek sıcak süreçte 20 SVG** | **109.1 ms** (5.5 ms/grafik) | **9,151.2 ms** (persistent Chrome) | **83.9× daha hızlı** |

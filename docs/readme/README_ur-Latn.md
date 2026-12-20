@@ -6,9 +6,9 @@
 
 # grf: Pure Rust mein Mermaid Layout, Rendering aur Lint Engine
 
-`< 1.9 MB` ka pure-Rust, zero-GPU Mermaid flowchart layout, SVG/PNG renderer aur geometry+WCAG lint engine — `mermaid-cli` (Chromium) ke muqable mein **188× tez** aur **200× chhota**, **22 designer-grade themes** aur AI agents ke liye verified **`--autofix`** ke saath.
+`< 2 MB` ka pure-Rust, zero-GPU Mermaid flowchart layout, SVG/PNG renderer aur geometry+WCAG lint engine — `mermaid-cli` (Chromium) ke muqable mein **188× tez** aur **192× chhota**, **22 designer-grade themes** aur AI agents ke liye verified **`--autofix`** ke saath.
 
-[![Release v0.1.0](../assets/badge-release.svg)](https://github.com/qybaihe/grf/releases) [![Engine: Pure Rust · 1.89 MB](../assets/badge-engine.svg)](#benchmark) [![Themes: 22 WCAG AA](../assets/badge-themes.svg)](#theme-gallery) [![Agents: CLI + WASM + MCP + Skill](../assets/badge-agents.svg)](#reference) [![License: MIT OR Apache-2.0](../assets/badge-license.svg)](#license)
+[![Release v0.1.0](../assets/badge-release.svg)](https://github.com/qybaihe/grf/releases) [![Engine: Pure Rust · 1.98 MB](../assets/badge-engine.svg)](#benchmark) [![Themes: 22 WCAG AA](../assets/badge-themes.svg)](#theme-gallery) [![Agents: CLI + WASM + MCP + Skill](../assets/badge-agents.svg)](#reference) [![License: MIT OR Apache-2.0](../assets/badge-license.svg)](#license)
 
 **[Official Website](https://qybaihe.github.io/grf/) · [Interactive Theme Explorer](https://qybaihe.github.io/grf/#themes) · [Agent & MCP Guide](https://github.com/qybaihe/grf/blob/main/docs/mcp.md) · [Benchmark Report](../../benches/RESULTS.md)**
 
@@ -68,7 +68,7 @@ Ya [Releases](https://github.com/qybaihe/grf/releases) se prebuilt binary downlo
 ```sh
 cargo install --locked grf
 # From a local checkout:
-cargo build --release   # target/release/grf — 1,894,032 bytes stripped (arm64-apple-darwin)
+cargo build --release   # target/release/grf — 1,979,424 bytes (1.98 MB / 1.89 MiB) stripped (arm64-apple-darwin)
 ```
 
 ---
@@ -161,7 +161,7 @@ Mukammal **15 / 15** standalone `--autofix` evaluation aur **6 / 6** blind sub-a
 
 | Metric | **grf v0.1.0 (Pure Rust)** | `mermaid-cli` 12.2.0 (Chromium + Dagre) | Farq |
 | --- | ---: | ---: | ---: |
-| **Stripped binary / install footprint** | **1.89 MB** (`1,894,032 B`, Latin + CJK fonts) | **379.40 MB** (`node_modules` + Chrome launcher) | **200× chhota** |
+| **Stripped binary / install footprint** | **1.98 MB** (`1,979,424 B`, Latin + CJK fonts) | **379.40 MB** (`node_modules` + Chrome launcher) | **192× chhota** |
 | **Median cold-start SVG (20 charts)** | **6.64 ms** | **1,283.12 ms** | **188.5× tez** |
 | **Peak RSS (median / max)** | **5.08 MB** / 5.26 MB | **245.72 MB** / 253.43 MB | **48.4× kam** |
 | **Batch: ek warm process mein 20 SVGs** | **109.1 ms** (5.5 ms/chart) | **9,151.2 ms** (persistent Chrome) | **83.9× tez** |

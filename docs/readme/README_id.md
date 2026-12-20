@@ -6,9 +6,9 @@
 
 # grf: Tata Letak, Rendering & Lint Mermaid dalam Rust Murni
 
-Mesin tata letak diagram alir Mermaid, perender SVG/PNG, dan lint geometri + WCAG dalam Rust murni tanpa GPU berukuran `< 1.9 MB` — **188× lebih cepat** dan **200× lebih kecil** dibandingkan `mermaid-cli` (Chromium), dengan **22 tema kelas desainer** dan **`--autofix`** terverifikasi untuk agen AI.
+Mesin tata letak diagram alir Mermaid, perender SVG/PNG, dan lint geometri + WCAG dalam Rust murni tanpa GPU berukuran `< 2 MB` — **188× lebih cepat** dan **192× lebih kecil** dibandingkan `mermaid-cli` (Chromium), dengan **22 tema kelas desainer** dan **`--autofix`** terverifikasi untuk agen AI.
 
-[![Release v0.1.0](../assets/badge-release.svg)](https://github.com/qybaihe/grf/releases) [![Engine: Pure Rust · 1.89 MB](../assets/badge-engine.svg)](#benchmark) [![Themes: 22 WCAG AA](../assets/badge-themes.svg)](#theme-gallery) [![Agents: CLI + WASM + MCP + Skill](../assets/badge-agents.svg)](#reference) [![License: MIT OR Apache-2.0](../assets/badge-license.svg)](#license)
+[![Release v0.1.0](../assets/badge-release.svg)](https://github.com/qybaihe/grf/releases) [![Engine: Pure Rust · 1.98 MB](../assets/badge-engine.svg)](#benchmark) [![Themes: 22 WCAG AA](../assets/badge-themes.svg)](#theme-gallery) [![Agents: CLI + WASM + MCP + Skill](../assets/badge-agents.svg)](#reference) [![License: MIT OR Apache-2.0](../assets/badge-license.svg)](#license)
 
 **[Situs Web Resmi](https://qybaihe.github.io/grf/) · [Penjelajah Tema Interaktif](https://qybaihe.github.io/grf/#themes) · [Panduan Agen & MCP](https://github.com/qybaihe/grf/blob/main/docs/mcp.md) · [Laporan Benchmark](../../benches/RESULTS.md)**
 
@@ -68,7 +68,7 @@ Atau unduh biner siap pakai dari [Releases](https://github.com/qybaihe/grf/relea
 ```sh
 cargo install --locked grf
 # From a local checkout:
-cargo build --release   # target/release/grf — 1,894,032 bytes stripped (arm64-apple-darwin)
+cargo build --release   # target/release/grf — 1,979,424 bytes (1.98 MB / 1.89 MiB) stripped (arm64-apple-darwin)
 ```
 
 ---
@@ -161,7 +161,7 @@ Diukur pada **20 diagram alir Mermaid kompleks yang diekstrak persis dari 20 rep
 
 | Metrik | **grf v0.1.0 (Rust Murni)** | `mermaid-cli` 12.2.0 (Chromium + Dagre) | Selisih |
 | --- | ---: | ---: | ---: |
-| **Biner hasil strip / jejak instalasi** | **1.89 MB** (`1,894,032 B`, font Latin + CJK) | **379.40 MB** (`node_modules` + Chrome launcher) | **200× lebih kecil** |
+| **Biner hasil strip / jejak instalasi** | **1.98 MB** (`1,979,424 B`, font Latin + CJK) | **379.40 MB** (`node_modules` + Chrome launcher) | **192× lebih kecil** |
 | **Median cold-start SVG (20 grafik)** | **6.64 ms** | **1,283.12 ms** | **188.5× lebih cepat** |
 | **RSS puncak (median / maks.)** | **5.08 MB** / 5.26 MB | **245.72 MB** / 253.43 MB | **48.4× lebih rendah** |
 | **Batch: 20 SVG dalam satu proses hangat** | **109.1 ms** (5.5 ms/grafik) | **9,151.2 ms** (persistent Chrome) | **83.9× lebih cepat** |

@@ -6,9 +6,9 @@
 
 # grf : mise en page, rendu et lint Mermaid en Rust pur
 
-Moteur de mise en page d'organigrammes Mermaid, de rendu SVG/PNG et de lint géométrique + WCAG en Rust pur, sans GPU, de `< 1.9 MB` — **188× plus rapide** et **200× plus léger** que `mermaid-cli` (Chromium), avec **22 thèmes de qualité professionnelle** et un **`--autofix`** vérifié pour les agents IA.
+Moteur de mise en page d'organigrammes Mermaid, de rendu SVG/PNG et de lint géométrique + WCAG en Rust pur, sans GPU, de `< 2 MB` — **188× plus rapide** et **192× plus léger** que `mermaid-cli` (Chromium), avec **22 thèmes de qualité professionnelle** et un **`--autofix`** vérifié pour les agents IA.
 
-[![Release v0.1.0](../assets/badge-release.svg)](https://github.com/qybaihe/grf/releases) [![Engine: Pure Rust · 1.89 MB](../assets/badge-engine.svg)](#benchmark) [![Themes: 22 WCAG AA](../assets/badge-themes.svg)](#theme-gallery) [![Agents: CLI + WASM + MCP + Skill](../assets/badge-agents.svg)](#reference) [![License: MIT OR Apache-2.0](../assets/badge-license.svg)](#license)
+[![Release v0.1.0](../assets/badge-release.svg)](https://github.com/qybaihe/grf/releases) [![Engine: Pure Rust · 1.98 MB](../assets/badge-engine.svg)](#benchmark) [![Themes: 22 WCAG AA](../assets/badge-themes.svg)](#theme-gallery) [![Agents: CLI + WASM + MCP + Skill](../assets/badge-agents.svg)](#reference) [![License: MIT OR Apache-2.0](../assets/badge-license.svg)](#license)
 
 **[Site officiel](https://qybaihe.github.io/grf/) · [Explorateur de thèmes interactif](https://qybaihe.github.io/grf/#themes) · [Guide Agents & MCP](https://github.com/qybaihe/grf/blob/main/docs/mcp.md) · [Rapport de benchmark](../../benches/RESULTS.md)**
 
@@ -68,7 +68,7 @@ Vous pouvez aussi télécharger un binaire précompilé depuis [Releases](https:
 ```sh
 cargo install --locked grf
 # From a local checkout:
-cargo build --release   # target/release/grf — 1,894,032 bytes stripped (arm64-apple-darwin)
+cargo build --release   # target/release/grf — 1,979,424 bytes (1.98 MB / 1.89 MiB) stripped (arm64-apple-darwin)
 ```
 
 ---
@@ -161,7 +161,7 @@ Mesuré sur **20 organigrammes Mermaid complexes extraits mot pour mot de 20 dé
 
 | Métrique | **grf v0.1.0 (Rust pur)** | `mermaid-cli` 12.2.0 (Chromium + Dagre) | Écart |
 | --- | ---: | ---: | ---: |
-| **Binaire strippé / empreinte d'installation** | **1.89 MB** (`1,894,032 B`, polices Latin + CJK) | **379.40 MB** (`node_modules` + Chrome launcher) | **200× plus léger** |
+| **Binaire strippé / empreinte d'installation** | **1.98 MB** (`1,979,424 B`, polices Latin + CJK) | **379.40 MB** (`node_modules` + Chrome launcher) | **192× plus léger** |
 | **Médiane à froid SVG (20 graphiques)** | **6.64 ms** | **1,283.12 ms** | **188.5× plus rapide** |
 | **RSS maximale (médiane / max.)** | **5.08 MB** / 5.26 MB | **245.72 MB** / 253.43 MB | **48.4× plus faible** |
 | **Lot : 20 SVG dans un processus chaud unique** | **109.1 ms** (5.5 ms/graphique) | **9,151.2 ms** (persistent Chrome) | **83.9× plus rapide** |

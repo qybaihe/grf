@@ -52,7 +52,8 @@ LANGS = [
     ("ro", "Română", "LATIN"),
 ]
 
-KEY_NUMBERS = ["1.89", "188", "60", "54", "22", "6.64", "379.40"]
+KEY_NUMBERS = ["1.98", "1,979,424", "192", "188", "60", "54", "22", "6.64", "379.40"]
+STALE_SIZE_PATTERNS = ["< 1.9 MB", "1.89 MB", "1,894,032", "200× smaller", "200x smaller", "200배", "体积小 200", "體積小 200"]
 PLACEHOLDERS = ["TODO", "TBD", "FIXME", "Lorem ipsum", "[translate", "<placeholder>", "\ufffd"]
 
 SCRIPT_RANGES = {
@@ -211,6 +212,11 @@ def main() -> int:
         for num in KEY_NUMBERS:
             if num not in text:
                 errors.append(f"{rel}: missing key benchmark number {num!r}")
+        for stale in STALE_SIZE_PATTERNS:
+            if stale in text:
+                errors.append(f"{rel}: stale pre-MCP binary size/ratio {stale!r}")
+        if "< 2 MB" not in text:
+            errors.append(f"{rel}: missing '< 2 MB' tagline")
         if not re.search(r"15\s*/\s*15", text):
             errors.append(f"{rel}: missing '15 / 15' autofix result")
 

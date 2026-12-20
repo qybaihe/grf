@@ -6,9 +6,9 @@
 
 # grf：纯 Rust Mermaid 布局、渲染与几何 Lint 引擎
 
-`< 1.9 MB` 纯 Rust、零 GPU 的 Mermaid 流程图布局、SVG/PNG 渲染与几何 + WCAG 对比度 Lint 引擎 —— 比 `mermaid-cli`（Chromium）**快 188×**、**体积小 200×**，内置 **22 套设计师级主题**，并为 AI Agent 提供经过语义校验的 **`--autofix`**。
+`< 2 MB` 纯 Rust、零 GPU 的 Mermaid 流程图布局、SVG/PNG 渲染与几何 + WCAG 对比度 Lint 引擎 —— 比 `mermaid-cli`（Chromium）**快 188×**、**体积小 192×**，内置 **22 套设计师级主题**，并为 AI Agent 提供经过语义校验的 **`--autofix`**。
 
-[![Release v0.1.0](../assets/badge-release.svg)](https://github.com/qybaihe/grf/releases) [![Engine: Pure Rust · 1.89 MB](../assets/badge-engine.svg)](#benchmark) [![Themes: 22 WCAG AA](../assets/badge-themes.svg)](#theme-gallery) [![Agents: CLI + WASM + MCP + Skill](../assets/badge-agents.svg)](#reference) [![License: MIT OR Apache-2.0](../assets/badge-license.svg)](#license)
+[![Release v0.1.0](../assets/badge-release.svg)](https://github.com/qybaihe/grf/releases) [![Engine: Pure Rust · 1.98 MB](../assets/badge-engine.svg)](#benchmark) [![Themes: 22 WCAG AA](../assets/badge-themes.svg)](#theme-gallery) [![Agents: CLI + WASM + MCP + Skill](../assets/badge-agents.svg)](#reference) [![License: MIT OR Apache-2.0](../assets/badge-license.svg)](#license)
 
 **[官方网站](https://qybaihe.github.io/grf/) · [交互式主题预览](https://qybaihe.github.io/grf/#themes) · [Agent 与 MCP 指南](https://github.com/qybaihe/grf/blob/main/docs/mcp.md) · [基准测试报告](../../benches/RESULTS.md)**
 
@@ -68,7 +68,7 @@ $env:GRF_SETUP_ARGS="--setup"; irm https://raw.githubusercontent.com/qybaihe/grf
 ```sh
 cargo install --locked grf
 # From a local checkout:
-cargo build --release   # target/release/grf — 1,894,032 bytes stripped (arm64-apple-darwin)
+cargo build --release   # target/release/grf — 1,979,424 bytes (1.98 MB / 1.89 MiB) stripped (arm64-apple-darwin)
 ```
 
 ---
@@ -161,7 +161,7 @@ grf lint fixed.mmd --check-semantics original.mmd --preserve-subgraphs
 
 | 指标 | **grf v0.1.0 (纯 Rust)** | `mermaid-cli` 12.2.0 (Chromium + Dagre) | 对比差异 |
 | --- | ---: | ---: | ---: |
-| **裁剪后二进制 / 安装体积** | **1.89 MB** (`1,894,032 B`, 内置拉丁 + CJK 字体) | **379.40 MB** (`node_modules` + Chrome launcher) | **体积小 200×** |
+| **裁剪后二进制 / 安装体积** | **1.98 MB** (`1,979,424 B`, 内置拉丁 + CJK 字体) | **379.40 MB** (`node_modules` + Chrome launcher) | **体积小 192×** |
 | **冷启动 SVG 中位耗时（20 张图）** | **6.64 ms** | **1,283.12 ms** | **快 188.5×** |
 | **峰值内存 RSS（中位 / 最大）** | **5.08 MB** / 5.26 MB | **245.72 MB** / 253.43 MB | **降低 48.4×** |
 | **批量渲染：单进程 20 张 SVG** | **109.1 ms** (5.5 ms/张) | **9,151.2 ms** (persistent Chrome) | **快 83.9×** |

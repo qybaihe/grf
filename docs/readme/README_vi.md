@@ -6,9 +6,9 @@
 
 # grf: Bố cục, Kết xuất & Lint Mermaid bằng Rust thuần
 
-Công cụ bố cục lưu đồ Mermaid, kết xuất SVG/PNG và lint hình học + WCAG bằng Rust thuần, không cần GPU, dung lượng `< 1.9 MB` — **nhanh hơn 188×** và **nhỏ hơn 200×** so với `mermaid-cli` (Chromium), đi kèm **22 chủ đề chuẩn thiết kế** và **`--autofix`** đã kiểm chứng dành cho AI agent.
+Công cụ bố cục lưu đồ Mermaid, kết xuất SVG/PNG và lint hình học + WCAG bằng Rust thuần, không cần GPU, dung lượng `< 2 MB` — **nhanh hơn 188×** và **nhỏ hơn 192×** so với `mermaid-cli` (Chromium), đi kèm **22 chủ đề chuẩn thiết kế** và **`--autofix`** đã kiểm chứng dành cho AI agent.
 
-[![Release v0.1.0](../assets/badge-release.svg)](https://github.com/qybaihe/grf/releases) [![Engine: Pure Rust · 1.89 MB](../assets/badge-engine.svg)](#benchmark) [![Themes: 22 WCAG AA](../assets/badge-themes.svg)](#theme-gallery) [![Agents: CLI + WASM + MCP + Skill](../assets/badge-agents.svg)](#reference) [![License: MIT OR Apache-2.0](../assets/badge-license.svg)](#license)
+[![Release v0.1.0](../assets/badge-release.svg)](https://github.com/qybaihe/grf/releases) [![Engine: Pure Rust · 1.98 MB](../assets/badge-engine.svg)](#benchmark) [![Themes: 22 WCAG AA](../assets/badge-themes.svg)](#theme-gallery) [![Agents: CLI + WASM + MCP + Skill](../assets/badge-agents.svg)](#reference) [![License: MIT OR Apache-2.0](../assets/badge-license.svg)](#license)
 
 **[Trang web chính thức](https://qybaihe.github.io/grf/) · [Trình khám phá chủ đề tương tác](https://qybaihe.github.io/grf/#themes) · [Hướng dẫn Agent & MCP](https://github.com/qybaihe/grf/blob/main/docs/mcp.md) · [Báo cáo hiệu năng](../../benches/RESULTS.md)**
 
@@ -68,7 +68,7 @@ Hoặc tải tệp nhị phân dựng sẵn từ [Releases](https://github.com/q
 ```sh
 cargo install --locked grf
 # From a local checkout:
-cargo build --release   # target/release/grf — 1,894,032 bytes stripped (arm64-apple-darwin)
+cargo build --release   # target/release/grf — 1,979,424 bytes (1.98 MB / 1.89 MiB) stripped (arm64-apple-darwin)
 ```
 
 ---
@@ -161,7 +161,7 @@ Xem đánh giá đầy đủ **15 / 15** cho `--autofix` độc lập và nghiê
 
 | Chỉ số | **grf v0.1.0 (Rust thuần)** | `mermaid-cli` 12.2.0 (Chromium + Dagre) | Chênh lệch |
 | --- | ---: | ---: | ---: |
-| **Tệp nhị phân đã strip / dung lượng cài đặt** | **1.89 MB** (`1,894,032 B`, phông chữ Latin + CJK) | **379.40 MB** (`node_modules` + Chrome launcher) | **Nhỏ hơn 200×** |
+| **Tệp nhị phân đã strip / dung lượng cài đặt** | **1.98 MB** (`1,979,424 B`, phông chữ Latin + CJK) | **379.40 MB** (`node_modules` + Chrome launcher) | **Nhỏ hơn 192×** |
 | **Trung vị khởi động nguội SVG (20 biểu đồ)** | **6.64 ms** | **1,283.12 ms** | **Nhanh hơn 188.5×** |
 | **RSS đỉnh (trung vị / tối đa)** | **5.08 MB** / 5.26 MB | **245.72 MB** / 253.43 MB | **Thấp hơn 48.4×** |
 | **Hàng loạt: 20 SVG trong một tiến trình ấm** | **109.1 ms** (5.5 ms/biểu đồ) | **9,151.2 ms** (persistent Chrome) | **Nhanh hơn 83.9×** |
