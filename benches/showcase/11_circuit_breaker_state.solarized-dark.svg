@@ -1,93 +1,93 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1525.35" height="1126.32" viewBox="0 0 1525.35 1126.32" role="img" font-family="Liberation Sans, Noto Sans SC, Helvetica Neue, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1525.35" height="1130.32" viewBox="0 0 1525.35 1130.32" role="img" font-family="Liberation Sans, Noto Sans SC, Helvetica Neue, Arial, sans-serif">
   <rect width="100%" height="100%" fill="#002b36"/>
   <g class="clusters">
-    <rect id="Entry" class="cluster" x="16" y="409.5" width="253" height="307.32" rx="8" fill="#07313b" stroke="#123943" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,4"/>
-    <rect id="FSM" class="cluster" x="324" y="16" width="848.35" height="1094.32" rx="8" fill="#07313b" stroke="#123943" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,4"/>
-    <rect id="Observe" class="cluster" x="1227.35" y="419.5" width="282" height="287.32" rx="8" fill="#07313b" stroke="#123943" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,4"/>
+    <rect id="Entry" class="cluster" x="16" y="409.5" width="253" height="311.32" rx="12" fill="#07313b" stroke="#123943" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="FSM" class="cluster" x="324" y="16" width="848.35" height="1098.32" rx="12" fill="#07313b" stroke="#123943" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Observe" class="cluster" x="1227.35" y="419.5" width="282" height="291.32" rx="12" fill="#07313b" stroke="#123943" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
   <g class="edges" fill="none">
-    <path id="edge-0" class="edge" d="M142.5 541.82 L142.5 594.82" stroke="#5c7579" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M138.1 587.32 L142.5 596.82 M142.5 596.82 L146.9 587.32" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="edge-1" class="edge" d="M618.45 279.04 L618.45 301.82 Q618.45 309.82 610.45 309.82 L523.4 309.82 Q515.4 309.82 515.4 317.82 L515.4 362.82" stroke="#5c7579" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3.5"/>
-    <path d="M511 355.32 L515.4 364.82 M515.4 364.82 L519.8 355.32" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="edge-2" class="edge" d="M629.25 279.04 L629.25 306.82 Q629.25 314.82 637.25 314.82 L781.22 314.82 Q789.22 314.82 789.22 322.82 L789.22 335.74" stroke="#5c7579" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M784.82 328.24 L789.22 337.74 M789.22 337.74 L793.62 328.24" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="edge-3" class="edge" d="M800.02 457.9 L800.02 481.64 Q800.02 483.32 798.34 483.32 L797.97 483.32 Q796.29 483.32 796.29 485 L796.29 519.28" stroke="#5c7579" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M791.89 511.78 L796.29 521.28 M796.29 521.28 L800.69 511.78" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="edge-4" class="edge" d="M816.09 672.33 L816.09 700.21 Q816.09 705.32 821.2 705.32 L822.33 705.32 Q827.44 705.32 827.44 710.43 L827.44 728.32" stroke="#5c7579" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M823.04 720.82 L827.44 730.32 M827.44 730.32 L831.84 720.82" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="edge-5" class="edge" d="M805.29 516.31 L805.29 490 Q805.29 488.32 806.97 488.32 L807.34 488.32 Q809.02 488.32 809.02 486.64 L809.02 458.39" stroke="#5c7579" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3.5"/>
-    <path d="M813.42 465.89 L809.02 456.39 M809.02 456.39 L804.62 465.89" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="edge-6" class="edge" d="M1100.35 192.32 L1105.85 192.32 Q1110.35 192.32 1110.35 196.82 L1110.35 746.32 Q1110.35 754.32 1102.35 754.32 L916.34 754.32" stroke="#5c7579" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M923.84 749.92 L914.34 754.32 M914.34 754.32 L923.84 758.72" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="edge-7" class="edge" d="M968.25 274.36 L968.25 296.82 Q968.25 304.82 976.25 304.82 L978.62 304.82 Q986.62 304.82 986.62 312.82 L986.62 476.09 Q986.62 483.32 993.85 483.32 L995.46 483.32 Q1002.69 483.32 1002.69 490.55 L1002.69 697.32 Q1002.69 705.32 994.69 705.32 L855.24 705.32 Q847.24 705.32 847.24 713.32 L847.24 728.32" stroke="#5c7579" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3.5"/>
-    <path d="M842.84 720.82 L847.24 730.32 M847.24 730.32 L851.64 720.82" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="edge-8" class="edge" d="M948.45 279.33 L948.45 306.82 Q948.45 314.82 940.45 314.82 L808.02 314.82 Q800.02 314.82 800.02 322.82 L800.02 335.74" stroke="#5c7579" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M795.62 328.24 L800.02 337.74 M800.02 337.74 L804.42 328.24" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="edge-9" class="edge" d="M827.44 796.32 L827.44 822.27 Q827.44 823.82 825.89 823.82 L825.55 823.82 Q824 823.82 824 825.37 L824 849.32" stroke="#5c7579" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3.5"/>
-    <path d="M819.6 841.82 L824 851.32 M824 851.32 L828.4 841.82" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="edge-10" class="edge" d="M813.2 917.32 L813.2 943.16 Q813.2 944.82 814.86 944.82 L815.23 944.82 Q816.89 944.82 816.89 946.48 L816.89 970.32" stroke="#5c7579" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M812.49 962.82 L816.89 972.32 M816.89 972.32 L821.29 962.82" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="edge-11" class="edge" d="M1368.35 551.82 L1368.35 604.82" stroke="#5c7579" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M1363.95 597.32 L1368.35 606.82 M1368.35 606.82 L1372.75 597.32" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="edge-12" class="edge" d="M142.5 682.82 L207.63 643.92 Q214.5 639.82 222.5 639.82 L261 639.82 Q269 639.82 269 647.82 L269 686.82 Q269 694.82 277 694.82 L288.5 694.82 Q296.5 694.82 296.5 686.82 L296.5 91.32 Q296.5 83.32 304.5 83.32 L316 83.32 Q324 83.32 324 91.32 L324 193.32 Q324 201.32 332 201.32 L482.35 201.32 Q490.35 201.32 497.19 197.17 L622.14 121.36" stroke="#5c7579" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M618.01 129.01 L623.85 120.32 M623.85 120.32 L613.45 121.49" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="edge-13" class="edge" d="M811.49 1038.32 L919.8 1007.51 Q927.49 1005.32 935.49 1005.32 L1164.35 1005.32 Q1172.35 1005.32 1172.35 1013.32 L1172.35 1061.32 Q1172.35 1069.32 1180.35 1069.32 L1191.85 1069.32 Q1199.85 1069.32 1199.85 1061.32 L1199.85 475.82 Q1199.85 467.82 1207.85 467.82 L1219.35 467.82 Q1227.35 467.82 1227.35 475.82 L1227.35 510.82 Q1227.35 518.82 1235.35 518.82 L1253.35 518.82 Q1261.35 518.82 1268.99 516.46 L1366.44 486.41" stroke="#5c7579" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3.5"/>
-    <path d="M1360.57 492.82 L1368.35 485.82 M1368.35 485.82 L1357.98 484.42" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-0" class="edge" d="M142.5 545.82 L142.5 598.82" stroke="#5c7579" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M138.1 591.32 L142.5 600.82 M142.5 600.82 L146.9 591.32" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-1" class="edge" d="M618.45 283.04 L618.45 305.82 Q618.45 313.82 610.45 313.82 L523.4 313.82 Q515.4 313.82 515.4 321.82 L515.4 366.82" stroke="#5c7579" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3.5"/>
+    <path d="M511 359.32 L515.4 368.82 M515.4 368.82 L519.8 359.32" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-2" class="edge" d="M629.25 283.04 L629.25 310.82 Q629.25 318.82 637.25 318.82 L781.22 318.82 Q789.22 318.82 789.22 326.82 L789.22 339.74" stroke="#5c7579" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M784.82 332.24 L789.22 341.74 M789.22 341.74 L793.62 332.24" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-3" class="edge" d="M800.02 461.9 L800.02 485.64 Q800.02 487.32 798.34 487.32 L797.97 487.32 Q796.29 487.32 796.29 489 L796.29 523.28" stroke="#5c7579" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M791.89 515.78 L796.29 525.28 M796.29 525.28 L800.69 515.78" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-4" class="edge" d="M816.09 676.33 L816.09 704.21 Q816.09 709.32 821.2 709.32 L822.33 709.32 Q827.44 709.32 827.44 714.43 L827.44 732.32" stroke="#5c7579" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M823.04 724.82 L827.44 734.32 M827.44 734.32 L831.84 724.82" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-5" class="edge" d="M805.29 520.31 L805.29 494 Q805.29 492.32 806.97 492.32 L807.34 492.32 Q809.02 492.32 809.02 490.64 L809.02 462.39" stroke="#5c7579" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3.5"/>
+    <path d="M813.42 469.89 L809.02 460.39 M809.02 460.39 L804.62 469.89" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-6" class="edge" d="M1100.35 196.32 L1105.85 196.32 Q1110.35 196.32 1110.35 200.82 L1110.35 750.32 Q1110.35 758.32 1102.35 758.32 L916.34 758.32" stroke="#5c7579" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M923.84 753.92 L914.34 758.32 M914.34 758.32 L923.84 762.72" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-7" class="edge" d="M968.25 278.36 L968.25 300.82 Q968.25 308.82 976.25 308.82 L978.62 308.82 Q986.62 308.82 986.62 316.82 L986.62 480.09 Q986.62 487.32 993.85 487.32 L995.46 487.32 Q1002.69 487.32 1002.69 494.55 L1002.69 701.32 Q1002.69 709.32 994.69 709.32 L855.24 709.32 Q847.24 709.32 847.24 717.32 L847.24 732.32" stroke="#5c7579" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3.5"/>
+    <path d="M842.84 724.82 L847.24 734.32 M847.24 734.32 L851.64 724.82" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-8" class="edge" d="M948.45 283.33 L948.45 310.82 Q948.45 318.82 940.45 318.82 L808.02 318.82 Q800.02 318.82 800.02 326.82 L800.02 339.74" stroke="#5c7579" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M795.62 332.24 L800.02 341.74 M800.02 341.74 L804.42 332.24" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-9" class="edge" d="M827.44 800.32 L827.44 826.27 Q827.44 827.82 825.89 827.82 L825.55 827.82 Q824 827.82 824 829.37 L824 853.32" stroke="#5c7579" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3.5"/>
+    <path d="M819.6 845.82 L824 855.32 M824 855.32 L828.4 845.82" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-10" class="edge" d="M813.2 921.32 L813.2 947.16 Q813.2 948.82 814.86 948.82 L815.23 948.82 Q816.89 948.82 816.89 950.48 L816.89 974.32" stroke="#5c7579" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M812.49 966.82 L816.89 976.32 M816.89 976.32 L821.29 966.82" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-11" class="edge" d="M1368.35 555.82 L1368.35 608.82" stroke="#5c7579" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M1363.95 601.32 L1368.35 610.82 M1368.35 610.82 L1372.75 601.32" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-12" class="edge" d="M142.5 686.82 L207.63 647.92 Q214.5 643.82 222.5 643.82 L261 643.82 Q269 643.82 269 651.82 L269 690.82 Q269 698.82 277 698.82 L288.5 698.82 Q296.5 698.82 296.5 690.82 L296.5 93.32 Q296.5 85.32 304.5 85.32 L316 85.32 Q324 85.32 324 93.32 L324 197.32 Q324 205.32 332 205.32 L482.35 205.32 Q490.35 205.32 497.19 201.17 L622.14 125.36" stroke="#5c7579" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M618.01 133.01 L623.85 124.32 M623.85 124.32 L613.45 125.49" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-13" class="edge" d="M811.49 1042.32 L919.8 1011.51 Q927.49 1009.32 935.49 1009.32 L1164.35 1009.32 Q1172.35 1009.32 1172.35 1017.32 L1172.35 1065.32 Q1172.35 1073.32 1180.35 1073.32 L1191.85 1073.32 Q1199.85 1073.32 1199.85 1065.32 L1199.85 477.82 Q1199.85 469.82 1207.85 469.82 L1219.35 469.82 Q1227.35 469.82 1227.35 477.82 L1227.35 514.82 Q1227.35 522.82 1235.35 522.82 L1253.35 522.82 Q1261.35 522.82 1268.99 520.46 L1366.44 490.41" stroke="#5c7579" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3.5"/>
+    <path d="M1360.57 496.82 L1368.35 489.82 M1368.35 489.82 L1357.98 488.42" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
   <g class="nodes">
-    <rect id="Req" class="node" x="50" y="475.82" width="185" height="66" rx="33" fill="#0c3a45" stroke="#6c8385" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="Quota" class="node" d="M70.5 608.86 L70.5 670.78 C70.5 677.43 102.74 682.82 142.5 682.82 C182.26 682.82 214.5 677.43 214.5 670.78 L214.5 608.86 C214.5 602.21 182.26 596.82 142.5 596.82 C102.74 596.82 70.5 602.21 70.5 608.86 Z" fill="#073642" stroke="#6c8385" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-    <path class="node" d="M70.5 608.86 C70.5 615.51 102.74 620.9 142.5 620.9 C182.26 620.9 214.5 615.51 214.5 608.86" fill="none" stroke="#6c8385" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-    <polygon id="Limit" class="node" points="623.85,120.32 757.35,201.32 623.85,282.32 490.35,201.32" fill="#083948" stroke="#268bd2" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect id="Reject" class="node" x="396" y="364.82" width="228" height="66" rx="33" fill="#0c3a45" stroke="#6c8385" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-    <ellipse id="Closed" class="node" cx="794.62" cy="397.82" rx="60.5" ry="60.5" fill="#0c3a45" stroke="#6c8385" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-    <polygon id="Metrics" class="node" points="810.69,513.32 957.19,594.32 810.69,675.32 664.19,594.32" fill="#083948" stroke="#268bd2" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect id="Open" class="node" x="751.34" y="730.32" width="163" height="66" rx="33" fill="#0c3a45" stroke="#6c8385" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-    <polygon id="Half" class="node" points="953.85,120.32 1100.35,201.32 953.85,282.32 807.35,201.32" fill="#083948" stroke="#268bd2" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect id="Degrade" class="node" x="730.1" y="851.32" width="177" height="66" rx="0" fill="#0c3a45" stroke="#6c8385" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-    <path class="node" d="M738.1 851.32 L738.1 917.32 M899.1 851.32 L899.1 917.32" fill="none" stroke="#6c8385" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect id="Resp" class="node" x="695.49" y="972.32" width="232" height="66" rx="33" fill="#0c3a45" stroke="#6c8385" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect id="Alarm" class="node" x="1261.35" y="485.82" width="214" height="66" rx="33" fill="#0c3a45" stroke="#6c8385" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect id="Dash" class="node" x="1274.85" y="606.82" width="187" height="66" rx="0" fill="#0c3a45" stroke="#6c8385" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-    <path class="node" d="M1282.85 606.82 L1282.85 672.82 M1453.85 606.82 L1453.85 672.82" fill="none" stroke="#6c8385" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Req" class="node" x="50" y="479.82" width="185" height="66" rx="33" fill="#0c3a45" stroke="#6c8385" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="Quota" class="node" d="M70.5 612.86 L70.5 674.78 C70.5 681.43 102.74 686.82 142.5 686.82 C182.26 686.82 214.5 681.43 214.5 674.78 L214.5 612.86 C214.5 606.21 182.26 600.82 142.5 600.82 C102.74 600.82 70.5 606.21 70.5 612.86 Z" fill="#073642" stroke="#6c8385" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M70.5 612.86 C70.5 619.51 102.74 624.9 142.5 624.9 C182.26 624.9 214.5 619.51 214.5 612.86" fill="none" stroke="#6c8385" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon id="Limit" class="node" points="623.85,124.32 757.35,205.32 623.85,286.32 490.35,205.32" fill="#083948" stroke="#268bd2" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Reject" class="node" x="396" y="368.82" width="228" height="66" rx="33" fill="#0c3a45" stroke="#6c8385" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse id="Closed" class="node" cx="794.62" cy="401.82" rx="60.5" ry="60.5" fill="#0c3a45" stroke="#6c8385" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon id="Metrics" class="node" points="810.69,517.32 957.19,598.32 810.69,679.32 664.19,598.32" fill="#083948" stroke="#268bd2" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Open" class="node" x="751.34" y="734.32" width="163" height="66" rx="33" fill="#0c3a45" stroke="#6c8385" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon id="Half" class="node" points="953.85,124.32 1100.35,205.32 953.85,286.32 807.35,205.32" fill="#083948" stroke="#268bd2" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Degrade" class="node" x="730.1" y="855.32" width="177" height="66" rx="0" fill="#0c3a45" stroke="#6c8385" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M738.1 855.32 L738.1 921.32 M899.1 855.32 L899.1 921.32" fill="none" stroke="#6c8385" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Resp" class="node" x="695.49" y="976.32" width="232" height="66" rx="33" fill="#0c3a45" stroke="#6c8385" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Alarm" class="node" x="1261.35" y="489.82" width="214" height="66" rx="33" fill="#0c3a45" stroke="#6c8385" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Dash" class="node" x="1274.85" y="610.82" width="187" height="66" rx="0" fill="#0c3a45" stroke="#6c8385" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M1282.85 610.82 L1282.85 676.82 M1453.85 610.82 L1453.85 676.82" fill="none" stroke="#6c8385" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
   <g class="labels">
-    <rect x="63.72" y="414" width="157.55" height="27.32" rx="4" fill="rgba(0,43,54,0.882)"/>
-    <text id="label-Entry:title" font-size="14.73" fill="#869797"><tspan x="67.22" y="432.81">1. 流量入口 · API Entry</tspan></text>
-    <rect x="610.48" y="20.5" width="275.38" height="27.32" rx="4" fill="rgba(0,43,54,0.882)"/>
-    <text id="label-FSM:title" font-size="14.73" fill="#869797"><tspan x="613.98" y="39.31">2. 限流熔断与降级 · Rate Limit &amp; Breaker</tspan></text>
-    <rect x="1288.34" y="424" width="160.01" height="27.32" rx="4" fill="rgba(0,43,54,0.882)"/>
-    <text id="label-Observe:title" font-size="14.73" fill="#869797"><tspan x="1291.84" y="442.81">3. 告警与观测 · Alerting</tspan></text>
-    <rect x="521.77" y="313.32" width="90.31" height="25.82" rx="4" fill="rgba(18,57,67,0.957)" stroke="#123943" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
-    <text id="label-edge:1:label" font-size="13.64" fill="#91a0a0"><tspan x="528.27" y="330.01">超限 Throttle</tspan></text>
-    <rect x="656.9" y="318.32" width="76.66" height="25.82" rx="4" fill="rgba(18,57,67,0.957)" stroke="#123943" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
-    <text id="label-edge:2:label" font-size="13.64" fill="#91a0a0"><tspan x="663.4" y="335.01">放行 Allow</tspan></text>
-    <rect x="774.35" y="676" width="94.84" height="25.82" rx="4" fill="rgba(18,57,67,0.957)" stroke="#123943" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
-    <text id="label-edge:4:label" font-size="13.64" fill="#91a0a0"><tspan x="780.85" y="692.69">达到上限 Trip</tspan></text>
-    <rect x="801.38" y="459" width="67.56" height="25.82" rx="4" fill="rgba(18,57,67,0.957)" stroke="#123943" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
-    <text id="label-edge:5:label" font-size="13.64" fill="#91a0a0"><tspan x="807.88" y="475.69">正常保持</tspan></text>
-    <rect x="1113.85" y="460.41" width="67.56" height="25.82" rx="4" fill="rgba(18,57,67,0.957)" stroke="#123943" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
-    <text id="label-edge:6:label" font-size="13.64" fill="#91a0a0"><tspan x="1120.35" y="477.1">冷却超时</tspan></text>
-    <rect x="960.88" y="486.82" width="67.56" height="25.82" rx="4" fill="rgba(18,57,67,0.957)" stroke="#123943" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
-    <text id="label-edge:7:label" font-size="13.64" fill="#91a0a0"><tspan x="967.38" y="503.51">探测失败</tspan></text>
-    <rect x="864.74" y="318.32" width="106.98" height="25.82" rx="4" fill="rgba(18,57,67,0.957)" stroke="#123943" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
-    <text id="label-edge:8:label" font-size="13.64" fill="#91a0a0"><tspan x="871.24" y="335.01">连续成功 Reset</tspan></text>
-    <rect x="791.94" y="810.91" width="67.56" height="25.82" rx="4" fill="rgba(18,57,67,0.957)" stroke="#123943" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
-    <text id="label-edge:9:label" font-size="13.64" fill="#91a0a0"><tspan x="798.44" y="827.6">熔断降级</tspan></text>
-    <rect x="1203.35" y="755.66" width="67.56" height="25.82" rx="4" fill="rgba(18,57,67,0.957)" stroke="#123943" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
-    <text id="label-edge:13:label" font-size="13.64" fill="#91a0a0"><tspan x="1209.85" y="772.35">触发告警</tspan></text>
-    <text id="label-Req" font-size="15.5" fill="#93a1a1"><tspan x="94.7" y="503.55">下游 API 调用</tspan><tspan x="98.99" y="524.94">API Request</tspan></text>
-    <text id="label-Quota" font-size="15.5" fill="#93a1a1"><tspan x="96" y="641.17">租户配额计数</tspan><tspan x="95.11" y="662.56">Tenant Quota</tspan></text>
-    <text id="label-Limit" font-size="15.5" fill="#93a1a1"><tspan x="577.35" y="196.05">滑动窗口限流</tspan><tspan x="588.54" y="217.44">允许通过?</tspan></text>
-    <text id="label-Reject" font-size="15.5" fill="#93a1a1"><tspan x="463.92" y="392.55">快速拒绝 429</tspan><tspan x="440.65" y="413.94">Too Many Requests</tspan></text>
-    <text id="label-Closed" font-size="15.5" fill="#93a1a1"><tspan x="752.84" y="392.55">Closed 闭合</tspan><tspan x="763.62" y="413.94">正常调用</tspan></text>
-    <text id="label-Metrics" font-size="15.5" fill="#93a1a1"><tspan x="764.19" y="589.05">滑动窗口统计</tspan><tspan x="757.72" y="610.44">失败率超 50%?</tspan></text>
-    <text id="label-Open" font-size="15.5" fill="#93a1a1"><tspan x="796.23" y="758.05">Open 熔断</tspan><tspan x="801.84" y="779.44">快速失败</tspan></text>
-    <text id="label-Half" font-size="15.5" fill="#93a1a1"><tspan x="900.87" y="196.05">Half-Open 半开</tspan><tspan x="918.53" y="217.44">探测成功?</tspan></text>
-    <text id="label-Degrade" font-size="15.5" fill="#93a1a1"><tspan x="756.59" y="879.05">Fallback 降级策略</tspan><tspan x="773.39" y="900.44">缓存 / 默认值</tspan></text>
-    <text id="label-Resp" font-size="15.5" fill="#93a1a1"><tspan x="764.99" y="1000.05">返回降级响应</tspan><tspan x="740.4" y="1021.44">Degraded Response</tspan></text>
-    <text id="label-Alarm" font-size="15.5" fill="#93a1a1"><tspan x="1306.35" y="513.55">熔断降级告警通知</tspan><tspan x="1308.47" y="534.94">Pager / Webhook</tspan></text>
-    <text id="label-Dash" font-size="15.5" fill="#93a1a1"><tspan x="1314.09" y="634.55">熔断器指标看板</tspan><tspan x="1301.14" y="655.94">Breaker Dashboard</tspan></text>
+    <rect x="22.5" y="416" width="165.55" height="25.32" rx="6" fill="rgba(0,43,54,0.949)" stroke="#0a333d" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-Entry:title" font-size="14.73" fill="#869797"><tspan x="30" y="433.81">1. 流量入口 · API Entry</tspan></text>
+    <rect x="330.5" y="22.5" width="283.38" height="25.32" rx="6" fill="rgba(0,43,54,0.949)" stroke="#0a333d" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-FSM:title" font-size="14.73" fill="#869797"><tspan x="338" y="40.31">2. 限流熔断与降级 · Rate Limit &amp; Breaker</tspan></text>
+    <rect x="1233.85" y="426" width="168.01" height="25.32" rx="6" fill="rgba(0,43,54,0.949)" stroke="#0a333d" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-Observe:title" font-size="14.73" fill="#869797"><tspan x="1241.35" y="443.81">3. 告警与观测 · Alerting</tspan></text>
+    <rect x="519.27" y="318.32" width="95.31" height="23.82" rx="11" fill="rgba(18,57,67,0.957)" stroke="#123943" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:1:label" font-size="13.64" fill="#91a0a0"><tspan x="528.27" y="334.01">超限 Throttle</tspan></text>
+    <rect x="640.4" y="323.32" width="81.66" height="23.82" rx="11" fill="rgba(18,57,67,0.957)" stroke="#123943" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:2:label" font-size="13.64" fill="#91a0a0"><tspan x="649.4" y="339.01">放行 Allow</tspan></text>
+    <rect x="828.44" y="681.91" width="99.84" height="23.82" rx="11" fill="rgba(18,57,67,0.957)" stroke="#123943" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:4:label" font-size="13.64" fill="#91a0a0"><tspan x="837.44" y="697.6">达到上限 Trip</tspan></text>
+    <rect x="810.02" y="478.45" width="72.56" height="23.82" rx="11" fill="rgba(18,57,67,0.957)" stroke="#123943" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:5:label" font-size="13.64" fill="#91a0a0"><tspan x="819.02" y="494.14">正常保持</tspan></text>
+    <rect x="1036.79" y="465.41" width="72.56" height="23.82" rx="11" fill="rgba(18,57,67,0.957)" stroke="#123943" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:6:label" font-size="13.64" fill="#91a0a0"><tspan x="1045.79" y="481.1">冷却超时</tspan></text>
+    <rect x="958.38" y="491.82" width="72.56" height="23.82" rx="11" fill="rgba(18,57,67,0.957)" stroke="#123943" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:7:label" font-size="13.64" fill="#91a0a0"><tspan x="967.38" y="507.51">探测失败</tspan></text>
+    <rect x="862.24" y="323.32" width="111.98" height="23.82" rx="11" fill="rgba(18,57,67,0.957)" stroke="#123943" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:8:label" font-size="13.64" fill="#91a0a0"><tspan x="871.24" y="339.01">连续成功 Reset</tspan></text>
+    <rect x="789.44" y="815.91" width="72.56" height="23.82" rx="11" fill="rgba(18,57,67,0.957)" stroke="#123943" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:9:label" font-size="13.64" fill="#91a0a0"><tspan x="798.44" y="831.6">熔断降级</tspan></text>
+    <rect x="1200.85" y="759.66" width="72.56" height="23.82" rx="11" fill="rgba(18,57,67,0.957)" stroke="#123943" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:13:label" font-size="13.64" fill="#91a0a0"><tspan x="1209.85" y="775.35">触发告警</tspan></text>
+    <text id="label-Req" font-size="15.5" fill="#93a1a1"><tspan x="94.7" y="507.55">下游 API 调用</tspan><tspan x="98.99" y="528.94">API Request</tspan></text>
+    <text id="label-Quota" font-size="15.5" fill="#93a1a1"><tspan x="96" y="645.17">租户配额计数</tspan><tspan x="95.11" y="666.56">Tenant Quota</tspan></text>
+    <text id="label-Limit" font-size="15.5" fill="#93a1a1"><tspan x="577.35" y="200.05">滑动窗口限流</tspan><tspan x="588.54" y="221.44">允许通过?</tspan></text>
+    <text id="label-Reject" font-size="15.5" fill="#93a1a1"><tspan x="463.92" y="396.55">快速拒绝 429</tspan><tspan x="440.65" y="417.94">Too Many Requests</tspan></text>
+    <text id="label-Closed" font-size="15.5" fill="#93a1a1"><tspan x="752.84" y="396.55">Closed 闭合</tspan><tspan x="763.62" y="417.94">正常调用</tspan></text>
+    <text id="label-Metrics" font-size="15.5" fill="#93a1a1"><tspan x="764.19" y="593.05">滑动窗口统计</tspan><tspan x="757.72" y="614.44">失败率超 50%?</tspan></text>
+    <text id="label-Open" font-size="15.5" fill="#93a1a1"><tspan x="796.23" y="762.05">Open 熔断</tspan><tspan x="801.84" y="783.44">快速失败</tspan></text>
+    <text id="label-Half" font-size="15.5" fill="#93a1a1"><tspan x="900.87" y="200.05">Half-Open 半开</tspan><tspan x="918.53" y="221.44">探测成功?</tspan></text>
+    <text id="label-Degrade" font-size="15.5" fill="#93a1a1"><tspan x="756.59" y="883.05">Fallback 降级策略</tspan><tspan x="773.39" y="904.44">缓存 / 默认值</tspan></text>
+    <text id="label-Resp" font-size="15.5" fill="#93a1a1"><tspan x="764.99" y="1004.05">返回降级响应</tspan><tspan x="740.4" y="1025.44">Degraded Response</tspan></text>
+    <text id="label-Alarm" font-size="15.5" fill="#93a1a1"><tspan x="1306.35" y="517.55">熔断降级告警通知</tspan><tspan x="1308.47" y="538.94">Pager / Webhook</tspan></text>
+    <text id="label-Dash" font-size="15.5" fill="#93a1a1"><tspan x="1314.09" y="638.55">熔断器指标看板</tspan><tspan x="1301.14" y="659.94">Breaker Dashboard</tspan></text>
   </g>
 </svg>

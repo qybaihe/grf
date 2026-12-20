@@ -1,94 +1,94 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1537.43" height="796.98" viewBox="0 0 1537.43 796.98" role="img" font-family="Liberation Sans, Noto Sans SC, Helvetica Neue, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1537.43" height="800.98" viewBox="0 0 1537.43 800.98" role="img" font-family="Liberation Sans, Noto Sans SC, Helvetica Neue, Arial, sans-serif">
   <rect width="100%" height="100%" fill="#fcfcfd"/>
   <g class="clusters">
-    <rect id="Channel" class="cluster" x="365.76" y="16" width="542.67" height="764.98" rx="8" fill="rgba(241,245,249,0.745)" stroke="#94a3b8" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5,4"/>
-    <rect id="Recon" class="cluster" x="963.43" y="16.5" width="558" height="763.98" rx="8" fill="rgba(241,245,249,0.745)" stroke="#94a3b8" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5,4"/>
-    <rect id="Trade" class="cluster" x="16" y="181" width="294.76" height="434.98" rx="8" fill="rgba(241,245,249,0.745)" stroke="#94a3b8" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5,4"/>
+    <rect id="Channel" class="cluster" x="365.76" y="16" width="542.67" height="768.98" rx="12" fill="rgba(241,245,249,0.745)" stroke="#94a3b8" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Recon" class="cluster" x="963.43" y="16.5" width="558" height="767.98" rx="12" fill="rgba(241,245,249,0.745)" stroke="#94a3b8" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Trade" class="cluster" x="16" y="181" width="294.76" height="438.98" rx="12" fill="rgba(241,245,249,0.745)" stroke="#94a3b8" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
   <g class="edges" fill="none">
-    <path id="edge-0" class="edge" d="M143.5 315.98 L143.5 369.48" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
-    <polygon points="143.5,370.98 139.3,361.98 147.7,361.98" fill="#475569" stroke="none"/>
-    <path id="edge-1" class="edge" d="M143.5 458.98 L143.5 512.48" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3.5"/>
-    <polygon points="143.5,513.98 139.3,504.98 147.7,504.98" fill="#475569" stroke="none"/>
-    <path id="edge-2" class="edge" d="M589.49 154.98 L589.49 179.84 Q589.49 182.48 592.13 182.48 L592.72 182.48 Q595.36 182.48 595.36 185.12 L595.36 208.48" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
-    <polygon points="595.36,209.98 591.16,200.98 599.56,200.98" fill="#475569" stroke="none"/>
-    <path id="edge-3" class="edge" d="M606.16 277.98 L606.16 300.97 Q606.16 305.48 610.67 305.48 L611.68 305.48 Q616.19 305.48 616.19 309.99 L616.19 335.15" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
-    <polygon points="616.19,336.65 611.99,327.65 620.39,327.65" fill="#475569" stroke="none"/>
-    <path id="edge-4" class="edge" d="M616.19 493.31 L616.19 516.48 Q616.19 524.48 608.19 524.48 L526.66 524.48 Q518.66 524.48 518.66 532.48 L518.66 550.48" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
-    <polygon points="518.66,551.98 514.46,542.98 522.86,542.98" fill="#475569" stroke="none"/>
-    <path id="edge-5" class="edge" d="M626.99 493.31 L626.99 516.48 Q626.99 524.48 634.99 524.48 L766.53 524.48 Q774.53 524.48 774.53 532.48 L774.53 561.48" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3.5"/>
-    <polygon points="774.53,562.98 770.33,553.98 778.73,553.98" fill="#475569" stroke="none"/>
-    <path id="edge-6" class="edge" d="M513.26 619.98 L513.26 646.54 Q513.26 647.48 512.32 647.48 L512.12 647.48 Q511.18 647.48 511.18 648.42 L511.18 673.48" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
-    <polygon points="511.18,674.98 506.98,665.98 515.38,665.98" fill="#475569" stroke="none"/>
-    <path id="edge-7" class="edge" d="M1159.93 197.48 L1159.93 250.98" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
-    <polygon points="1159.93,252.48 1155.73,243.48 1164.13,243.48" fill="#475569" stroke="none"/>
-    <path id="edge-8" class="edge" d="M1155.43 413.78 L1155.43 469.98" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3.5"/>
-    <polygon points="1155.43,471.48 1151.23,462.48 1159.63,462.48" fill="#475569" stroke="none"/>
-    <path id="edge-9" class="edge" d="M1164.43 471.48 L1164.43 415.28" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3.5"/>
-    <polygon points="1164.43,413.78 1168.63,422.78 1160.23,422.78" fill="#475569" stroke="none"/>
-    <path id="edge-10" class="edge" d="M1165.33 413.24 L1165.33 435.98 Q1165.33 443.98 1173.33 443.98 L1364.03 443.98 Q1372.03 443.98 1372.03 451.98 L1372.03 469.98" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
-    <polygon points="1372.03,471.48 1367.83,462.48 1376.23,462.48" fill="#475569" stroke="none"/>
-    <path id="edge-11" class="edge" d="M1377.43 539.48 L1377.43 558.98 Q1377.43 566.98 1377.43 574.98 L1377.43 592.98" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
-    <polygon points="1377.43,594.48 1373.23,585.48 1381.63,585.48" fill="#475569" stroke="none"/>
-    <path id="edge-12" class="edge" d="M143.5 458.98 L218.45 418.76 Q225.5 414.98 233.5 414.98 L302.76 414.98 Q310.76 414.98 310.76 422.98 L310.76 478.48 Q310.76 486.48 318.76 486.48 L330.26 486.48 Q338.26 486.48 338.26 478.48 L338.26 74.98 Q338.26 66.98 346.26 66.98 L357.76 66.98 Q365.76 66.98 365.76 74.98 L365.76 112.98 Q365.76 120.98 373.76 120.98 L472.09 120.98 Q480.09 120.98 487.69 118.49 L582.66 87.45" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
-    <polygon points="584.09,86.98 576.84,93.77 574.23,85.78" fill="#475569" stroke="none"/>
-    <path id="edge-13" class="edge" d="M513.26 619.98 L615.12 588.35 Q622.76 585.98 622.76 593.98 L622.76 639.48 Q622.76 647.48 630.76 647.48 L927.93 647.48 Q935.93 647.48 935.93 639.48 L935.93 232.98 Q935.93 224.98 943.93 224.98 L955.43 224.98 Q963.43 224.98 963.43 232.98 L963.43 326.48 Q963.43 334.48 971.43 334.48 L1015.43 334.48 Q1023.43 334.48 1030.29 330.36 L1158.64 253.25" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
-    <polygon points="1159.93,252.48 1154.38,260.71 1150.05,253.51" fill="#475569" stroke="none"/>
+    <path id="edge-0" class="edge" d="M143.5 319.98 L143.5 373.48" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="143.5,374.98 139.3,365.98 147.7,365.98" fill="#475569" stroke="none"/>
+    <path id="edge-1" class="edge" d="M143.5 462.98 L143.5 516.48" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3.5"/>
+    <polygon points="143.5,517.98 139.3,508.98 147.7,508.98" fill="#475569" stroke="none"/>
+    <path id="edge-2" class="edge" d="M589.49 158.98 L589.49 183.84 Q589.49 186.48 592.13 186.48 L592.72 186.48 Q595.36 186.48 595.36 189.12 L595.36 212.48" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="595.36,213.98 591.16,204.98 599.56,204.98" fill="#475569" stroke="none"/>
+    <path id="edge-3" class="edge" d="M606.16 281.98 L606.16 304.97 Q606.16 309.48 610.67 309.48 L611.68 309.48 Q616.19 309.48 616.19 313.99 L616.19 339.15" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="616.19,340.65 611.99,331.65 620.39,331.65" fill="#475569" stroke="none"/>
+    <path id="edge-4" class="edge" d="M616.19 497.31 L616.19 520.48 Q616.19 528.48 608.19 528.48 L526.66 528.48 Q518.66 528.48 518.66 536.48 L518.66 554.48" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="518.66,555.98 514.46,546.98 522.86,546.98" fill="#475569" stroke="none"/>
+    <path id="edge-5" class="edge" d="M626.99 497.31 L626.99 520.48 Q626.99 528.48 634.99 528.48 L766.53 528.48 Q774.53 528.48 774.53 536.48 L774.53 565.48" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3.5"/>
+    <polygon points="774.53,566.98 770.33,557.98 778.73,557.98" fill="#475569" stroke="none"/>
+    <path id="edge-6" class="edge" d="M513.26 623.98 L513.26 650.54 Q513.26 651.48 512.32 651.48 L512.12 651.48 Q511.18 651.48 511.18 652.42 L511.18 677.48" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="511.18,678.98 506.98,669.98 515.38,669.98" fill="#475569" stroke="none"/>
+    <path id="edge-7" class="edge" d="M1159.93 201.48 L1159.93 254.98" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="1159.93,256.48 1155.73,247.48 1164.13,247.48" fill="#475569" stroke="none"/>
+    <path id="edge-8" class="edge" d="M1155.43 417.78 L1155.43 473.98" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3.5"/>
+    <polygon points="1155.43,475.48 1151.23,466.48 1159.63,466.48" fill="#475569" stroke="none"/>
+    <path id="edge-9" class="edge" d="M1164.43 475.48 L1164.43 419.28" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3.5"/>
+    <polygon points="1164.43,417.78 1168.63,426.78 1160.23,426.78" fill="#475569" stroke="none"/>
+    <path id="edge-10" class="edge" d="M1165.33 417.24 L1165.33 439.98 Q1165.33 447.98 1173.33 447.98 L1364.03 447.98 Q1372.03 447.98 1372.03 455.98 L1372.03 473.98" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="1372.03,475.48 1367.83,466.48 1376.23,466.48" fill="#475569" stroke="none"/>
+    <path id="edge-11" class="edge" d="M1377.43 543.48 L1377.43 562.98 Q1377.43 570.98 1377.43 578.98 L1377.43 596.98" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="1377.43,598.48 1373.23,589.48 1381.63,589.48" fill="#475569" stroke="none"/>
+    <path id="edge-12" class="edge" d="M143.5 462.98 L218.45 422.76 Q225.5 418.98 233.5 418.98 L302.76 418.98 Q310.76 418.98 310.76 426.98 L310.76 482.48 Q310.76 490.48 318.76 490.48 L330.26 490.48 Q338.26 490.48 338.26 482.48 L338.26 76.98 Q338.26 68.98 346.26 68.98 L357.76 68.98 Q365.76 68.98 365.76 76.98 L365.76 116.98 Q365.76 124.98 373.76 124.98 L472.09 124.98 Q480.09 124.98 487.69 122.49 L582.66 91.45" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="584.09,90.98 576.84,97.77 574.23,89.78" fill="#475569" stroke="none"/>
+    <path id="edge-13" class="edge" d="M513.26 623.98 L615.12 592.35 Q622.76 589.98 622.76 597.98 L622.76 643.48 Q622.76 651.48 630.76 651.48 L927.93 651.48 Q935.93 651.48 935.93 643.48 L935.93 236.98 Q935.93 228.98 943.93 228.98 L955.43 228.98 Q963.43 228.98 963.43 236.98 L963.43 330.48 Q963.43 338.48 971.43 338.48 L1015.43 338.48 Q1023.43 338.48 1030.29 334.36 L1158.64 257.25" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="1159.93,256.48 1154.38,264.71 1150.05,257.51" fill="#475569" stroke="none"/>
   </g>
   <g class="nodes">
-    <rect id="Order" class="node" x="50" y="247.98" width="187" height="68" rx="34" fill="#e6e4f7" stroke="#5b5ea0" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="FSM" class="node" d="M61.5 383.3 L61.5 446.66 C61.5 453.46 98.21 458.98 143.5 458.98 C188.79 458.98 225.5 453.46 225.5 446.66 L225.5 383.3 C225.5 376.5 188.79 370.98 143.5 370.98 C98.21 370.98 61.5 376.5 61.5 383.3 Z" fill="#dff2e6" stroke="#34825d" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-    <path class="node" d="M61.5 383.3 C61.5 390.1 98.21 395.62 143.5 395.62 C188.79 395.62 225.5 390.1 225.5 383.3" fill="none" stroke="#34825d" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect id="Close" class="node" x="50" y="513.98" width="187" height="68" rx="34" fill="#e6e4f7" stroke="#5b5ea0" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-    <polygon id="GW" class="node" points="496.41,86.98 671.77,86.98 688.09,120.98 671.77,154.98 496.41,154.98 480.09,120.98" fill="#e8f1fb" stroke="#3374b5" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-    <polygon id="Notify" class="node" points="518.44,209.98 700.76,209.98 683.08,277.98 500.76,277.98" fill="#e8f1fb" stroke="#3374b5" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-    <polygon id="Verify" class="node" points="621.59,332.98 742.09,414.98 621.59,496.98 501.09,414.98" fill="#fdf0d5" stroke="#a87417" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect id="Paid" class="node" x="403.76" y="551.98" width="219" height="68" rx="34" fill="#e6e4f7" stroke="#5b5ea0" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect id="Ignore" class="node" x="689.43" y="562.98" width="181" height="46" rx="5" fill="#e8f1fb" stroke="#3374b5" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect id="Refund" class="node" x="405.18" y="674.98" width="212" height="68" rx="0" fill="#f3e8f6" stroke="#8c5da0" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-    <path class="node" d="M413.18 674.98 L413.18 742.98 M609.18 674.98 L609.18 742.98" fill="none" stroke="#8c5da0" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="Bill" class="node" d="M1066.43 121.8 L1066.43 185.16 C1066.43 191.96 1108.29 197.48 1159.93 197.48 C1211.57 197.48 1253.43 191.96 1253.43 185.16 L1253.43 121.8 C1253.43 115 1211.57 109.48 1159.93 109.48 C1108.29 109.48 1066.43 115 1066.43 121.8 Z" fill="#dff2e6" stroke="#34825d" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-    <path class="node" d="M1066.43 121.8 C1066.43 128.6 1108.29 134.12 1159.93 134.12 C1211.57 134.12 1253.43 128.6 1253.43 121.8" fill="none" stroke="#34825d" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-    <polygon id="Match" class="node" points="1159.93,252.48 1296.43,334.48 1159.93,416.48 1023.43,334.48" fill="#fdf0d5" stroke="#a87417" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect id="Diff" class="node" x="1076.43" y="471.48" width="167" height="68" rx="0" fill="#f3e8f6" stroke="#8c5da0" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-    <path class="node" d="M1084.43 471.48 L1084.43 539.48 M1235.43 471.48 L1235.43 539.48" fill="none" stroke="#8c5da0" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect id="Settle" class="node" x="1293.43" y="471.48" width="168" height="68" rx="5" fill="#e8f1fb" stroke="#3374b5" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-    <ellipse id="Done" class="node" cx="1377.43" cy="657.48" rx="63" ry="63" fill="#e6e4f7" stroke="#5b5ea0" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Order" class="node" x="50" y="251.98" width="187" height="68" rx="34" fill="#e6e4f7" stroke="#5b5ea0" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="FSM" class="node" d="M61.5 387.3 L61.5 450.66 C61.5 457.46 98.21 462.98 143.5 462.98 C188.79 462.98 225.5 457.46 225.5 450.66 L225.5 387.3 C225.5 380.5 188.79 374.98 143.5 374.98 C98.21 374.98 61.5 380.5 61.5 387.3 Z" fill="#dff2e6" stroke="#34825d" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M61.5 387.3 C61.5 394.1 98.21 399.62 143.5 399.62 C188.79 399.62 225.5 394.1 225.5 387.3" fill="none" stroke="#34825d" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Close" class="node" x="50" y="517.98" width="187" height="68" rx="34" fill="#e6e4f7" stroke="#5b5ea0" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon id="GW" class="node" points="496.41,90.98 671.77,90.98 688.09,124.98 671.77,158.98 496.41,158.98 480.09,124.98" fill="#e8f1fb" stroke="#3374b5" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon id="Notify" class="node" points="518.44,213.98 700.76,213.98 683.08,281.98 500.76,281.98" fill="#e8f1fb" stroke="#3374b5" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon id="Verify" class="node" points="621.59,336.98 742.09,418.98 621.59,500.98 501.09,418.98" fill="#fdf0d5" stroke="#a87417" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Paid" class="node" x="403.76" y="555.98" width="219" height="68" rx="34" fill="#e6e4f7" stroke="#5b5ea0" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Ignore" class="node" x="689.43" y="566.98" width="181" height="46" rx="5" fill="#e8f1fb" stroke="#3374b5" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Refund" class="node" x="405.18" y="678.98" width="212" height="68" rx="0" fill="#f3e8f6" stroke="#8c5da0" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M413.18 678.98 L413.18 746.98 M609.18 678.98 L609.18 746.98" fill="none" stroke="#8c5da0" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="Bill" class="node" d="M1066.43 125.8 L1066.43 189.16 C1066.43 195.96 1108.29 201.48 1159.93 201.48 C1211.57 201.48 1253.43 195.96 1253.43 189.16 L1253.43 125.8 C1253.43 119 1211.57 113.48 1159.93 113.48 C1108.29 113.48 1066.43 119 1066.43 125.8 Z" fill="#dff2e6" stroke="#34825d" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M1066.43 125.8 C1066.43 132.6 1108.29 138.12 1159.93 138.12 C1211.57 138.12 1253.43 132.6 1253.43 125.8" fill="none" stroke="#34825d" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon id="Match" class="node" points="1159.93,256.48 1296.43,338.48 1159.93,420.48 1023.43,338.48" fill="#fdf0d5" stroke="#a87417" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Diff" class="node" x="1076.43" y="475.48" width="167" height="68" rx="0" fill="#f3e8f6" stroke="#8c5da0" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M1084.43 475.48 L1084.43 543.48 M1235.43 475.48 L1235.43 543.48" fill="none" stroke="#8c5da0" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Settle" class="node" x="1293.43" y="475.48" width="168" height="68" rx="5" fill="#e8f1fb" stroke="#3374b5" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse id="Done" class="node" cx="1377.43" cy="661.48" rx="63" ry="63" fill="#e6e4f7" stroke="#5b5ea0" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
   <g class="labels">
-    <rect x="503.08" y="20.5" width="268.03" height="27.98" rx="4" fill="rgba(252,252,253,0.882)"/>
-    <text id="label-Channel:title" font-size="15.2" fill="#334155"><tspan x="506.58" y="39.81">2. 渠道回调与退款 · Channel &amp; Refund</tspan></text>
-    <rect x="1122.99" y="21" width="238.87" height="27.98" rx="4" fill="rgba(252,252,253,0.882)"/>
-    <text id="label-Recon:title" font-size="15.2" fill="#334155"><tspan x="1126.49" y="40.31">3. T+1 清结算对账 · Reconciliation</tspan></text>
-    <rect x="50.5" y="185.5" width="225.76" height="27.98" rx="4" fill="rgba(252,252,253,0.882)"/>
-    <text id="label-Trade:title" font-size="15.2" fill="#334155"><tspan x="54" y="204.81">1. 交易与状态机 · Payment Core</tspan></text>
-    <rect x="147" y="473.27" width="83.4" height="26.43" rx="4" fill="rgba(255,255,255,0.965)" stroke="#e2e8f0" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
-    <text id="label-edge:1:label" font-size="14.08" fill="#334155"><tspan x="153.5" y="490.41">超时未支付</tspan></text>
-    <rect x="529.24" y="511.27" width="76.38" height="26.43" rx="4" fill="rgba(255,255,255,0.965)" stroke="#e2e8f0" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
-    <text id="label-edge:4:label" font-size="14.08" fill="#334155"><tspan x="535.74" y="528.41">一致 Valid</tspan></text>
-    <rect x="648.1" y="527.98" width="105.31" height="26.43" rx="4" fill="rgba(255,255,255,0.965)" stroke="#e2e8f0" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
-    <text id="label-edge:5:label" font-size="14.08" fill="#334155"><tspan x="654.6" y="545.12">异常 Mismatch</tspan></text>
-    <rect x="477.56" y="634.27" width="69.32" height="26.43" rx="4" fill="rgba(255,255,255,0.965)" stroke="#e2e8f0" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
-    <text id="label-edge:6:label" font-size="14.08" fill="#334155"><tspan x="484.06" y="651.41">售后退款</tspan></text>
-    <rect x="1170.93" y="443.41" width="94.35" height="26.43" rx="4" fill="rgba(255,255,255,0.965)" stroke="#e2e8f0" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
-    <text id="label-edge:8:label" font-size="14.08" fill="#334155"><tspan x="1177.43" y="460.55">差异挂账 Diff</tspan></text>
-    <rect x="1375.53" y="444.52" width="99.07" height="26.43" rx="4" fill="rgba(255,255,255,0.965)" stroke="#e2e8f0" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
-    <text id="label-edge:10:label" font-size="14.08" fill="#334155"><tspan x="1382.03" y="461.66">平账 Matched</tspan></text>
-    <rect x="341.76" y="263.52" width="83.4" height="26.43" rx="4" fill="rgba(255,255,255,0.965)" stroke="#e2e8f0" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
-    <text id="label-edge:12:label" font-size="14.08" fill="#334155"><tspan x="348.26" y="280.66">发起收银台</tspan></text>
-    <text id="label-Order" font-size="16" fill="#2c2a5e"><tspan x="95.5" y="276.54">用户下单支付</tspan><tspan x="96.82" y="298.62">Create Order</tspan></text>
-    <text id="label-FSM" font-size="16" fill="#174a32"><tspan x="103.5" y="416.32">支付状态机</tspan><tspan x="86.38" y="438.4">INIT -&gt; PAYING</tspan></text>
-    <text id="label-Close" font-size="16" fill="#2c2a5e"><tspan x="95.5" y="542.54">超时自动关单</tspan><tspan x="110.6" y="564.62">CLOSED</tspan></text>
-    <text id="label-GW" font-size="16" fill="#1e3a5f"><tspan x="514.76" y="115.54">微信 / 支付宝 / 银联</tspan><tspan x="518.73" y="137.62">Payment Gateway</tspan></text>
-    <text id="label-Notify" font-size="16" fill="#1e3a5f"><tspan x="536.76" y="238.54">异步支付结果回调</tspan><tspan x="542.96" y="260.62">Async Webhook</tspan></text>
-    <text id="label-Verify" font-size="16" fill="#6b4708"><tspan x="581.59" y="409.54">验签与金额</tspan><tspan x="585.14" y="431.62">核对一致?</tspan></text>
-    <text id="label-Paid" font-size="16" fill="#2c2a5e"><tspan x="449.26" y="580.54">状态流转为已支付</tspan><tspan x="494.59" y="602.62">PAID</tspan></text>
-    <text id="label-Ignore" font-size="16" fill="#1e3a5f"><tspan x="707.93" y="591.58">丢弃异常回调并告警</tspan></text>
-    <text id="label-Refund" font-size="16" fill="#4a235a"><tspan x="463.18" y="703.54">退款原路退回</tspan><tspan x="431.58" y="725.62">Original-Route Refund</tspan></text>
-    <text id="label-Bill" font-size="16" fill="#174a32"><tspan x="1103.7" y="154.82">T+1 渠道对账单</tspan><tspan x="1091.44" y="176.9">Channel Statement</tspan></text>
-    <text id="label-Match" font-size="16" fill="#6b4708"><tspan x="1111.93" y="329.04">三方流水对账</tspan><tspan x="1123.48" y="351.12">是否平账?</tspan></text>
-    <text id="label-Diff" font-size="16" fill="#4a235a"><tspan x="1103.92" y="500.04">差错处理与补单</tspan><tspan x="1103.02" y="522.12">Discrepancy Fix</tspan></text>
-    <text id="label-Settle" font-size="16" fill="#1e3a5f"><tspan x="1329.43" y="500.04">清分结算入账</tspan><tspan x="1312.05" y="522.12">Ledger Settlement</tspan></text>
-    <text id="label-Done" font-size="16" fill="#2c2a5e"><tspan x="1329.43" y="663.08">资金对账闭环</tspan></text>
+    <rect x="372.26" y="22.5" width="276.03" height="25.98" rx="6" fill="rgba(252,252,253,0.949)" stroke="#c3cbd7" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-Channel:title" font-size="15.2" fill="#334155"><tspan x="379.76" y="40.81">2. 渠道回调与退款 · Channel &amp; Refund</tspan></text>
+    <rect x="969.93" y="23" width="246.87" height="25.98" rx="6" fill="rgba(252,252,253,0.949)" stroke="#c3cbd7" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-Recon:title" font-size="15.2" fill="#334155"><tspan x="977.43" y="41.31">3. T+1 清结算对账 · Reconciliation</tspan></text>
+    <rect x="22.5" y="187.5" width="233.76" height="25.98" rx="6" fill="rgba(252,252,253,0.949)" stroke="#c3cbd7" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-Trade:title" font-size="15.2" fill="#334155"><tspan x="30" y="205.81">1. 交易与状态机 · Payment Core</tspan></text>
+    <rect x="144.5" y="478.27" width="88.4" height="24.43" rx="11" fill="rgba(255,255,255,0.965)" stroke="#e2e8f0" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:1:label" font-size="14.08" fill="#334155"><tspan x="153.5" y="494.41">超时未支付</tspan></text>
+    <rect x="526.74" y="516.27" width="81.38" height="24.43" rx="11" fill="rgba(255,255,255,0.965)" stroke="#e2e8f0" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:4:label" font-size="14.08" fill="#334155"><tspan x="535.74" y="532.41">一致 Valid</tspan></text>
+    <rect x="645.6" y="532.98" width="110.31" height="24.43" rx="11" fill="rgba(255,255,255,0.965)" stroke="#e2e8f0" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:5:label" font-size="14.08" fill="#334155"><tspan x="654.6" y="549.12">异常 Mismatch</tspan></text>
+    <rect x="475.06" y="639.27" width="74.32" height="24.43" rx="11" fill="rgba(255,255,255,0.965)" stroke="#e2e8f0" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:6:label" font-size="14.08" fill="#334155"><tspan x="484.06" y="655.41">售后退款</tspan></text>
+    <rect x="1055.07" y="434.41" width="99.35" height="24.43" rx="11" fill="rgba(255,255,255,0.965)" stroke="#e2e8f0" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:8:label" font-size="14.08" fill="#334155"><tspan x="1064.07" y="450.55">差异挂账 Diff</tspan></text>
+    <rect x="1216.64" y="435.77" width="104.07" height="24.43" rx="11" fill="rgba(255,255,255,0.965)" stroke="#e2e8f0" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:10:label" font-size="14.08" fill="#334155"><tspan x="1225.64" y="451.91">平账 Matched</tspan></text>
+    <rect x="375.26" y="267.52" width="88.4" height="24.43" rx="11" fill="rgba(255,255,255,0.965)" stroke="#e2e8f0" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:12:label" font-size="14.08" fill="#334155"><tspan x="384.26" y="283.66">发起收银台</tspan></text>
+    <text id="label-Order" font-size="16" fill="#2c2a5e"><tspan x="95.5" y="280.54">用户下单支付</tspan><tspan x="96.82" y="302.62">Create Order</tspan></text>
+    <text id="label-FSM" font-size="16" fill="#174a32"><tspan x="103.5" y="420.32">支付状态机</tspan><tspan x="86.38" y="442.4">INIT -&gt; PAYING</tspan></text>
+    <text id="label-Close" font-size="16" fill="#2c2a5e"><tspan x="95.5" y="546.54">超时自动关单</tspan><tspan x="110.6" y="568.62">CLOSED</tspan></text>
+    <text id="label-GW" font-size="16" fill="#1e3a5f"><tspan x="514.76" y="119.54">微信 / 支付宝 / 银联</tspan><tspan x="518.73" y="141.62">Payment Gateway</tspan></text>
+    <text id="label-Notify" font-size="16" fill="#1e3a5f"><tspan x="536.76" y="242.54">异步支付结果回调</tspan><tspan x="542.96" y="264.62">Async Webhook</tspan></text>
+    <text id="label-Verify" font-size="16" fill="#6b4708"><tspan x="581.59" y="413.54">验签与金额</tspan><tspan x="585.14" y="435.62">核对一致?</tspan></text>
+    <text id="label-Paid" font-size="16" fill="#2c2a5e"><tspan x="449.26" y="584.54">状态流转为已支付</tspan><tspan x="494.59" y="606.62">PAID</tspan></text>
+    <text id="label-Ignore" font-size="16" fill="#1e3a5f"><tspan x="707.93" y="595.58">丢弃异常回调并告警</tspan></text>
+    <text id="label-Refund" font-size="16" fill="#4a235a"><tspan x="463.18" y="707.54">退款原路退回</tspan><tspan x="431.58" y="729.62">Original-Route Refund</tspan></text>
+    <text id="label-Bill" font-size="16" fill="#174a32"><tspan x="1103.7" y="158.82">T+1 渠道对账单</tspan><tspan x="1091.44" y="180.9">Channel Statement</tspan></text>
+    <text id="label-Match" font-size="16" fill="#6b4708"><tspan x="1111.93" y="333.04">三方流水对账</tspan><tspan x="1123.48" y="355.12">是否平账?</tspan></text>
+    <text id="label-Diff" font-size="16" fill="#4a235a"><tspan x="1103.92" y="504.04">差错处理与补单</tspan><tspan x="1103.02" y="526.12">Discrepancy Fix</tspan></text>
+    <text id="label-Settle" font-size="16" fill="#1e3a5f"><tspan x="1329.43" y="504.04">清分结算入账</tspan><tspan x="1312.05" y="526.12">Ledger Settlement</tspan></text>
+    <text id="label-Done" font-size="16" fill="#2c2a5e"><tspan x="1329.43" y="667.08">资金对账闭环</tspan></text>
   </g>
 </svg>

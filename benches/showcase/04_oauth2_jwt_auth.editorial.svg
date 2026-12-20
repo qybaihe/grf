@@ -1,96 +1,96 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1393.7" height="805.91" viewBox="0 0 1393.7 805.91" role="img" font-family="Liberation Sans, Noto Sans SC, Helvetica Neue, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1393.7" height="809.91" viewBox="0 0 1393.7 809.91" role="img" font-family="Liberation Sans, Noto Sans SC, Helvetica Neue, Arial, sans-serif">
   <rect width="100%" height="100%" fill="#f5f5f5"/>
   <g class="clusters">
-    <rect id="Access" class="cluster" x="793.03" y="68" width="584.67" height="669.91" rx="2" fill="#ececec" stroke="#b3b4b9" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect id="Authorize" class="cluster" x="16" y="16" width="376" height="773.91" rx="2" fill="#ececec" stroke="#b3b4b9" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect id="Token" class="cluster" x="447" y="240.5" width="291.03" height="324.91" rx="2" fill="#ececec" stroke="#b3b4b9" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Access" class="cluster" x="793.03" y="68" width="584.67" height="673.91" rx="12" fill="#ececec" stroke="#b3b4b9" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Authorize" class="cluster" x="16" y="16" width="376" height="777.91" rx="12" fill="#ececec" stroke="#b3b4b9" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Token" class="cluster" x="447" y="240.5" width="291.03" height="328.91" rx="12" fill="#ececec" stroke="#b3b4b9" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
   <g class="edges" fill="none">
-    <path id="edge-0" class="edge" d="M204 152.91 L204 205.91" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M199.6 198.41 L204 207.91 M204 207.91 L208.4 198.41" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="edge-1" class="edge" d="M204 277.91 L204 330.91" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M199.6 323.41 L204 332.91 M204 332.91 L208.4 323.41" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="edge-2" class="edge" d="M204 402.91 L204 455.91" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M199.6 448.41 L204 457.91 M204 457.91 L208.4 448.41" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="edge-3" class="edge" d="M204 630.91 L204 683.91" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3.5"/>
-    <path d="M199.6 676.41 L204 685.91 M204 685.91 L208.4 676.41" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="edge-4" class="edge" d="M569 381.41 L569 434.41" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M564.6 426.91 L569 436.41 M569 436.41 L573.4 426.91" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="edge-5" class="edge" d="M1015.95 204.91 L1015.95 224.41 Q1015.95 232.41 1023.95 232.41 L1049.33 232.41 Q1057.33 232.41 1057.33 240.41 L1057.33 261.19" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M1052.93 253.69 L1057.33 263.19 M1057.33 263.19 L1061.73 253.69" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="edge-6" class="edge" d="M1057.33 429.63 L1057.33 452.41 Q1057.33 460.41 1049.33 460.41 L1022.6 460.41 Q1014.6 460.41 1014.6 468.41 L1014.6 485.98" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M1010.2 478.48 L1014.6 487.98 M1014.6 487.98 L1019 478.48" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="edge-7" class="edge" d="M1014.6 578.84 L1014.6 603.41 Q1014.6 611.41 1022.6 611.41 L1172.13 611.41 Q1180.13 611.41 1180.13 619.41 L1180.13 631.91" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M1175.73 624.41 L1180.13 633.91 M1180.13 633.91 L1184.53 624.41" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="edge-8" class="edge" d="M1003.8 578.84 L1003.8 593.41 Q1003.8 601.41 995.8 601.41 L943.43 601.41 Q935.43 601.41 935.43 609.41 L935.43 631.91" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3.5"/>
-    <path d="M931.03 624.41 L935.43 633.91 M935.43 633.91 L939.83 624.41" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="edge-9" class="edge" d="M1068.13 429.63 L1068.13 452.41 Q1068.13 460.41 1076.13 460.41 L1233.3 460.41 Q1241.3 460.41 1241.3 468.41 L1241.3 496.41" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3.5"/>
-    <path d="M1236.9 488.91 L1241.3 498.41 M1241.3 498.41 L1245.7 488.91" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="edge-10" class="edge" d="M1241.3 568.41 L1241.3 603.41 Q1241.3 611.41 1233.3 611.41 L1198.93 611.41 Q1190.93 611.41 1190.93 619.41 L1190.93 631.91" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M1186.53 624.41 L1190.93 633.91 M1190.93 633.91 L1195.33 624.41" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="edge-11" class="edge" d="M1343.7 542.41 L1349.2 542.41 Q1353.7 542.41 1353.7 546.91 L1353.7 709.91 Q1353.7 717.91 1345.7 717.91 L944.43 717.91 Q939.03 717.91 939.03 712.51 L939.03 705.91" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3.5"/>
-    <path d="M943.43 713.41 L939.03 703.91 M939.03 703.91 L934.63 713.41" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="edge-12" class="edge" d="M204 630.91 L351.02 548.33 Q358 544.41 366 544.41 L384 544.41 Q392 544.41 392 552.41 L392 650.41 Q392 658.41 400 658.41 L411.5 658.41 Q419.5 658.41 419.5 650.41 L419.5 299.41 Q419.5 291.41 427.5 291.41 L439 291.41 Q447 291.41 447 299.41 L447 338.41 Q447 346.41 455 346.41 L479.5 346.41 Q487.5 346.41 494.85 343.25 L567.16 312.2" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M562.01 319.2 L569 311.41 M569 311.41 L558.53 311.12" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="edge-13" class="edge" d="M569 527.41 L645.97 485.72 Q653 481.91 661 481.91 L730.03 481.91 Q738.03 481.91 738.03 489.91 L738.03 533.41 Q738.03 541.41 746.03 541.41 L757.53 541.41 Q765.53 541.41 765.53 533.41 L765.53 124.91 Q765.53 116.91 773.53 116.91 L785.03 116.91 Q793.03 116.91 793.03 124.91 L793.03 161.91 Q793.03 169.91 801.03 169.91 L919.55 169.91 Q927.55 169.91 934.92 166.8 L1008.71 135.69" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M1003.51 142.66 L1010.55 134.91 M1010.55 134.91 L1000.09 134.55" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-0" class="edge" d="M204 156.91 L204 209.91" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M199.6 202.41 L204 211.91 M204 211.91 L208.4 202.41" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-1" class="edge" d="M204 281.91 L204 334.91" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M199.6 327.41 L204 336.91 M204 336.91 L208.4 327.41" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-2" class="edge" d="M204 406.91 L204 459.91" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M199.6 452.41 L204 461.91 M204 461.91 L208.4 452.41" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-3" class="edge" d="M204 634.91 L204 687.91" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3.5"/>
+    <path d="M199.6 680.41 L204 689.91 M204 689.91 L208.4 680.41" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-4" class="edge" d="M569 385.41 L569 438.41" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M564.6 430.91 L569 440.41 M569 440.41 L573.4 430.91" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-5" class="edge" d="M1015.95 208.91 L1015.95 228.41 Q1015.95 236.41 1023.95 236.41 L1049.33 236.41 Q1057.33 236.41 1057.33 244.41 L1057.33 265.19" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M1052.93 257.69 L1057.33 267.19 M1057.33 267.19 L1061.73 257.69" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-6" class="edge" d="M1057.33 433.63 L1057.33 456.41 Q1057.33 464.41 1049.33 464.41 L1022.6 464.41 Q1014.6 464.41 1014.6 472.41 L1014.6 489.98" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M1010.2 482.48 L1014.6 491.98 M1014.6 491.98 L1019 482.48" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-7" class="edge" d="M1014.6 582.84 L1014.6 607.41 Q1014.6 615.41 1022.6 615.41 L1172.13 615.41 Q1180.13 615.41 1180.13 623.41 L1180.13 635.91" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M1175.73 628.41 L1180.13 637.91 M1180.13 637.91 L1184.53 628.41" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-8" class="edge" d="M1003.8 582.84 L1003.8 597.41 Q1003.8 605.41 995.8 605.41 L943.43 605.41 Q935.43 605.41 935.43 613.41 L935.43 635.91" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3.5"/>
+    <path d="M931.03 628.41 L935.43 637.91 M935.43 637.91 L939.83 628.41" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-9" class="edge" d="M1068.13 433.63 L1068.13 456.41 Q1068.13 464.41 1076.13 464.41 L1233.3 464.41 Q1241.3 464.41 1241.3 472.41 L1241.3 500.41" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3.5"/>
+    <path d="M1236.9 492.91 L1241.3 502.41 M1241.3 502.41 L1245.7 492.91" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-10" class="edge" d="M1241.3 572.41 L1241.3 607.41 Q1241.3 615.41 1233.3 615.41 L1198.93 615.41 Q1190.93 615.41 1190.93 623.41 L1190.93 635.91" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M1186.53 628.41 L1190.93 637.91 M1190.93 637.91 L1195.33 628.41" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-11" class="edge" d="M1343.7 546.41 L1349.2 546.41 Q1353.7 546.41 1353.7 550.91 L1353.7 713.91 Q1353.7 721.91 1345.7 721.91 L944.43 721.91 Q939.03 721.91 939.03 716.51 L939.03 709.91" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3.5"/>
+    <path d="M943.43 717.41 L939.03 707.91 M939.03 707.91 L934.63 717.41" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-12" class="edge" d="M204 634.91 L351.02 552.33 Q358 548.41 366 548.41 L384 548.41 Q392 548.41 392 556.41 L392 654.41 Q392 662.41 400 662.41 L411.5 662.41 Q419.5 662.41 419.5 654.41 L419.5 301.41 Q419.5 293.41 427.5 293.41 L439 293.41 Q447 293.41 447 301.41 L447 342.41 Q447 350.41 455 350.41 L479.5 350.41 Q487.5 350.41 494.85 347.25 L567.16 316.2" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M562.01 323.2 L569 315.41 M569 315.41 L558.53 315.12" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-13" class="edge" d="M569 531.41 L645.97 489.72 Q653 485.91 661 485.91 L730.03 485.91 Q738.03 485.91 738.03 493.91 L738.03 537.41 Q738.03 545.41 746.03 545.41 L757.53 545.41 Q765.53 545.41 765.53 537.41 L765.53 126.91 Q765.53 118.91 773.53 118.91 L785.03 118.91 Q793.03 118.91 793.03 126.91 L793.03 165.91 Q793.03 173.91 801.03 173.91 L919.55 173.91 Q927.55 173.91 934.92 170.8 L1008.71 139.69" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M1003.51 146.66 L1010.55 138.91 M1010.55 138.91 L1000.09 138.55" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
   <g class="nodes">
-    <rect id="User" class="node" x="109" y="82.91" width="190" height="70" rx="35" fill="#ececec" stroke="#7d8089" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
-    <polygon id="PKCE" class="node" points="119.7,207.91 306.5,207.91 288.3,277.91 101.5,277.91" fill="#f5f5f5" stroke="#858791" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect id="IdP" class="node" x="105.5" y="332.91" width="197" height="70" rx="0" fill="#f5f5f5" stroke="#858791" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
-    <path class="node" d="M113.5 332.91 L113.5 402.91 M294.5 332.91 L294.5 402.91" fill="none" stroke="#858791" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
-    <polygon id="Code" class="node" points="204,457.91 358,544.41 204,630.91 50,544.41" fill="#f1e7e4" stroke="#bf4520" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect id="LoginFail" class="node" x="94.5" y="685.91" width="219" height="70" rx="35" fill="#ececec" stroke="#7d8089" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect id="Mint" class="node" x="487.5" y="311.41" width="163" height="70" rx="2" fill="#f5f5f5" stroke="#858791" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="Cookie" class="node" d="M485 449.15 L485 514.67 C485 521.71 522.61 527.41 569 527.41 C615.39 527.41 653 521.71 653 514.67 L653 449.15 C653 442.11 615.39 436.41 569 436.41 C522.61 436.41 485 442.11 485 449.15 Z" fill="#ececec" stroke="#7d8089" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
-    <path class="node" d="M485 449.15 C485 456.19 522.61 461.89 569 461.89 C615.39 461.89 653 456.19 653 449.15" fill="none" stroke="#7d8089" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
-    <polygon id="GW" class="node" points="944.35,134.91 1076.75,134.91 1093.55,169.91 1076.75,204.91 944.35,204.91 927.55,169.91" fill="#f5f5f5" stroke="#858791" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
-    <polygon id="Status" class="node" points="1062.73,259.91 1205.23,346.41 1062.73,432.91 920.23,346.41" fill="#f1e7e4" stroke="#bf4520" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="Black" class="node" d="M918.7 500.65 L918.7 566.17 C918.7 573.21 959.22 578.91 1009.2 578.91 C1059.18 578.91 1099.7 573.21 1099.7 566.17 L1099.7 500.65 C1099.7 493.61 1059.18 487.91 1009.2 487.91 C959.22 487.91 918.7 493.61 918.7 500.65 Z" fill="#ececec" stroke="#7d8089" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
-    <path class="node" d="M918.7 500.65 C918.7 507.69 959.22 513.39 1009.2 513.39 C1059.18 513.39 1099.7 507.69 1099.7 500.65" fill="none" stroke="#7d8089" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect id="Refresh" class="node" x="1149.7" y="498.41" width="194" height="70" rx="0" fill="#f5f5f5" stroke="#858791" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
-    <path class="node" d="M1157.7 498.41 L1157.7 568.41 M1335.7 498.41 L1335.7 568.41" fill="none" stroke="#858791" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect id="Relogin" class="node" x="827.03" y="633.91" width="206" height="70" rx="35" fill="#ececec" stroke="#7d8089" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect id="Api" class="node" x="1083.03" y="633.91" width="205" height="70" rx="35" fill="#ececec" stroke="#7d8089" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="User" class="node" x="109" y="86.91" width="190" height="70" rx="35" fill="#ececec" stroke="#7d8089" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon id="PKCE" class="node" points="119.7,211.91 306.5,211.91 288.3,281.91 101.5,281.91" fill="#f5f5f5" stroke="#858791" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="IdP" class="node" x="105.5" y="336.91" width="197" height="70" rx="0" fill="#f5f5f5" stroke="#858791" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M113.5 336.91 L113.5 406.91 M294.5 336.91 L294.5 406.91" fill="none" stroke="#858791" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon id="Code" class="node" points="204,461.91 358,548.41 204,634.91 50,548.41" fill="#f1e7e4" stroke="#bf4520" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="LoginFail" class="node" x="94.5" y="689.91" width="219" height="70" rx="35" fill="#ececec" stroke="#7d8089" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Mint" class="node" x="487.5" y="315.41" width="163" height="70" rx="2" fill="#f5f5f5" stroke="#858791" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="Cookie" class="node" d="M485 453.15 L485 518.67 C485 525.71 522.61 531.41 569 531.41 C615.39 531.41 653 525.71 653 518.67 L653 453.15 C653 446.11 615.39 440.41 569 440.41 C522.61 440.41 485 446.11 485 453.15 Z" fill="#ececec" stroke="#7d8089" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M485 453.15 C485 460.19 522.61 465.89 569 465.89 C615.39 465.89 653 460.19 653 453.15" fill="none" stroke="#7d8089" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon id="GW" class="node" points="944.35,138.91 1076.75,138.91 1093.55,173.91 1076.75,208.91 944.35,208.91 927.55,173.91" fill="#f5f5f5" stroke="#858791" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon id="Status" class="node" points="1062.73,263.91 1205.23,350.41 1062.73,436.91 920.23,350.41" fill="#f1e7e4" stroke="#bf4520" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="Black" class="node" d="M918.7 504.65 L918.7 570.17 C918.7 577.21 959.22 582.91 1009.2 582.91 C1059.18 582.91 1099.7 577.21 1099.7 570.17 L1099.7 504.65 C1099.7 497.61 1059.18 491.91 1009.2 491.91 C959.22 491.91 918.7 497.61 918.7 504.65 Z" fill="#ececec" stroke="#7d8089" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M918.7 504.65 C918.7 511.69 959.22 517.39 1009.2 517.39 C1059.18 517.39 1099.7 511.69 1099.7 504.65" fill="none" stroke="#7d8089" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Refresh" class="node" x="1149.7" y="502.41" width="194" height="70" rx="0" fill="#f5f5f5" stroke="#858791" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M1157.7 502.41 L1157.7 572.41 M1335.7 502.41 L1335.7 572.41" fill="none" stroke="#858791" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Relogin" class="node" x="827.03" y="637.91" width="206" height="70" rx="35" fill="#ececec" stroke="#7d8089" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Api" class="node" x="1083.03" y="637.91" width="205" height="70" rx="35" fill="#ececec" stroke="#7d8089" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
   <g class="labels">
-    <rect x="963.24" y="72.5" width="244.27" height="27.91" rx="4" fill="rgba(245,245,245,0.882)"/>
-    <text id="label-Access:title" font-size="14.73" fill="#4f5d75"><tspan x="966.74" y="91.61">3. 网关鉴权与无感刷新 · API Access</tspan></text>
-    <rect x="95.55" y="20.5" width="216.9" height="27.91" rx="4" fill="rgba(245,245,245,0.882)"/>
-    <text id="label-Authorize:title" font-size="14.73" fill="#4f5d75"><tspan x="99.05" y="39.61">1. 授权码登录 · OAuth2 + PKCE</tspan></text>
-    <rect x="485.5" y="245" width="214.03" height="27.91" rx="4" fill="rgba(245,245,245,0.882)"/>
-    <text id="label-Token:title" font-size="14.73" fill="#4f5d75"><tspan x="489" y="264.11">2. 双令牌签发 · Token Issuance</tspan></text>
-    <rect x="207.5" y="645.23" width="83.5" height="26.37" rx="2" fill="rgba(245,245,245,0.965)" stroke="#d1d2d5" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
-    <text id="label-edge:3:label" font-size="13.64" fill="#2d3142"><tspan x="214" y="662.19">非法 Invalid</tspan></text>
-    <rect x="1018.1" y="461.01" width="74.4" height="26.37" rx="2" fill="rgba(245,245,245,0.965)" stroke="#d1d2d5" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
-    <text id="label-edge:6:label" font-size="13.64" fill="#2d3142"><tspan x="1024.6" y="477.97">有效 Valid</tspan></text>
-    <rect x="1049.94" y="581.54" width="94.85" height="26.37" rx="2" fill="rgba(245,245,245,0.965)" stroke="#d1d2d5" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
-    <text id="label-edge:7:label" font-size="13.64" fill="#2d3142"><tspan x="1056.44" y="598.5">未吊销 Active</tspan></text>
-    <rect x="899.85" y="604.91" width="111.54" height="26.37" rx="2" fill="rgba(245,245,245,0.965)" stroke="#d1d2d5" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
-    <text id="label-edge:8:label" font-size="13.64" fill="#2d3142"><tspan x="906.35" y="621.87">已吊销 Revoked</tspan></text>
-    <rect x="1102.74" y="463.91" width="103.96" height="26.37" rx="2" fill="rgba(245,245,245,0.965)" stroke="#d1d2d5" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
-    <text id="label-edge:9:label" font-size="13.64" fill="#2d3142"><tspan x="1109.24" y="480.87">已过期 Expired</tspan></text>
-    <rect x="1175.52" y="581.54" width="81.2" height="26.37" rx="2" fill="rgba(245,245,245,0.965)" stroke="#d1d2d5" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
-    <text id="label-edge:10:label" font-size="13.64" fill="#2d3142"><tspan x="1182.02" y="598.5">签发新令牌</tspan></text>
-    <rect x="1100.45" y="721.41" width="91.83" height="26.37" rx="2" fill="rgba(245,245,245,0.965)" stroke="#d1d2d5" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
-    <text id="label-edge:11:label" font-size="13.64" fill="#2d3142"><tspan x="1106.95" y="738.37">Refresh 失效</tspan></text>
-    <rect x="341.6" y="417.73" width="74.4" height="26.37" rx="2" fill="rgba(245,245,245,0.965)" stroke="#d1d2d5" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
-    <text id="label-edge:12:label" font-size="13.64" fill="#2d3142"><tspan x="348.1" y="434.69">通过 Valid</tspan></text>
-    <rect x="769.03" y="315.97" width="94.84" height="26.37" rx="2" fill="rgba(245,245,245,0.965)" stroke="#d1d2d5" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
-    <text id="label-edge:13:label" font-size="13.64" fill="#2d3142"><tspan x="775.53" y="332.93">携带令牌请求</tspan></text>
-    <text id="label-User" font-size="15.5" fill="#2d3142"><tspan x="157.5" y="112.33">用户发起登录</tspan><tspan x="168.24" y="134.34">Client App</tspan></text>
-    <text id="label-PKCE" font-size="15.5" fill="#2d3142"><tspan x="139.84" y="237.33">生成 PKCE 挑战码</tspan><tspan x="148.42" y="259.34">Code Challenge</tspan></text>
-    <text id="label-IdP" font-size="15.5" fill="#2d3142"><tspan x="157.5" y="362.33">认证中心授权</tspan><tspan x="133.78" y="384.34">Authorization Server</tspan></text>
-    <text id="label-Code" font-size="15.5" fill="#8f2f12"><tspan x="149.74" y="538.83">授权码与 PKCE</tspan><tspan x="168.69" y="560.84">校验通过?</tspan></text>
-    <text id="label-LoginFail" font-size="15.5" fill="#2d3142"><tspan x="157.5" y="715.33">拒绝登录请求</tspan><tspan x="142.82" y="737.34">401 Unauthorized</tspan></text>
-    <text id="label-Mint" font-size="15.5" fill="#2d3142"><tspan x="510.02" y="340.83">签发 JWT 双令牌</tspan><tspan x="508.05" y="362.84">Access + Refresh</tspan></text>
-    <text id="label-Cookie" font-size="15.5" fill="#2d3142"><tspan x="514.75" y="483.34">客户端安全存储</tspan><tspan x="512.57" y="505.35">HttpOnly Cookie</tspan></text>
-    <text id="label-GW" font-size="15.5" fill="#2d3142"><tspan x="964.91" y="164.33">API 网关验签</tspan><tspan x="972.67" y="186.34">Verify JWT</tspan></text>
-    <text id="label-Status" font-size="15.5" fill="#8f2f12"><tspan x="1014.06" y="340.83">Access Token</tspan><tspan x="1027.42" y="362.84">是否有效?</tspan></text>
-    <text id="label-Black" font-size="15.5" fill="#2d3142"><tspan x="948.49" y="534.84">Redis 吊销黑名单</tspan><tspan x="946.31" y="556.85">Revocation Check</tspan></text>
-    <text id="label-Refresh" font-size="15.5" fill="#2d3142"><tspan x="1178.22" y="527.83">Refresh Token 轮换</tspan><tspan x="1198.03" y="549.84">Silent Refresh</tspan></text>
-    <text id="label-Relogin" font-size="15.5" fill="#2d3142"><tspan x="883.54" y="663.33">引导重新登录</tspan><tspan x="875.32" y="685.34">Re-authenticate</tspan></text>
-    <text id="label-Api" font-size="15.5" fill="#2d3142"><tspan x="1131.28" y="663.33">访问受保护资源</tspan><tspan x="1137.72" y="685.34">Resource API</tspan></text>
+    <rect x="799.53" y="74.5" width="252.27" height="25.91" rx="6" fill="rgba(245,245,245,0.949)" stroke="#d1d1d4" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-Access:title" font-size="14.73" fill="#4f5d75"><tspan x="807.03" y="92.61">3. 网关鉴权与无感刷新 · API Access</tspan></text>
+    <rect x="22.5" y="22.5" width="224.9" height="25.91" rx="6" fill="rgba(245,245,245,0.949)" stroke="#d1d1d4" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-Authorize:title" font-size="14.73" fill="#4f5d75"><tspan x="30" y="40.61">1. 授权码登录 · OAuth2 + PKCE</tspan></text>
+    <rect x="453.5" y="247" width="222.03" height="25.91" rx="6" fill="rgba(245,245,245,0.949)" stroke="#d1d1d4" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-Token:title" font-size="14.73" fill="#4f5d75"><tspan x="461" y="265.11">2. 双令牌签发 · Token Issuance</tspan></text>
+    <rect x="205" y="650.23" width="88.5" height="24.37" rx="9" fill="rgba(245,245,245,0.965)" stroke="#d1d2d5" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:3:label" font-size="13.64" fill="#2d3142"><tspan x="214" y="666.19">非法 Invalid</tspan></text>
+    <rect x="934.2" y="452.01" width="79.4" height="24.37" rx="9" fill="rgba(245,245,245,0.965)" stroke="#d1d2d5" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:6:label" font-size="13.64" fill="#2d3142"><tspan x="943.2" y="467.97">有效 Valid</tspan></text>
+    <rect x="1047.44" y="586.54" width="99.85" height="24.37" rx="9" fill="rgba(245,245,245,0.965)" stroke="#d1d2d5" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:7:label" font-size="13.64" fill="#2d3142"><tspan x="1056.44" y="602.5">未吊销 Active</tspan></text>
+    <rect x="897.35" y="609.91" width="116.54" height="24.37" rx="9" fill="rgba(245,245,245,0.965)" stroke="#d1d2d5" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:8:label" font-size="13.64" fill="#2d3142"><tspan x="906.35" y="625.87">已吊销 Revoked</tspan></text>
+    <rect x="1100.24" y="468.91" width="108.96" height="24.37" rx="9" fill="rgba(245,245,245,0.965)" stroke="#d1d2d5" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:9:label" font-size="13.64" fill="#2d3142"><tspan x="1109.24" y="484.87">已过期 Expired</tspan></text>
+    <rect x="1173.02" y="586.54" width="86.2" height="24.37" rx="9" fill="rgba(245,245,245,0.965)" stroke="#d1d2d5" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:10:label" font-size="13.64" fill="#2d3142"><tspan x="1182.02" y="602.5">签发新令牌</tspan></text>
+    <rect x="1097.95" y="750.41" width="96.83" height="24.37" rx="9" fill="rgba(245,245,245,0.965)" stroke="#d1d2d5" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:11:label" font-size="13.64" fill="#2d3142"><tspan x="1106.95" y="766.37">Refresh 失效</tspan></text>
+    <rect x="303.1" y="421.73" width="79.4" height="24.37" rx="9" fill="rgba(245,245,245,0.965)" stroke="#d1d2d5" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:12:label" font-size="13.64" fill="#2d3142"><tspan x="312.1" y="437.69">通过 Valid</tspan></text>
+    <rect x="802.53" y="319.97" width="99.84" height="24.37" rx="9" fill="rgba(245,245,245,0.965)" stroke="#d1d2d5" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:13:label" font-size="13.64" fill="#2d3142"><tspan x="811.53" y="335.93">携带令牌请求</tspan></text>
+    <text id="label-User" font-size="15.5" fill="#2d3142"><tspan x="157.5" y="116.33">用户发起登录</tspan><tspan x="168.24" y="138.34">Client App</tspan></text>
+    <text id="label-PKCE" font-size="15.5" fill="#2d3142"><tspan x="139.84" y="241.33">生成 PKCE 挑战码</tspan><tspan x="148.42" y="263.34">Code Challenge</tspan></text>
+    <text id="label-IdP" font-size="15.5" fill="#2d3142"><tspan x="157.5" y="366.33">认证中心授权</tspan><tspan x="133.78" y="388.34">Authorization Server</tspan></text>
+    <text id="label-Code" font-size="15.5" fill="#8f2f12"><tspan x="149.74" y="542.83">授权码与 PKCE</tspan><tspan x="168.69" y="564.84">校验通过?</tspan></text>
+    <text id="label-LoginFail" font-size="15.5" fill="#2d3142"><tspan x="157.5" y="719.33">拒绝登录请求</tspan><tspan x="142.82" y="741.34">401 Unauthorized</tspan></text>
+    <text id="label-Mint" font-size="15.5" fill="#2d3142"><tspan x="510.02" y="344.83">签发 JWT 双令牌</tspan><tspan x="508.05" y="366.84">Access + Refresh</tspan></text>
+    <text id="label-Cookie" font-size="15.5" fill="#2d3142"><tspan x="514.75" y="487.34">客户端安全存储</tspan><tspan x="512.57" y="509.35">HttpOnly Cookie</tspan></text>
+    <text id="label-GW" font-size="15.5" fill="#2d3142"><tspan x="964.91" y="168.33">API 网关验签</tspan><tspan x="972.67" y="190.34">Verify JWT</tspan></text>
+    <text id="label-Status" font-size="15.5" fill="#8f2f12"><tspan x="1014.06" y="344.83">Access Token</tspan><tspan x="1027.42" y="366.84">是否有效?</tspan></text>
+    <text id="label-Black" font-size="15.5" fill="#2d3142"><tspan x="948.49" y="538.84">Redis 吊销黑名单</tspan><tspan x="946.31" y="560.85">Revocation Check</tspan></text>
+    <text id="label-Refresh" font-size="15.5" fill="#2d3142"><tspan x="1178.22" y="531.83">Refresh Token 轮换</tspan><tspan x="1198.03" y="553.84">Silent Refresh</tspan></text>
+    <text id="label-Relogin" font-size="15.5" fill="#2d3142"><tspan x="883.54" y="667.33">引导重新登录</tspan><tspan x="875.32" y="689.34">Re-authenticate</tspan></text>
+    <text id="label-Api" font-size="15.5" fill="#2d3142"><tspan x="1131.28" y="667.33">访问受保护资源</tspan><tspan x="1137.72" y="689.34">Resource API</tspan></text>
   </g>
 </svg>
