@@ -1,0 +1,37 @@
+flowchart LR
+    subgraph Detect["1. 发现与定级 · Detect & Triage"]
+        direction TB
+        Alert([监控告警触发<br/>Prometheus Alert]) --> Oncall[[值班 Oncall 认领<br/>Ack in 5 min]]
+        Oncall --> Sev{影响面定级<br/>Severity Level?}
+        Ticket[普通工单跟进<br/>P3 Ticket]
+        Sev -.->|P2 / P3| Ticket
+    end
+
+    subgraph Mitigate["2. 应急止损 · Mitigation"]
+        direction TB
+        WarRoom[拉起应急作战群<br/>Incident Commander]
+        Plan{止损预案选择<br/>Runbook Action}
+        Rollback[一键回滚变更<br/>Rollback Release]
+        Drain[限流降级 / 切流<br/>Throttle & Drain]
+        Recover{核心指标恢复?<br/>SLO Recovered?}
+        Escalate[升级二线专家会诊<br/>Escalate L2]
+        WarRoom --> Plan
+        Plan -->|变更引发| Rollback
+        Plan -->|流量或依赖异常| Drain
+        Rollback --> Recover
+        Drain --> Recover
+        Recover -.->|未恢复升级| Escalate
+        Escalate -.->|专家处置复测| Recover
+    end
+
+    subgraph Review["3. 根因与复盘 · Postmortem"]
+        direction TB
+        RCA[5-Why 根因定位<br/>Root Cause Analysis]
+        Improve[[改进项与预案归档<br/>Action Items]]
+        Done((无指责复盘闭环<br/>Blameless Review))
+        RCA --> Improve
+        Improve --> Done
+    end
+
+    Sev -->|P0 / P1| WarRoom
+    Recover -->|恢复 Stable| RCA

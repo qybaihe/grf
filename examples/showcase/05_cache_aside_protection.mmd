@@ -1,0 +1,33 @@
+flowchart LR
+    subgraph Guard["1. 防穿透 · Bloom Guard"]
+        direction TB
+        Req([业务读请求<br/>Cache-Aside Read]) --> Bloom{布隆过滤器<br/>可能存在?}
+        Empty([拦截穿透返回空<br/>Block Invalid Key])
+        Bloom -.->|不存在 No| Empty
+    end
+
+    subgraph Read["2. 缓存读取与防击穿 · Cache & Mutex"]
+        direction TB
+        Hit{Redis 缓存命中?<br/>Cache Hit?}
+        Exp{逻辑时间已过期?<br/>Logical Expired?}
+        Lock{获取互斥锁成功?<br/>Mutex Acquired?}
+        Fresh([返回最新缓存<br/>Return Fresh Cache])
+        Stale([返回旧值或重试<br/>Stale / Retry])
+        Hit -->|命中 Hit| Exp
+        Hit -.->|未命中 Miss| Lock
+        Exp -->|未过期 Fresh| Fresh
+        Exp -->|已过期 Stale| Lock
+        Lock -.->|未获锁不阻塞| Stale
+    end
+
+    subgraph Rebuild["3. 回源与防雪崩 · Rebuild & Jitter"]
+        direction TB
+        DB[(双检回源 MySQL<br/>Load from DB)]
+        Write[回填缓存 + 随机 TTL<br/>Set Cache + Jitter]
+        Done([返回最新数据<br/>Return Rebuilt])
+        DB --> Write
+        Write --> Done
+    end
+
+    Bloom -->|可能存在 Yes| Hit
+    Lock -->|获得锁回源| DB

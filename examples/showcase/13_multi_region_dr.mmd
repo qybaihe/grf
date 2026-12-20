@@ -1,0 +1,31 @@
+flowchart LR
+    subgraph Global["1. 全球流量调度 · Global Traffic"]
+        direction TB
+        User([全球用户请求<br/>Global Users]) --> GSLB{{智能 DNS / GSLB<br/>Geo & Latency Route}}
+        GSLB --> Probe{主单元健康探测<br/>Health Check?}
+        Failover[[自动摘除故障单元<br/>Auto Traffic Switch]]
+        Probe -.->|心跳异常 Down| Failover
+    end
+
+    subgraph RegionA["2. 华东单元 · Region A (Primary)"]
+        direction TB
+        ShardA[单元化流量路由<br/>Route by User Shard]
+        AppA[无状态应用集群<br/>Stateless Services]
+        DBA[(分布式数据库 A<br/>Primary Shards)]
+        ShardA --> AppA
+        AppA --> DBA
+    end
+
+    subgraph RegionB["3. 华南单元 · Region B (Active-Standby)"]
+        direction TB
+        Sync[[DTS 跨地域实时同步<br/>Binlog Replication]]
+        DBB[(分布式数据库 B<br/>Hot Standby Shards)]
+        AppB[华南热备应用集群<br/>Ready to Serve]
+        Takeover([切换路由接管流量<br/>DR Takeover Ready])
+        Sync --> DBB
+        DBB --> AppB
+        AppB --> Takeover
+    end
+
+    Probe -->|健康 Healthy| ShardA
+    DBA -->|增量日志同步| Sync

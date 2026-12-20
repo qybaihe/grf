@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1286.06" height="1079.98" viewBox="0 0 1286.06 1079.98" role="img" font-family="Liberation Sans, Noto Sans SC, Helvetica Neue, Arial, sans-serif">
+  <rect width="100%" height="100%" fill="#fcfcfd"/>
+  <g class="clusters">
+    <rect id="Agent" class="cluster" x="796.37" y="16" width="473.69" height="1047.98" rx="8" fill="rgba(241,245,249,0.745)" stroke="#94a3b8" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5,4"/>
+    <rect id="Intake" class="cluster" x="16" y="394" width="254.23" height="291.98" rx="8" fill="rgba(241,245,249,0.745)" stroke="#94a3b8" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5,4"/>
+    <rect id="Retrieval" class="cluster" x="325.23" y="257" width="416.14" height="565.98" rx="8" fill="rgba(241,245,249,0.745)" stroke="#94a3b8" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5,4"/>
+  </g>
+  <g class="edges" fill="none">
+    <path id="edge-0" class="edge" d="M136 528.98 L136 582.48" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="136,583.98 131.8,574.98 140.2,574.98" fill="#475569" stroke="none"/>
+    <path id="edge-1" class="edge" d="M504.11 395.98 L504.11 415.48 Q504.11 423.48 496.11 423.48 L455.77 423.48 Q447.77 423.48 447.77 431.48 L447.77 449.58" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="447.77,451.08 443.57,442.08 451.97,442.08" fill="#475569" stroke="none"/>
+    <path id="edge-2" class="edge" d="M514.91 395.98 L514.91 415.48 Q514.91 423.48 522.91 423.48 L616.97 423.48 Q624.97 423.48 624.97 431.48 L624.97 449.57" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="624.97,451.07 620.77,442.07 629.17,442.07" fill="#475569" stroke="none"/>
+    <path id="edge-3" class="edge" d="M447.77 538.88 L447.77 566.15 Q447.77 566.48 447.44 566.48 L447.37 566.48 Q447.04 566.48 447.04 566.81 L447.04 592.48" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="447.04,593.98 442.84,584.98 451.24,584.98" fill="#475569" stroke="none"/>
+    <path id="edge-4" class="edge" d="M624.97 538.89 L624.97 558.48 Q624.97 566.48 616.97 566.48 L465.84 566.48 Q457.84 566.48 457.84 574.48 L457.84 592.48" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="457.84,593.98 453.64,584.98 462.04,584.98" fill="#475569" stroke="none"/>
+    <path id="edge-5" class="edge" d="M447.04 661.98 L447.04 687.64 Q447.04 689.48 448.88 689.48 L449.29 689.48 Q451.13 689.48 451.13 691.32 L451.13 715.48" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="451.13,716.98 446.93,707.98 455.33,707.98" fill="#475569" stroke="none"/>
+    <path id="edge-6" class="edge" d="M1059.16 269.94 L1059.16 292.48 Q1059.16 300.48 1051.16 300.48 L1030.71 300.48 Q1022.71 300.48 1022.71 308.48 L1022.71 326.48" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="1022.71,327.98 1018.51,318.98 1026.91,318.98" fill="#475569" stroke="none"/>
+    <path id="edge-7" class="edge" d="M1069.96 269.94 L1069.96 292.48 Q1069.96 300.48 1077.96 300.48 L1130.81 300.48 Q1138.81 300.48 1138.81 308.48 L1138.81 415.48 Q1138.81 423.48 1130.81 423.48 L1032.4 423.48 Q1024.4 423.48 1024.4 431.48 L1024.4 449.48" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="1024.4,450.98 1020.2,441.98 1028.6,441.98" fill="#475569" stroke="none"/>
+    <path id="edge-8" class="edge" d="M1017.31 395.98 L1017.31 422.72 Q1017.31 423.48 1018.07 423.48 L1018.24 423.48 Q1019 423.48 1019 424.24 L1019 449.48" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="1019,450.98 1014.8,441.98 1023.2,441.98" fill="#475569" stroke="none"/>
+    <path id="edge-9" class="edge" d="M1004.6 518.98 L1004.6 544.63 Q1004.6 548.98 1008.95 548.98 L1009.92 548.98 Q1014.27 548.98 1014.27 553.33 L1014.27 575.38" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="1014.27,576.88 1010.07,567.88 1018.47,567.88" fill="#475569" stroke="none"/>
+    <path id="edge-10" class="edge" d="M1023.27 581.72 L1023.27 548.33 Q1023.27 543.98 1018.92 543.98 L1017.95 543.98 Q1013.6 543.98 1013.6 539.63 L1013.6 520.48" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3.5"/>
+    <polygon points="1013.6,518.98 1017.8,527.98 1009.4,527.98" fill="#475569" stroke="none"/>
+    <path id="edge-11" class="edge" d="M1003.47 735.08 L1003.47 763.66 Q1003.47 765.48 1005.29 765.48 L1005.7 765.48 Q1007.52 765.48 1007.52 767.3 L1007.52 791.48" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="1007.52,792.98 1003.32,783.98 1011.72,783.98" fill="#475569" stroke="none"/>
+    <path id="edge-12" class="edge" d="M1002.12 860.98 L1002.12 886.96 Q1002.12 888.48 1000.6 888.48 L1000.27 888.48 Q998.75 888.48 998.75 890 L998.75 914.48" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="998.75,915.98 994.55,906.98 1002.95,906.98" fill="#475569" stroke="none"/>
+    <path id="edge-13" class="edge" d="M136 651.98 L211.1 621.03 Q218.5 617.98 226.5 617.98 L262.23 617.98 Q270.23 617.98 270.23 625.98 L270.23 655.98 Q270.23 663.98 278.23 663.98 L289.73 663.98 Q297.73 663.98 297.73 655.98 L297.73 315.98 Q297.73 307.98 305.73 307.98 L317.23 307.98 Q325.23 307.98 325.23 315.98 L325.23 353.98 Q325.23 361.98 333.23 361.98 L416.01 361.98 Q424.01 361.98 431.44 359.02 L508.12 328.53" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="509.51,327.98 502.7,335.21 499.6,327.4" fill="#475569" stroke="none"/>
+    <path id="edge-14" class="edge" d="M445.73 784.98 L520.83 754.03 Q528.23 750.98 536.23 750.98 L733.37 750.98 Q741.37 750.98 741.37 758.98 L741.37 790.98 Q741.37 798.98 749.37 798.98 L760.87 798.98 Q768.87 798.98 768.87 790.98 L768.87 85.98 Q768.87 77.98 776.87 77.98 L788.37 77.98 Q796.37 77.98 796.37 85.98 L796.37 182.98 Q796.37 190.98 804.37 190.98 L911.06 190.98 Q919.06 190.98 926.03 187.05 L1063.25 109.72" stroke="#475569" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="1064.56,108.98 1058.78,117.06 1054.66,109.74" fill="#475569" stroke="none"/>
+  </g>
+  <g class="nodes">
+    <rect id="User" class="node" x="50" y="460.98" width="172" height="68" rx="34" fill="#e6e4f7" stroke="#5b5ea0" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Rewrite" class="node" x="53.5" y="583.98" width="165" height="68" rx="0" fill="#f3e8f6" stroke="#8c5da0" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M61.5 583.98 L61.5 651.98 M210.5 583.98 L210.5 651.98" fill="none" stroke="#8c5da0" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon id="Hybrid" class="node" points="440.33,327.98 578.69,327.98 595.01,361.98 578.69,395.98 440.33,395.98 424.01,361.98" fill="#e8f1fb" stroke="#3374b5" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="Vec" class="node" d="M377.37 463.3 L377.37 526.66 C377.37 533.46 406.47 538.98 442.37 538.98 C478.27 538.98 507.37 533.46 507.37 526.66 L507.37 463.3 C507.37 456.5 478.27 450.98 442.37 450.98 C406.47 450.98 377.37 456.5 377.37 463.3 Z" fill="#dff2e6" stroke="#34825d" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M377.37 463.3 C377.37 470.1 406.47 475.62 442.37 475.62 C478.27 475.62 507.37 470.1 507.37 463.3" fill="none" stroke="#34825d" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="BM25" class="node" d="M557.37 463.3 L557.37 526.66 C557.37 533.46 590.05 538.98 630.37 538.98 C670.69 538.98 703.37 533.46 703.37 526.66 L703.37 463.3 C703.37 456.5 670.69 450.98 630.37 450.98 C590.05 450.98 557.37 456.5 557.37 463.3 Z" fill="#dff2e6" stroke="#34825d" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M557.37 463.3 C557.37 470.1 590.05 475.62 630.37 475.62 C670.69 475.62 703.37 470.1 703.37 463.3" fill="none" stroke="#34825d" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Fusion" class="node" x="385.94" y="593.98" width="133" height="68" rx="5" fill="#e8f1fb" stroke="#3374b5" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Rerank" class="node" x="363.23" y="716.98" width="165" height="68" rx="0" fill="#f3e8f6" stroke="#8c5da0" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M371.23 716.98 L371.23 784.98 M520.23 716.98 L520.23 784.98" fill="none" stroke="#8c5da0" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon id="NeedTool" class="node" points="1064.56,108.98 1210.06,190.98 1064.56,272.98 919.06,190.98" fill="#fdf0d5" stroke="#a87417" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Tool" class="node" x="923.31" y="327.98" width="188" height="68" rx="0" fill="#f3e8f6" stroke="#8c5da0" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M931.31 327.98 L931.31 395.98 M1103.31 327.98 L1103.31 395.98" fill="none" stroke="#8c5da0" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="LLM" class="node" x="943" y="450.98" width="152" height="68" rx="5" fill="#e8f1fb" stroke="#3374b5" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon id="Verify" class="node" points="1008.87,573.98 1161.37,655.98 1008.87,737.98 856.37,655.98" fill="#fdf0d5" stroke="#a87417" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Cite" class="node" x="909.12" y="792.98" width="186" height="68" rx="34" fill="#e6e4f7" stroke="#5b5ea0" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="Audit" class="node" d="M917.75 928.3 L917.75 991.66 C917.75 998.46 954.01 1003.98 998.75 1003.98 C1043.49 1003.98 1079.75 998.46 1079.75 991.66 L1079.75 928.3 C1079.75 921.5 1043.49 915.98 998.75 915.98 C954.01 915.98 917.75 921.5 917.75 928.3 Z" fill="#dff2e6" stroke="#34825d" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M917.75 928.3 C917.75 935.1 954.01 940.62 998.75 940.62 C1043.49 940.62 1079.75 935.1 1079.75 928.3" fill="none" stroke="#34825d" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g class="labels">
+    <rect x="911.87" y="20.5" width="242.7" height="27.98" rx="4" fill="rgba(252,252,253,0.882)"/>
+    <text id="label-Agent:title" font-size="15.2" fill="#334155"><tspan x="915.37" y="39.81">3. 推理与核查 · Agent &amp; Grounding</tspan></text>
+    <rect x="50.5" y="398.5" width="185.23" height="27.98" rx="4" fill="rgba(252,252,253,0.882)"/>
+    <text id="label-Intake:title" font-size="15.2" fill="#334155"><tspan x="54" y="417.81">1. 查询理解 · Query Intake</tspan></text>
+    <rect x="430.14" y="261.5" width="206.33" height="27.98" rx="4" fill="rgba(252,252,253,0.882)"/>
+    <text id="label-Retrieval:title" font-size="15.2" fill="#334155"><tspan x="433.64" y="280.81">2. 混合检索 · Hybrid Retrieval</tspan></text>
+    <rect x="1013.31" y="287.27" width="55.25" height="26.43" rx="4" fill="rgba(255,255,255,0.965)" stroke="#e2e8f0" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:6:label" font-size="14.08" fill="#334155"><tspan x="1019.81" y="304.41">是 Yes</tspan></text>
+    <rect x="1142.31" y="348.77" width="48.99" height="26.43" rx="4" fill="rgba(255,255,255,0.965)" stroke="#e2e8f0" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:7:label" font-size="14.08" fill="#334155"><tspan x="1148.81" y="365.91">否 No</tspan></text>
+    <rect x="1017.1" y="532.27" width="106.87" height="26.43" rx="4" fill="rgba(255,255,255,0.965)" stroke="#e2e8f0" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:10:label" font-size="14.08" fill="#334155"><tspan x="1023.6" y="549.41">存疑重试 Retry</tspan></text>
+    <rect x="967.31" y="752.27" width="76.37" height="26.43" rx="4" fill="rgba(255,255,255,0.965)" stroke="#e2e8f0" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:11:label" font-size="14.08" fill="#334155"><tspan x="973.81" y="769.41">通过 Pass</tspan></text>
+    <text id="label-User" font-size="16" fill="#2c2a5e"><tspan x="104" y="489.54">用户提问</tspan><tspan x="95.1" y="511.62">User Query</tspan></text>
+    <text id="label-Rewrite" font-size="16" fill="#4a235a"><tspan x="80" y="612.54">查询改写与扩展</tspan><tspan x="84.88" y="634.62">Query Rewrite</tspan></text>
+    <text id="label-Hybrid" font-size="16" fill="#1e3a5f"><tspan x="461.52" y="356.54">多路召回调度</tspan><tspan x="458.83" y="378.62">Hybrid Search</tspan></text>
+    <text id="label-Vec" font-size="16" fill="#174a32"><tspan x="402.37" y="496.32">向量数据库</tspan><tspan x="405.91" y="518.4">Vector DB</tspan></text>
+    <text id="label-BM25" font-size="16" fill="#174a32"><tspan x="582.37" y="496.32">全文倒排索引</tspan><tspan x="587.68" y="518.4">BM25 Index</tspan></text>
+    <text id="label-Fusion" font-size="16" fill="#1e3a5f"><tspan x="404.44" y="622.54">倒数排名融合</tspan><tspan x="409.76" y="644.62">RRF Fusion</tspan></text>
+    <text id="label-Rerank" font-size="16" fill="#4a235a"><tspan x="389.73" y="745.54">交叉编码器重排</tspan><tspan x="395.93" y="767.62">Rerank Top-K</tspan></text>
+    <text id="label-NeedTool" font-size="16" fill="#6b4708"><tspan x="1012.11" y="185.54">需要外部工具?</tspan><tspan x="1028.54" y="207.62">Tool Call?</tspan></text>
+    <text id="label-Tool" font-size="16" fill="#4a235a"><tspan x="969.31" y="356.54">工具调用执行</tspan><tspan x="949.72" y="378.62">Search / SQL / API</tspan></text>
+    <text id="label-LLM" font-size="16" fill="#1e3a5f"><tspan x="979" y="479.54">大模型生成</tspan><tspan x="961.63" y="501.62">LLM Generation</tspan></text>
+    <text id="label-Verify" font-size="16" fill="#6b4708"><tspan x="952.87" y="650.54">事实核查与引用</tspan><tspan x="968.84" y="672.62">Grounded?</tspan></text>
+    <text id="label-Cite" font-size="16" fill="#2c2a5e"><tspan x="962.12" y="821.54">带引用回答</tspan><tspan x="954.55" y="843.62">Cited Answer</tspan></text>
+    <text id="label-Audit" font-size="16" fill="#174a32"><tspan x="942.75" y="961.32">对话与引用日志</tspan><tspan x="950.28" y="983.4">Citation Store</tspan></text>
+  </g>
+</svg>
