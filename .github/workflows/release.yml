@@ -33,7 +33,7 @@ jobs:
             archive_ext: zip
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Install cross linker (aarch64 Linux)
         if: matrix.target == 'aarch64-unknown-linux-gnu'
@@ -49,6 +49,8 @@ jobs:
       - uses: Swatinem/rust-cache@v2
 
       - name: Build release binary
+        env:
+          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
         run: cargo build --release --locked --target ${{ matrix.target }}
 
       - name: Enforce stripped binary size < 2,000,000 bytes (Unix)
@@ -101,7 +103,7 @@ jobs:
     name: Build WASM + npm tarball
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -149,7 +151,7 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: actions/download-artifact@v4
         with:
@@ -188,7 +190,7 @@ jobs:
         if: env.CARGO_REGISTRY_TOKEN == ''
         run: echo "CARGO_REGISTRY_TOKEN secret is not set; skipping crates.io publish."
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         if: env.CARGO_REGISTRY_TOKEN != ''
 
       - name: Install Rust toolchain

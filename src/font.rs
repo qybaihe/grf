@@ -1,10 +1,35 @@
 use crate::geom::Size;
 use std::fmt;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
-const LATIN_FONT: &[u8] = include_bytes!("../assets/fonts/LiberationSans-Regular.ttf");
+const LATIN_FONT_ZLIB: &[u8] = include_bytes!("../assets/fonts/LiberationSans-Regular.ttf.zlib");
+const LATIN_FONT_LEN: usize = 73_508;
 #[cfg(feature = "cjk-font")]
-const CJK_FONT: &[u8] = include_bytes!("../assets/fonts/NotoSansSC-Common2500.ttf");
+const CJK_FONT_ZLIB: &[u8] = include_bytes!("../assets/fonts/NotoSansSC-Common2500.ttf.zlib");
+#[cfg(feature = "cjk-font")]
+const CJK_FONT_LEN: usize = 811_520;
+
+static LATIN_FONT_DATA: OnceLock<Arc<Vec<u8>>> = OnceLock::new();
+#[cfg(feature = "cjk-font")]
+static CJK_FONT_DATA: OnceLock<Arc<Vec<u8>>> = OnceLock::new();
+
+fn embedded_font_data(
+    compressed: &[u8],
+    raw_len: usize,
+    cache: &'static OnceLock<Arc<Vec<u8>>>,
+) -> Arc<Vec<u8>> {
+    cache
+        .get_or_init(|| {
+            let mut decoder = fdeflate::Decompressor::new();
+            let mut bytes = vec![0u8; raw_len];
+            let (_, produced) = decoder
+                .read(compressed, &mut bytes, 0, true)
+                .expect("embedded font zlib stream must be valid");
+            assert_eq!(produced, raw_len, "embedded font length mismatch");
+            Arc::new(bytes)
+        })
+        .clone()
+}
 
 #[derive(Debug, Clone)]
 pub struct FontError(pub String);
@@ -53,9 +78,17 @@ impl FontSet {
             faces: Vec::new(),
             line_height_ratio: 1.3,
         };
-        let _ = set.add_font_bytes(LATIN_FONT);
+        let _ = set.add_font_arc(embedded_font_data(
+            LATIN_FONT_ZLIB,
+            LATIN_FONT_LEN,
+            &LATIN_FONT_DATA,
+        ));
         #[cfg(feature = "cjk-font")]
-        let _ = set.add_font_bytes(CJK_FONT);
+        let _ = set.add_font_arc(embedded_font_data(
+            CJK_FONT_ZLIB,
+            CJK_FONT_LEN,
+            &CJK_FONT_DATA,
+        ));
         set
     }
 
@@ -83,7 +116,10 @@ impl FontSet {
 
     /// Loads a `.ttf`, `.otf`, or `.ttc` font and prepends it to the fallback chain.
     pub fn add_font_bytes(&mut self, bytes: &[u8]) -> Result<usize, FontError> {
-        let data = Arc::new(bytes.to_vec());
+        self.add_font_arc(Arc::new(bytes.to_vec()))
+    }
+
+    fn add_font_arc(&mut self, data: Arc<Vec<u8>>) -> Result<usize, FontError> {
         let count = ttf_parser::fonts_in_collection(&data).unwrap_or(1);
         let mut added = 0;
         let mut loaded = Vec::new();
@@ -602,6 +638,23 @@ fn is_no_line_end(ch: char) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn embedded_zlib_fonts_match_ttf_sources_byte_for_byte() {
+        let latin = embedded_font_data(LATIN_FONT_ZLIB, LATIN_FONT_LEN, &LATIN_FONT_DATA);
+        assert_eq!(
+            latin.as_slice(),
+            include_bytes!("../assets/fonts/LiberationSans-Regular.ttf").as_slice()
+        );
+        #[cfg(feature = "cjk-font")]
+        {
+            let cjk = embedded_font_data(CJK_FONT_ZLIB, CJK_FONT_LEN, &CJK_FONT_DATA);
+            assert_eq!(
+                cjk.as_slice(),
+                include_bytes!("../assets/fonts/NotoSansSC-Common2500.ttf").as_slice()
+            );
+        }
+    }
 
     #[test]
     fn measures_latin_and_cjk() {

@@ -25,9 +25,27 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+REPO_ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 DEFAULT_CASES_DIR = os.path.join(HERE, "cases")
 DEFAULT_EXPECTATIONS = os.path.join(HERE, "expectations.json")
-DEFAULT_GRF = os.environ.get("GRF_BIN", "/tmp/grf-dogfood-runs/grf")
+LEGACY_GRF = "/tmp/grf-dogfood-runs/grf"
+
+
+def default_grf_bin():
+    env_bin = os.environ.get("GRF_BIN")
+    if env_bin:
+        return env_bin
+    if os.path.exists(LEGACY_GRF):
+        return LEGACY_GRF
+    exe = ".exe" if os.name == "nt" else ""
+    for profile in ("release", "debug"):
+        candidate = os.path.join(REPO_ROOT, "target", profile, f"grf{exe}")
+        if os.path.isfile(candidate):
+            return candidate
+    return LEGACY_GRF
+
+
+DEFAULT_GRF = default_grf_bin()
 
 SHAPES = [
     ("(((", ")))", "double_circle"),
@@ -857,8 +875,10 @@ def evaluate_pass(case_meta, before, after, parse_ok, semantic_ok):
     return passed, passed, reasons
 
 
-def verify_case(case_id, candidate_path, grf_bin=DEFAULT_GRF, expectations_path=DEFAULT_EXPECTATIONS,
+def verify_case(case_id, candidate_path, grf_bin=None, expectations_path=DEFAULT_EXPECTATIONS,
                 cases_dir=DEFAULT_CASES_DIR, render_dir=None):
+    if grf_bin is None:
+        grf_bin = default_grf_bin()
     with open(expectations_path, encoding="utf-8") as f:
         expectations = json.load(f)
     if case_id not in expectations["cases"]:
@@ -1053,16 +1073,21 @@ def main():
     ap = argparse.ArgumentParser(description="Verify a blind-agent Mermaid fix against grf lint + semantics.")
     ap.add_argument("case_id", nargs="?", help="Case ID (e.g. 01_lr_chain_pipeline)")
     ap.add_argument("candidate", nargs="?", help="Path to candidate fixed .mmd")
-    ap.add_argument("--grf", default=DEFAULT_GRF, help="Path to frozen grf binary")
+    ap.add_argument(
+        "--grf",
+        default=None,
+        help="Path to grf binary (defaults to GRF_BIN, /tmp/grf-dogfood-runs/grf, or target/release/grf)",
+    )
     ap.add_argument("--expectations", default=DEFAULT_EXPECTATIONS)
     ap.add_argument("--cases-dir", default=DEFAULT_CASES_DIR)
     ap.add_argument("--render-dir", help="Directory to write before.png and after.png")
     ap.add_argument("--json", help="Write full verification result JSON to this path")
     ap.add_argument("--self-test", action="store_true", help="Run verifier anti-cheating self-tests")
     args = ap.parse_args()
+    grf_bin = args.grf if args.grf else default_grf_bin()
 
     if args.self_test:
-        return run_self_test(args.grf, args.expectations, args.cases_dir)
+        return run_self_test(grf_bin, args.expectations, args.cases_dir)
 
     if not args.case_id or not args.candidate:
         ap.error("case_id and candidate are required unless --self-test is used")
@@ -1070,7 +1095,7 @@ def main():
     res = verify_case(
         args.case_id,
         args.candidate,
-        grf_bin=args.grf,
+        grf_bin=grf_bin,
         expectations_path=args.expectations,
         cases_dir=args.cases_dir,
         render_dir=args.render_dir,
