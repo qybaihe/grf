@@ -243,6 +243,7 @@ pub struct DiagramConfig {
     pub diagram_padding: f64,
     pub cluster_padding: f64,
     pub max_label_width: f64,
+    pub cluster_header_left: bool,
     pub theme: Option<String>,
     pub theme_variables: Vec<(String, String)>,
 }
@@ -258,6 +259,7 @@ impl Default for DiagramConfig {
             diagram_padding: 16.0,
             cluster_padding: 20.0,
             max_label_width: 240.0,
+            cluster_header_left: false,
             theme: None,
             theme_variables: Vec::new(),
         }

@@ -10,6 +10,7 @@ use crate::sorted_map::SortedMap;
 /// have no direct ID-attached edges) into a single compound layered Sugiyama
 /// graph with cluster border/spacer dummies and laminar ordering. Subgraphs with
 /// distinct `direction` overrides or direct ID edges stay atomic rigid boxes.
+#[inline(never)]
 pub(crate) fn try_layout_compound(engine: &mut LayoutEngine<'_>, scope: Option<usize>) -> bool {
     let dir = engine.scope_dir(scope).normalized();
     let cfg = &engine.diagram.config;
@@ -471,7 +472,7 @@ pub(crate) fn try_layout_compound(engine: &mut LayoutEngine<'_>, scope: Option<u
         if sg.title.trim().is_empty() {
             8.0
         } else {
-            engine.cluster_titles[si].height + 14.0
+            engine.cluster_titles[si].height + 16.0
         }
     };
 
@@ -510,11 +511,13 @@ pub(crate) fn try_layout_compound(engine: &mut LayoutEngine<'_>, scope: Option<u
     for (g, rs_slot) in rank_seps.iter_mut().enumerate() {
         let mut down_need = 0.0f64;
         let mut up_need = 0.0f64;
+        let mut clearance_need = 0.0f64;
         for &c in &flat_clusters {
             let &(lo, hi) = &cluster_span[&c];
             let depth = ancestors(Some(c)).len() as f64;
             let tb = title_band_of(engine, c);
             let title_w = engine.cluster_titles[c].width;
+            let header_clear = 2.0 * (cpad + 4.0 * (depth - 1.0).max(0.0) + tb + 18.0);
             if hi == g {
                 let title_extra = if horiz {
                     (title_w * 0.5).min(24.0)
@@ -522,6 +525,7 @@ pub(crate) fn try_layout_compound(engine: &mut LayoutEngine<'_>, scope: Option<u
                     0.0
                 };
                 let bt_extra = if dir == crate::ast::Direction::BT {
+                    clearance_need = clearance_need.max(header_clear);
                     tb
                 } else {
                     0.0
@@ -536,6 +540,7 @@ pub(crate) fn try_layout_compound(engine: &mut LayoutEngine<'_>, scope: Option<u
                 };
                 let tb_extra =
                     if matches!(dir, crate::ast::Direction::TB | crate::ast::Direction::TD) {
+                        clearance_need = clearance_need.max(header_clear);
                         tb
                     } else {
                         0.0
@@ -544,7 +549,7 @@ pub(crate) fn try_layout_compound(engine: &mut LayoutEngine<'_>, scope: Option<u
             }
         }
         // Atomic child clusters already include their padding in their size.
-        *rs_slot = rank_sep.max(down_need + up_need + 10.0);
+        *rs_slot = rank_sep.max(down_need + up_need + 10.0).max(clearance_need);
     }
 
     let mut coords = assign_coordinates_compound(
@@ -906,19 +911,15 @@ pub(crate) fn try_layout_compound(engine: &mut LayoutEngine<'_>, scope: Option<u
         }
     }
 
-    let title_rects: Vec<Rect> = flat_geoms
+    let named_flat: Vec<&ClusterLayout> = flat_geoms
         .iter()
         .filter(|cl| !cl.title.trim().is_empty() && cl.title_text.width > 0.5)
-        .map(|cl| {
-            Rect::new(
-                cl.title_origin.x,
-                cl.title_origin.y,
-                cl.title_text.width,
-                cl.title_text.height,
-            )
-            .expand(1.5)
-        })
         .collect();
+    let title_rects: Vec<Rect> = named_flat
+        .iter()
+        .map(|cl| title_clearance_rect(cl))
+        .collect();
+    let cluster_rects: Vec<Rect> = named_flat.iter().map(|cl| cl.rect).collect();
     let local_edges = route::route_local_edges(
         engine,
         scope,
@@ -934,6 +935,7 @@ pub(crate) fn try_layout_compound(engine: &mut LayoutEngine<'_>, scope: Option<u
         &gaps,
         size,
         &title_rects,
+        &cluster_rects,
     );
     for le in &local_edges {
         engine.edge_scope[le.edge_id] = scope;
@@ -957,7 +959,17 @@ pub(crate) fn try_layout_compound(engine: &mut LayoutEngine<'_>, scope: Option<u
     true
 }
 
+pub(crate) fn title_clearance_rect(cl: &ClusterLayout) -> Rect {
+    Rect::new(
+        cl.title_origin.x - 8.0,
+        cl.title_origin.y - 7.0,
+        cl.title_text.width + 16.0,
+        cl.title_text.height + 10.0,
+    )
+}
+
 #[allow(clippy::too_many_arguments)]
+#[inline(never)]
 fn build_flat_geoms(
     engine: &LayoutEngine<'_>,
     flat_clusters: &[usize],
@@ -975,7 +987,7 @@ fn build_flat_geoms(
         let sg = &engine.diagram.subgraphs[c];
         let has_title = !sg.title.trim().is_empty();
         let tband = if has_title {
-            engine.cluster_titles[c].height + 14.0
+            engine.cluster_titles[c].height + 16.0
         } else {
             8.0
         };
@@ -1029,7 +1041,7 @@ fn build_flat_geoms(
             if let Some(kids) = child_clusters_of.get(&c) {
                 for &kid in kids {
                     if let Some(kr) = cluster_rects.get(&kid) {
-                        let title_bottom = ry + 8.0 + title.height;
+                        let title_bottom = ry + 9.0 + title.height;
                         if kr.y < title_bottom + 4.0 && kr.right() > rx && kr.x < rx + rw {
                             let lift = (title_bottom + 4.0 - kr.y).max(0.0);
                             ry -= lift;
@@ -1040,9 +1052,10 @@ fn build_flat_geoms(
             }
         }
         let rect = Rect::new(rx, ry, rw, rh);
-        let title_origin = Point::new(
-            rect.x + (rect.width - if has_title { title.width } else { 0.0 }) * 0.5,
-            rect.y + 8.0,
+        let title_origin = crate::layout::title_origin_for(
+            &rect,
+            if has_title { title.width } else { 0.0 },
+            engine.diagram.config.cluster_header_left,
         );
         cluster_rects.insert(c, rect);
         flat_geoms.push(ClusterLayout {

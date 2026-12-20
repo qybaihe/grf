@@ -196,7 +196,8 @@ pub struct TextPrimitive {
     pub color: Color,
     pub bounds: Rect,
     pub background: Option<Color>,
-    pub label_padding: f64,
+    pub label_pad_x: f64,
+    pub label_pad_y: f64,
     pub label_radius: f64,
     pub label_border: Option<StrokeStyle>,
 }

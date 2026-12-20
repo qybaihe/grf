@@ -37,6 +37,7 @@ struct GapRun {
 }
 
 #[allow(clippy::too_many_arguments)]
+#[inline(never)]
 pub(crate) fn route_local_edges(
     engine: &LayoutEngine<'_>,
     scope: Option<usize>,
@@ -52,6 +53,7 @@ pub(crate) fn route_local_edges(
     gaps: &[f64],
     scope_size: Size,
     title_rects: &[Rect],
+    cluster_rects: &[Rect],
 ) -> Vec<LocalEdgeGeom> {
     let d = dir.normalized();
     let horiz = d.is_horizontal();
@@ -430,6 +432,7 @@ pub(crate) fn route_local_edges(
         gaps,
         scope_size,
         title_rects,
+        cluster_rects,
         &mut out,
     );
 
@@ -481,6 +484,19 @@ fn score_candidate(
     title_rects: &[Rect],
     committed: &[(usize, usize, Vec<Point>)],
 ) -> f64 {
+    score_candidate_weighted(pts, src_v, dst_v, polys, title_rects, committed, 250.0)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn score_candidate_weighted(
+    pts: &[Point],
+    src_v: usize,
+    dst_v: usize,
+    polys: &[(usize, Vec<Point>)],
+    title_rects: &[Rect],
+    committed: &[(usize, usize, Vec<Point>)],
+    title_cost: f64,
+) -> f64 {
     let mut cost = polyline_len(pts) * 0.01 + pts.len().saturating_sub(2) as f64 * 1.5;
     for &(v, ref poly) in polys {
         if v == src_v || v == dst_v {
@@ -498,7 +514,7 @@ fn score_candidate(
             .windows(2)
             .any(|w| segment_intersects_rect(w[0], w[1], tr))
         {
-            cost += 250.0;
+            cost += title_cost;
         }
     }
     let total_len = polyline_len(pts);
@@ -554,6 +570,7 @@ fn arc_len_to(pts: &[Point], seg: usize, t: f64) -> f64 {
 }
 
 #[allow(clippy::too_many_arguments)]
+#[inline(never)]
 fn refine_perimeter_routes(
     engine: &LayoutEngine<'_>,
     dir: Direction,
@@ -564,6 +581,7 @@ fn refine_perimeter_routes(
     gaps: &[f64],
     scope_size: Size,
     title_rects: &[Rect],
+    cluster_rects: &[Rect],
     out: &mut [LocalEdgeGeom],
 ) {
     let polys: Vec<(usize, Vec<Point>)> = boxes
@@ -889,8 +907,8 @@ fn refine_perimeter_routes(
         }
     }
 
-    // Local cluster-title detours: jog the intersecting segment around the title
-    // band instead of rerouting the whole edge around a cluster's outer perimeter.
+    // Local cluster-title detours: replace any title-crossing sub-chain with a
+    // clean orthogonal bypass around the header clearance box, preserving tangents.
     if !title_rects.is_empty() {
         let mut committed_all: Vec<(usize, usize, Vec<Point>)> = plans
             .iter()
@@ -898,91 +916,173 @@ fn refine_perimeter_routes(
             .map(|(pi, p)| (p.a, p.b, out[pi].points.clone()))
             .collect();
         for pi in 0..plans.len() {
-            if !out[pi].points.windows(2).any(|w| {
-                title_rects
-                    .iter()
-                    .any(|tr| segment_intersects_rect(w[0], w[1], tr))
-            }) {
-                continue;
-            }
+            let a = plans[pi].a;
+            let b = plans[pi].b;
             let others: Vec<(usize, usize, Vec<Point>)> = committed_all
                 .iter()
                 .enumerate()
                 .filter(|(idx, _)| *idx != pi)
                 .map(|(_, c)| c.clone())
                 .collect();
-            let a = plans[pi].a;
-            let b = plans[pi].b;
-            let mut best_pts = out[pi].points.clone();
-            let mut best_cost = score_candidate(&best_pts, a, b, &polys, title_rects, &others);
-            for pass in 0..2 {
-                let _ = pass;
-                let mut improved_any = false;
-                let snapshot = best_pts.clone();
-                for seg_i in 0..snapshot.len().saturating_sub(1) {
-                    let p0 = snapshot[seg_i];
-                    let p1 = snapshot[seg_i + 1];
-                    for tr in title_rects {
-                        let pad_tr = tr.expand(5.0);
-                        if !segment_intersects_rect(p0, p1, &pad_tr) {
+            let fixed = detour_around_titles(
+                &out[pi].points,
+                a,
+                b,
+                &polys,
+                title_rects,
+                cluster_rects,
+                &others,
+            );
+            committed_all[pi].2 = fixed.clone();
+            out[pi].points = fixed;
+        }
+    }
+}
+
+fn strictly_outside(p: Point, r: &Rect) -> bool {
+    p.x < r.x - 0.5 || p.x > r.right() + 0.5 || p.y < r.y - 0.5 || p.y > r.bottom() + 0.5
+}
+
+fn push_ortho(out: &mut Vec<Point>, from: Point, to: Point, vert_first: bool) {
+    if (from.x - to.x).abs() < 0.5 || (from.y - to.y).abs() < 0.5 {
+        out.push(to);
+    } else if vert_first {
+        out.push(Point::new(from.x, to.y));
+        out.push(to);
+    } else {
+        out.push(Point::new(to.x, from.y));
+        out.push(to);
+    }
+}
+
+#[inline(never)]
+#[allow(clippy::too_many_arguments)]
+fn detour_around_titles(
+    pts: &[Point],
+    src_v: usize,
+    dst_v: usize,
+    polys: &[(usize, Vec<Point>)],
+    title_rects: &[Rect],
+    cluster_rects: &[Rect],
+    others: &[(usize, usize, Vec<Point>)],
+) -> Vec<Point> {
+    let mut best_pts = pts.to_vec();
+    for _ in 0..4 {
+        let Some((ti, seg_i)) = best_pts.windows(2).enumerate().find_map(|(si, w)| {
+            title_rects
+                .iter()
+                .position(|tr| segment_intersects_rect(w[0], w[1], &tr.expand(-1.0)))
+                .map(|ti| (ti, si))
+        }) else {
+            break;
+        };
+        let tr = title_rects[ti];
+        let obs = tr.expand(5.0);
+        let mut i = seg_i;
+        while i > 0 && !strictly_outside(best_pts[i], &obs) {
+            i -= 1;
+        }
+        let mut j = seg_i + 1;
+        while j + 1 < best_pts.len() && !strictly_outside(best_pts[j], &obs) {
+            j += 1;
+        }
+        let a = best_pts[i];
+        let b = best_pts[j];
+        if !strictly_outside(a, &obs) || !strictly_outside(b, &obs) {
+            break;
+        }
+        let a_vert = if i > 0 {
+            (best_pts[i - 1].x - a.x).abs() < 0.5
+        } else {
+            (a.x - best_pts[1].x).abs() < 0.5
+        };
+        let b_vert = if j + 1 < best_pts.len() {
+            (best_pts[j + 1].x - b.x).abs() < 0.5
+        } else {
+            (best_pts[j - 1].x - b.x).abs() < 0.5
+        };
+        let corners = [
+            Point::new(obs.x, obs.y),
+            Point::new(obs.right(), obs.y),
+            Point::new(obs.right(), obs.bottom()),
+            Point::new(obs.x, obs.bottom()),
+        ];
+        let side_pen = |c: Point| -> f64 {
+            let Some(cr) = cluster_rects.get(ti) else {
+                return 0.0;
+            };
+            let cramped_left = c.x <= obs.x + 0.5 && obs.x - cr.x < 22.0;
+            let cramped_right = c.x >= obs.right() - 0.5 && cr.right() - obs.right() < 22.0;
+            if cramped_left || cramped_right {
+                60.0
+            } else {
+                0.0
+            }
+        };
+        let mut best_cost =
+            score_candidate_weighted(&best_pts, src_v, dst_v, polys, title_rects, others, 3_000.0);
+        let mut round_pts = best_pts.clone();
+        for (av_pen, av) in [(0.0, a_vert), (3.0, !a_vert)] {
+            for (bv_pen, bv_end_horiz) in [(0.0, b_vert), (3.0, !b_vert)] {
+                let pen = av_pen + bv_pen;
+                for (ci, &c1) in corners.iter().enumerate() {
+                    for (dir_s, count) in [(1usize, 1usize), (3, 1), (1, 2), (3, 2)] {
+                        let c2 = corners[(ci + dir_s * count) % 4];
+                        let mut mid = Vec::with_capacity(9);
+                        mid.push(a);
+                        push_ortho(&mut mid, a, c1, av);
+                        if count == 2 {
+                            mid.push(corners[(ci + dir_s) % 4]);
+                        }
+                        mid.push(c2);
+                        push_ortho(&mut mid, c2, b, !bv_end_horiz);
+                        mid.push(b);
+                        simplify_polyline(&mut mid);
+                        if mid.windows(2).any(|w| {
+                            segment_intersects_rect(w[0], w[1], &tr.expand(-0.5))
+                                || polys.iter().any(|(v, poly)| {
+                                    *v != src_v
+                                        && *v != dst_v
+                                        && segment_intersects_polygon(w[0], w[1], poly)
+                                })
+                        }) {
                             continue;
                         }
-                        let mut variants: Vec<Vec<Point>> = Vec::new();
-                        if (p0.x - p1.x).abs() < 0.5 && (p0.y - p1.y).abs() > 1.0 {
-                            let (y_lo, y_hi) = if p0.y < p1.y {
-                                (pad_tr.y, pad_tr.bottom())
-                            } else {
-                                (pad_tr.bottom(), pad_tr.y)
-                            };
-                            if (p0.y - y_lo).abs() > 0.5 && (p1.y - y_hi).abs() > 0.5 {
-                                for dx in [pad_tr.x, pad_tr.right()] {
-                                    let mut cand = snapshot[..=seg_i].to_vec();
-                                    cand.push(Point::new(p0.x, y_lo));
-                                    cand.push(Point::new(dx, y_lo));
-                                    cand.push(Point::new(dx, y_hi));
-                                    cand.push(Point::new(p1.x, y_hi));
-                                    cand.extend_from_slice(&snapshot[seg_i + 1..]);
-                                    simplify_polyline(&mut cand);
-                                    variants.push(cand);
-                                }
-                            }
-                        } else if (p0.y - p1.y).abs() < 0.5 && (p0.x - p1.x).abs() > 1.0 {
-                            let (x_lo, x_hi) = if p0.x < p1.x {
-                                (pad_tr.x, pad_tr.right())
-                            } else {
-                                (pad_tr.right(), pad_tr.x)
-                            };
-                            if (p0.x - x_lo).abs() > 0.5 && (p1.x - x_hi).abs() > 0.5 {
-                                for dy in [pad_tr.bottom(), pad_tr.y] {
-                                    let mut cand = snapshot[..=seg_i].to_vec();
-                                    cand.push(Point::new(x_lo, p0.y));
-                                    cand.push(Point::new(x_lo, dy));
-                                    cand.push(Point::new(x_hi, dy));
-                                    cand.push(Point::new(x_hi, p1.y));
-                                    cand.extend_from_slice(&snapshot[seg_i + 1..]);
-                                    simplify_polyline(&mut cand);
-                                    variants.push(cand);
-                                }
-                            }
-                        }
-                        for cand in variants {
-                            let c = score_candidate(&cand, a, b, &polys, title_rects, &others);
-                            if c < best_cost - 1e-6 {
-                                best_cost = c;
-                                best_pts = cand;
-                                improved_any = true;
-                            }
+                        let mut cand = Vec::with_capacity(best_pts.len() + mid.len());
+                        cand.extend_from_slice(&best_pts[..i]);
+                        cand.extend_from_slice(&mid);
+                        cand.extend_from_slice(&best_pts[j + 1..]);
+                        simplify_polyline(&mut cand);
+                        let cost = score_candidate_weighted(
+                            &cand,
+                            src_v,
+                            dst_v,
+                            polys,
+                            title_rects,
+                            others,
+                            3_000.0,
+                        ) + pen
+                            + side_pen(c1)
+                            + side_pen(c2);
+                        if cost < best_cost - 1e-6 {
+                            best_cost = cost;
+                            round_pts = cand;
                         }
                     }
                 }
-                if !improved_any {
-                    break;
-                }
             }
-            committed_all[pi].2 = best_pts.clone();
-            out[pi].points = best_pts;
         }
+        if round_pts.len() == best_pts.len()
+            && round_pts
+                .iter()
+                .zip(best_pts.iter())
+                .all(|(p, q)| p.dist(*q) < 1e-4)
+        {
+            break;
+        }
+        best_pts = round_pts;
     }
+    best_pts
 }
 
 fn polyline_len(pts: &[Point]) -> f64 {
@@ -1180,6 +1280,7 @@ fn cluster_border_target(
     }
 }
 
+#[inline(never)]
 fn spread_cluster_ports(
     engine: &LayoutEngine<'_>,
     participants: &[Participant],
@@ -1634,6 +1735,7 @@ pub(crate) fn simplify_polyline(pts: &mut Vec<Point>) {
     *pts = out;
 }
 
+#[inline(never)]
 pub(crate) fn stitch_all_edges(
     engine: &LayoutEngine<'_>,
     nodes: &BTreeMap<String, NodeLayout>,
@@ -1726,6 +1828,73 @@ pub(crate) fn stitch_all_edges(
         });
     }
 
+    let named_clusters: Vec<&ClusterLayout> = clusters
+        .values()
+        .filter(|cl| !cl.title.trim().is_empty() && cl.title_text.width > 0.5)
+        .collect();
+    let title_rects: Vec<Rect> = named_clusters
+        .iter()
+        .map(|cl| crate::layout::compound::title_clearance_rect(cl))
+        .collect();
+    let cluster_rects: Vec<Rect> = named_clusters.iter().map(|cl| cl.rect).collect();
+    if !title_rects.is_empty() {
+        let polys: Vec<(usize, Vec<Point>)> = engine
+            .diagram
+            .nodes
+            .iter()
+            .enumerate()
+            .filter_map(|(ni, n)| {
+                let nl = nodes.get(&n.id)?;
+                Some((ni, crate::shape::shape_polygon(n.shape, &nl.rect)))
+            })
+            .collect();
+        let key_of = |id: &str| -> usize {
+            if let Some(&ni) = engine.node_idx.get(id) {
+                ni
+            } else {
+                engine.diagram.nodes.len()
+                    + engine.sg_idx.get(id).copied().unwrap_or(usize::MAX / 2)
+            }
+        };
+        for idx in 0..out.len() {
+            if !out[idx].points.windows(2).any(|w| {
+                title_rects
+                    .iter()
+                    .any(|tr| segment_intersects_rect(w[0], w[1], &tr.expand(-1.0)))
+            }) {
+                continue;
+            }
+            let sv = key_of(&out[idx].from);
+            let dv = key_of(&out[idx].to);
+            let others: Vec<(usize, usize, Vec<Point>)> = out
+                .iter()
+                .enumerate()
+                .filter(|(oi, e)| {
+                    *oi != idx
+                        && !matches!(
+                            engine.diagram.edges[e.id].line,
+                            crate::ast::EdgeLine::Invisible
+                        )
+                })
+                .map(|(_, e)| (key_of(&e.from), key_of(&e.to), e.points.clone()))
+                .collect();
+            let pts = detour_around_titles(
+                &out[idx].points,
+                sv,
+                dv,
+                &polys,
+                &title_rects,
+                &cluster_rects,
+                &others,
+            );
+            if pts.len() >= 2 {
+                out[idx].start_tangent = unit_dir(pts[0], pts[1]);
+                out[idx].end_tangent = unit_dir(pts[pts.len() - 2], pts[pts.len() - 1]);
+                out[idx].points = pts;
+            }
+        }
+    }
+
     // Second pass: place labels with full visibility of all routed edges.
     let mut placed_labels: Vec<Rect> = Vec::new();
     for idx in 0..out.len() {
@@ -1747,6 +1916,7 @@ pub(crate) fn stitch_all_edges(
                     &placed_labels,
                     &out,
                     edge_id,
+                    engine.diagram.config.cluster_header_left,
                 );
                 placed_labels.push(rect);
                 out[idx].label = Some(tl);
@@ -1781,6 +1951,7 @@ type ChannelGroups = SortedMap<(usize, u8), Vec<(f64, usize, usize)>>;
 type SortGroup<K> = SortedMap<K, Vec<((f64, f64), usize, usize)>>;
 type PortGroups = SortedMap<(Participant, bool), Vec<((f64, f64), f64, usize, usize)>>;
 
+#[inline(never)]
 fn precompute_cluster_channels(
     engine: &LayoutEngine<'_>,
     origins: &SortedMap<Option<usize>, Point>,
@@ -1950,6 +2121,7 @@ fn precompute_cluster_channels(
 }
 
 #[allow(clippy::too_many_arguments)]
+#[inline(never)]
 fn connect_inside(
     engine: &LayoutEngine<'_>,
     edge_id: usize,
@@ -2205,6 +2377,8 @@ fn unit_dir(from: Point, to: Point) -> Point {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
+#[inline(never)]
 fn place_edge_label(
     pts: &[Point],
     tl: &TextLayout,
@@ -2213,6 +2387,7 @@ fn place_edge_label(
     placed_labels: &[Rect],
     edges: &[EdgeLayout],
     self_edge_id: usize,
+    modern_pill: bool,
 ) -> Rect {
     let lw = tl.width + 8.0;
     let lh = tl.height + 2.0;
@@ -2268,25 +2443,36 @@ fn place_edge_label(
         }
     }
 
+    let extra = if modern_pill { 2.0 } else { 0.0 };
     let collides = |r: &Rect| -> bool {
+        let pill = r.expand(extra);
         for nl in nodes.values() {
-            if r.intersects(&nl.rect.expand(2.0)) {
+            if pill.intersects(&nl.rect.expand(2.0)) {
                 return true;
             }
         }
         for cl in clusters.values() {
-            let title_rect = Rect::new(
-                cl.title_origin.x,
-                cl.title_origin.y,
-                cl.title_text.width,
-                cl.title_text.height,
-            );
-            if r.intersects(&title_rect) {
+            let title_rect = if modern_pill {
+                Rect::new(
+                    cl.title_origin.x - 7.5,
+                    cl.title_origin.y - 2.5,
+                    cl.title_text.width + 15.0,
+                    cl.title_text.height + 5.0,
+                )
+            } else {
+                Rect::new(
+                    cl.title_origin.x,
+                    cl.title_origin.y,
+                    cl.title_text.width,
+                    cl.title_text.height,
+                )
+            };
+            if pill.intersects(&title_rect) {
                 return true;
             }
         }
         for pl in placed_labels {
-            if r.intersects(&pl.expand(2.0)) {
+            if pill.intersects(&pl.expand(2.0 + extra)) {
                 return true;
             }
         }
@@ -2295,14 +2481,25 @@ fn place_edge_label(
                 continue;
             }
             for w in e.points.windows(2) {
-                if segment_intersects_rect(w[0], w[1], &r.expand(1.5)) {
+                if segment_intersects_rect(w[0], w[1], &pill.expand(1.5)) {
                     return true;
                 }
             }
         }
         false
     };
+    let straddles = |r: &Rect| -> bool {
+        let pill = r.expand(if modern_pill { 4.0 } else { 1.0 });
+        clusters
+            .values()
+            .any(|cl| pill.intersects(&cl.rect) && !cl.rect.contains_rect(&pill))
+    };
 
+    for cand in &candidates {
+        if !collides(cand) && !straddles(cand) {
+            return *cand;
+        }
+    }
     for cand in candidates {
         if !collides(&cand) {
             return cand;

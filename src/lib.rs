@@ -59,10 +59,12 @@ fn themed_layout(diagram: &Diagram, fonts: &FontSet, theme: &Theme) -> LayoutRes
     };
     if (font_size - diagram.config.font_size).abs() > 1e-6
         || (padding - diagram.config.padding).abs() > 1e-6
+        || diagram.config.cluster_header_left != theme.cluster_header_left
     {
         let mut d = diagram.clone();
         d.config.font_size = font_size;
         d.config.padding = padding;
+        d.config.cluster_header_left = theme.cluster_header_left;
         layout::layout(&d, &themed_fonts)
     } else {
         layout::layout(diagram, &themed_fonts)

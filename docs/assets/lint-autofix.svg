@@ -76,38 +76,38 @@
   <text x="672" y="122" class="ptitle">After · <tspan class="mono">grf lint --autofix</tspan></text>
   <rect x="1004" y="103" width="148" height="26" rx="13" fill="var(--good-bg)"/>
   <text x="1078" y="120" text-anchor="middle" class="good-txt">0 issues · clean</text>
-    <rect x="692.94" y="140.00" width="438.11" height="348.00" rx="10" fill="#f5f5f5" stroke="var(--good)" stroke-width="1.5" stroke-dasharray="5 3"/>
-    <svg x="692.94" y="140.00" width="438.11" height="348.00" viewBox="0 0 579 459.91" preserveAspectRatio="xMidYMid meet">
+    <rect x="694.83" y="140.00" width="434.33" height="348.00" rx="10" fill="#f5f5f5" stroke="var(--good)" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <svg x="694.83" y="140.00" width="434.33" height="348.00" viewBox="0 0 579 463.91" preserveAspectRatio="xMidYMid meet">
 <g class="clusters">
-    <rect id="__grf_stage_1" class="cluster" x="16" y="16" width="243" height="427.91" rx="2" fill="#ececec" stroke="#b3b4b9" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect id="__grf_stage_2" class="cluster" x="314" y="49" width="249" height="361.91" rx="2" fill="#ececec" stroke="#b3b4b9" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="__grf_stage_1" class="cluster" x="16" y="16" width="243" height="431.91" rx="12" fill="#ececec" stroke="#b3b4b9" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="__grf_stage_2" class="cluster" x="314" y="49" width="249" height="365.91" rx="12" fill="#ececec" stroke="#b3b4b9" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
   <g class="edges" fill="none">
-    <path id="edge-0" class="edge" d="M137.5 218.91 L137.5 271.91" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M133.1 264.41 L137.5 273.91 M137.5 273.91 L141.9 264.41" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="edge-1" class="edge" d="M137.5 409.91 L217.71 346.85 Q224 341.91 232 341.91 L251 341.91 Q259 341.91 259 349.91 L259 413.91 Q259 421.91 267 421.91 L278.5 421.91 Q286.5 421.91 286.5 413.91 L286.5 105.91 Q286.5 97.91 294.5 97.91 L306 97.91 Q314 97.91 314 105.91 L314 164.91 Q314 172.91 322 172.91 L354.5 172.91 Q362.5 172.91 368.9 168.11 L436.9 117.11" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M433.54 125.13 L438.5 115.91 M438.5 115.91 L428.26 118.09" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="edge-2" class="edge" d="M438.5 229.91 L438.5 282.91" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M434.1 275.41 L438.5 284.91 M438.5 284.91 L442.9 275.41" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-0" class="edge" d="M137.5 222.91 L137.5 275.91" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M133.1 268.41 L137.5 277.91 M137.5 277.91 L141.9 268.41" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-1" class="edge" d="M137.5 413.91 L217.71 350.85 Q224 345.91 232 345.91 L251 345.91 Q259 345.91 259 353.91 L259 417.91 Q259 425.91 267 425.91 L278.5 425.91 Q286.5 425.91 286.5 417.91 L286.5 107.91 Q286.5 99.91 294.5 99.91 L306 99.91 Q314 99.91 314 107.91 L314 168.91 Q314 176.91 322 176.91 L354.5 176.91 Q362.5 176.91 368.9 172.11 L436.9 121.11" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M433.54 129.13 L438.5 119.91 M438.5 119.91 L428.26 122.09" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-2" class="edge" d="M438.5 233.91 L438.5 286.91" stroke="#4f5d75" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M434.1 279.41 L438.5 288.91 M438.5 288.91 L442.9 279.41" stroke="#4f5d75" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
   <g class="nodes">
-    <polygon id="A" class="node" points="85.36,82.91 225,82.91 189.64,218.91 50,218.91" fill="#f5f5f5" stroke="#858791" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
-    <polygon id="B" class="node" points="86.36,273.91 224,273.91 188.64,409.91 51,409.91" fill="#f5f5f5" stroke="#858791" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
-    <polygon id="C" class="node" points="389.86,115.91 487.14,115.91 514.5,172.91 487.14,229.91 389.86,229.91 362.5,172.91" fill="#f5f5f5" stroke="#858791" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect id="D" class="node" x="348" y="284.91" width="181" height="92" rx="46" fill="#ececec" stroke="#7d8089" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon id="A" class="node" points="85.36,86.91 225,86.91 189.64,222.91 50,222.91" fill="#f5f5f5" stroke="#858791" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon id="B" class="node" points="86.36,277.91 224,277.91 188.64,413.91 51,413.91" fill="#f5f5f5" stroke="#858791" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon id="C" class="node" points="389.86,119.91 487.14,119.91 514.5,176.91 487.14,233.91 389.86,233.91 362.5,176.91" fill="#f5f5f5" stroke="#858791" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="D" class="node" x="348" y="288.91" width="181" height="92" rx="46" fill="#ececec" stroke="#7d8089" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
   <g class="labels">
-    <rect x="108.62" y="20.5" width="57.76" height="27.91" rx="4" fill="rgba(245,245,245,0.882)"/>
-    <text id="label-__grf_stage_1:title" font-size="14.73" fill="#4f5d75"><tspan x="112.12" y="39.61">Stage 1</tspan></text>
-    <rect x="409.62" y="53.5" width="57.76" height="27.91" rx="4" fill="rgba(245,245,245,0.882)"/>
-    <text id="label-__grf_stage_2:title" font-size="14.73" fill="#4f5d75"><tspan x="413.12" y="72.61">Stage 2</tspan></text>
-    <text id="label-A" font-size="15.5" fill="#2d3142"><tspan x="120.26" y="112.32">Input</tspan><tspan x="105.63" y="134.33">customer</tspan><tspan x="117.68" y="156.34">billing</tspan><tspan x="109.93" y="178.35">address</tspan><tspan x="115.1" y="200.36">details</tspan></text>
-    <text id="label-B" font-size="15.5" fill="#2d3142"><tspan x="109.5" y="303.32">Process</tspan><tspan x="108.63" y="325.33">shipping</tspan><tspan x="111.65" y="347.34">method</tspan><tspan x="106.91" y="369.35">selection</tspan><tspan x="112.51" y="391.36">options</tspan></text>
-    <text id="label-C" font-size="15.5" fill="#2d3142"><tspan x="410.49" y="145.32">Validate</tspan><tspan x="417.82" y="167.33">postal</tspan><tspan x="421.69" y="189.34">code</tspan><tspan x="416.53" y="211.35">format</tspan></text>
-    <text id="label-D" font-size="15.5" fill="#2d3142"><tspan x="405.33" y="314.33">Complete</tspan><tspan x="420.41" y="336.34">order</tspan><tspan x="424.28" y="358.35">now</tspan></text>
+    <rect x="22.5" y="22.5" width="65.76" height="25.91" rx="6" fill="rgba(245,245,245,0.949)" stroke="#d1d1d4" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-__grf_stage_1:title" font-size="14.73" fill="#4f5d75"><tspan x="30" y="40.61">Stage 1</tspan></text>
+    <rect x="320.5" y="55.5" width="65.76" height="25.91" rx="6" fill="rgba(245,245,245,0.949)" stroke="#d1d1d4" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-__grf_stage_2:title" font-size="14.73" fill="#4f5d75"><tspan x="328" y="73.61">Stage 2</tspan></text>
+    <text id="label-A" font-size="15.5" fill="#2d3142"><tspan x="120.26" y="116.32">Input</tspan><tspan x="105.63" y="138.33">customer</tspan><tspan x="117.68" y="160.34">billing</tspan><tspan x="109.93" y="182.35">address</tspan><tspan x="115.1" y="204.36">details</tspan></text>
+    <text id="label-B" font-size="15.5" fill="#2d3142"><tspan x="109.5" y="307.32">Process</tspan><tspan x="108.63" y="329.33">shipping</tspan><tspan x="111.65" y="351.34">method</tspan><tspan x="106.91" y="373.35">selection</tspan><tspan x="112.51" y="395.36">options</tspan></text>
+    <text id="label-C" font-size="15.5" fill="#2d3142"><tspan x="410.49" y="149.32">Validate</tspan><tspan x="417.82" y="171.33">postal</tspan><tspan x="421.69" y="193.34">code</tspan><tspan x="416.53" y="215.35">format</tspan></text>
+    <text id="label-D" font-size="15.5" fill="#2d3142"><tspan x="405.33" y="318.33">Complete</tspan><tspan x="420.41" y="340.34">order</tspan><tspan x="424.28" y="362.35">now</tspan></text>
   </g>
     </svg>
-  <text x="672" y="516" class="mono good-txt">aspect 1.28:1 · semantics_preserved=true</text>
+  <text x="672" y="516" class="mono good-txt">aspect 1.27:1 · semantics_preserved=true</text>
   <text x="672" y="540" class="foot">Restored padding + folded chain into 2-stage orthogonal snake layout.</text>
 
   <text x="28" y="584" class="foot">Standalone dogfood suite: <tspan class="mono" font-weight="700">15 / 15</tspan> cases preserve exact semantics · <tspan class="mono" font-weight="700">14 / 15</tspan> reach 0 issues natively or after autofix · Reject invisible <tspan class="mono">~~~</tspan> edge gaming.</text>

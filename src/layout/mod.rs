@@ -409,7 +409,7 @@ impl<'a> LayoutEngine<'a> {
         let title_band = if let Some(si) = scope {
             let t = &self.cluster_titles[si];
             if t.width > 0.0 {
-                t.height + 12.0
+                t.height + 16.0
             } else {
                 12.0
             }
@@ -528,6 +528,7 @@ impl<'a> LayoutEngine<'a> {
             &self_loops,
             &gaps,
             size,
+            &[],
             &[],
         );
         for le in &local_edges {
@@ -716,8 +717,11 @@ impl<'a> LayoutEngine<'a> {
             let top_left = Point::new(tl.x + origin.x, tl.y + origin.y);
             let rect = Rect::new(top_left.x, top_left.y, child.size.width, child.size.height);
             let title_text = &self.cluster_titles[si];
-            let title_origin =
-                Point::new(rect.x + (rect.width - title_text.width) * 0.5, rect.y + 8.0);
+            let title_origin = title_origin_for(
+                &rect,
+                title_text.width,
+                self.diagram.config.cluster_header_left,
+            );
             let horiz = child.dir.is_horizontal();
             let rank_spans = child
                 .rank_spans
@@ -777,6 +781,15 @@ impl<'a> LayoutEngine<'a> {
             clusters.insert(placed.id.clone(), placed);
         }
     }
+}
+
+pub(crate) fn title_origin_for(rect: &Rect, title_w: f64, header_left: bool) -> Point {
+    let x = if header_left {
+        rect.x + 14.0
+    } else {
+        rect.x + (rect.width - title_w) * 0.5
+    };
+    Point::new(x, rect.y + 9.0)
 }
 
 pub(crate) fn canonical_to_xy(cross: f64, main: f64, dir: Direction) -> Point {

@@ -602,6 +602,37 @@ fn exact_fill_cmds(geom: &DrawGeometry) -> Vec<PathCmd> {
     }
 }
 
+#[inline(never)]
+pub fn sketch_pill(
+    key: &str,
+    salt: u64,
+    rect: Rect,
+    rx: f64,
+    bg: Color,
+    border: &StrokeStyle,
+    cfg: &SketchConfig,
+) -> SketchShape {
+    sketch_shape(
+        key,
+        0x500 + salt,
+        &DrawGeometry::Rect { rect, rx },
+        Some(bg),
+        Some(border),
+        &soft_pill_cfg(cfg),
+        true,
+    )
+}
+
+fn soft_pill_cfg(cfg: &SketchConfig) -> SketchConfig {
+    SketchConfig {
+        roughness: cfg.roughness * 0.45,
+        bowing: cfg.bowing * 0.4,
+        overshoot: 0.0,
+        double_stroke: false,
+        ..*cfg
+    }
+}
+
 pub fn rounded_rect_cmds(rect: &Rect, rx: f64) -> Vec<PathCmd> {
     let r = rx.max(0.0).min(rect.width * 0.5).min(rect.height * 0.5);
     let l = rect.x;

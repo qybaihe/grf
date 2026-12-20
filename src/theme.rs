@@ -387,6 +387,7 @@ pub struct Theme {
     pub cluster_dash: Option<Vec<f64>>,
     pub cluster_radius: f64,
     pub cluster_title_halo: bool,
+    pub cluster_header_left: bool,
     pub cluster_dots: Option<Color>,
     pub outer_frame: Option<Color>,
     pub edge_stroke: Color,
@@ -410,6 +411,7 @@ pub struct Theme {
 }
 
 impl Default for Theme {
+    #[inline(never)]
     fn default() -> Self {
         let ink = Color::rgb(19, 19, 19);
         Self {
@@ -433,6 +435,7 @@ impl Default for Theme {
             cluster_dash: Some(vec![5.0, 4.0]),
             cluster_radius: 6.0,
             cluster_title_halo: false,
+            cluster_header_left: false,
             cluster_dots: None,
             outer_frame: None,
             edge_stroke: Color::rgb(51, 51, 51),
@@ -554,6 +557,7 @@ impl Theme {
     /// When a derived ratio would fall below WCAG AA (4.5:1 text / 3.0:1 strokes), the
     /// mix weight is minimally raised along the same `fg -> bg` hue line so custom palettes
     /// remain legible without introducing foreign hues.
+    #[inline(never)]
     pub fn from_bg_fg(bg: Color, fg: Color, opts: ThemeDerivation) -> Self {
         let bg = composite_over(bg, Color::rgb(255, 255, 255));
         let fg = composite_over(fg, bg);
@@ -632,9 +636,10 @@ impl Theme {
             cluster_stroke: subtle_stroke,
             cluster_text: muted,
             cluster_stroke_width: 1.15,
-            cluster_dash: Some(vec![4.0, 4.0]),
-            cluster_radius: 8.0,
+            cluster_dash: None,
+            cluster_radius: 12.0,
             cluster_title_halo: true,
+            cluster_header_left: true,
             cluster_dots: None,
             outer_frame: None,
             edge_stroke: connectors,
@@ -646,8 +651,8 @@ impl Theme {
             muted_text: muted,
             label_background: Color::rgba(label_bg.r, label_bg.g, label_bg.b, 244),
             label_border: Some(subtle_stroke),
-            label_padding: 2.5,
-            label_radius: 4.0,
+            label_padding: 1.5,
+            label_radius: 11.0,
             font_size: 15.5,
             line_height: 1.38,
             padding: 13.5,
@@ -674,6 +679,7 @@ impl Theme {
     /// Maps standard Mermaid `themeVariables` plus `grf`-extended scalar key/value pairs.
     /// Supplying `fg` (or `bg` + `fg`) triggers two-color derivation before individual
     /// overrides are applied.
+    #[inline(never)]
     pub fn apply_vars(&mut self, vars: &[(String, String)]) {
         let get_color = |names: &[&str]| -> Option<Color> {
             names.iter().find_map(|n| {
@@ -839,10 +845,13 @@ impl Theme {
                         }
                     }
                 }
-                "cornerRadius" => {
+                "cornerRadius" | "clusterRadius" | "labelRadius" => {
                     if let Some(r) = num() {
-                        if (0.0..=40.0).contains(&r) {
-                            self.corner_radius = r;
+                        let r = r.clamp(0.0, 40.0);
+                        match k.as_str() {
+                            "cornerRadius" => self.corner_radius = r,
+                            "clusterRadius" => self.cluster_radius = r,
+                            _ => self.label_radius = r.min(24.0),
                         }
                     }
                 }
@@ -860,7 +869,14 @@ impl Theme {
                         }
                     }
                 }
-                "clusterDash" => self.cluster_dash = Some(parse_dash(v)),
+                "clusterHeaderLeft" => self.cluster_header_left = matches!(v, "true" | "1"),
+                "clusterDash" => {
+                    self.cluster_dash = if v == "none" {
+                        None
+                    } else {
+                        Some(parse_dash(v))
+                    };
+                }
                 "edgeDash" => self.edge_dash = Some(parse_dash(v)),
                 "arrowhead" | "arrowStyle" => match v.to_ascii_lowercase().as_str() {
                     "filled" | "triangle" => self.arrowhead = ArrowStyle::Filled,
@@ -1168,8 +1184,9 @@ fn editorial_theme() -> Theme {
         cluster_text: muted,
         cluster_stroke_width: 1.0,
         cluster_dash: None,
-        cluster_radius: 2.0,
+        cluster_radius: 12.0,
         cluster_title_halo: true,
+        cluster_header_left: true,
         edge_stroke: muted,
         edge_text: ink,
         edge_stroke_width: 1.25,
@@ -1178,8 +1195,8 @@ fn editorial_theme() -> Theme {
         muted_text: muted,
         label_background: rgba(0xf5f5f5, 246),
         label_border: Some(mix_srgb(paper, ink, 0.18)),
-        label_padding: 2.5,
-        label_radius: 2.0,
+        label_padding: 1.5,
+        label_radius: 9.0,
         font_size: 15.5,
         line_height: 1.42,
         padding: 15.0,
@@ -1208,18 +1225,19 @@ fn zinc_light_theme() -> Theme {
         cluster_stroke: rgb(0xd4d4d8),
         cluster_text: rgb(0x52525b),
         cluster_stroke_width: 1.15,
-        cluster_dash: Some(vec![4.0, 4.0]),
-        cluster_radius: 10.0,
+        cluster_dash: None,
+        cluster_radius: 12.0,
         cluster_title_halo: true,
+        cluster_header_left: true,
         edge_stroke: rgb(0x71717a),
         edge_text: rgb(0x3f3f46),
         edge_stroke_width: 1.45,
         arrowhead: ArrowStyle::Open,
         muted_text: rgb(0x52525b),
-        label_background: rgba(0xfafafa, 246),
+        label_background: rgba(0xffffff, 246),
         label_border: Some(rgb(0xe4e4e7)),
-        label_padding: 2.5,
-        label_radius: 4.0,
+        label_padding: 1.5,
+        label_radius: 11.0,
         font_size: 15.5,
         line_height: 1.36,
         padding: 13.5,
@@ -1271,9 +1289,10 @@ fn graphite_theme() -> Theme {
         cluster_stroke: rgb(0x9a9a9a),
         cluster_text: muted,
         cluster_stroke_width: 1.1,
-        cluster_dash: Some(vec![4.0, 3.0]),
-        cluster_radius: 2.0,
+        cluster_dash: None,
+        cluster_radius: 10.0,
         cluster_title_halo: true,
+        cluster_header_left: true,
         edge_stroke: rgb(0x4a4a4a),
         edge_text: rgb(0x2b2b2b),
         edge_stroke_width: 1.4,
@@ -1281,8 +1300,8 @@ fn graphite_theme() -> Theme {
         muted_text: muted,
         label_background: rgba(0xffffff, 246),
         label_border: Some(rgb(0xbdbdbd)),
-        label_padding: 2.5,
-        label_radius: 2.0,
+        label_padding: 1.5,
+        label_radius: 10.0,
         line_height: 1.38,
         padding: 13.5,
         corner_radius: 0.0,
@@ -1311,9 +1330,10 @@ fn enterprise_theme() -> Theme {
         cluster_stroke: rgb(0x94a3b8),
         cluster_text: rgb(0x334155),
         cluster_stroke_width: 1.2,
-        cluster_dash: Some(vec![5.0, 4.0]),
-        cluster_radius: 8.0,
+        cluster_dash: None,
+        cluster_radius: 12.0,
         cluster_title_halo: true,
+        cluster_header_left: true,
         edge_stroke: rgb(0x475569),
         edge_text: rgb(0x334155),
         edge_stroke_width: 1.55,
@@ -1321,8 +1341,8 @@ fn enterprise_theme() -> Theme {
         muted_text: rgb(0x475569),
         label_background: rgba(0xffffff, 246),
         label_border: Some(rgb(0xe2e8f0)),
-        label_padding: 2.5,
-        label_radius: 4.0,
+        label_padding: 1.5,
+        label_radius: 11.0,
         line_height: 1.38,
         padding: 13.5,
         corner_radius: 5.0,
@@ -1352,18 +1372,19 @@ fn sketch_theme() -> Theme {
         cluster_stroke: rgb(0x868e96),
         cluster_text: rgb(0x495057),
         cluster_stroke_width: 1.3,
-        cluster_dash: Some(vec![6.0, 4.0]),
-        cluster_radius: 8.0,
+        cluster_dash: None,
+        cluster_radius: 10.0,
         cluster_title_halo: true,
+        cluster_header_left: true,
         edge_stroke: rgb(0x343a40),
         edge_text: ink,
         edge_stroke_width: 1.65,
         arrowhead: ArrowStyle::Sketch,
         muted_text: rgb(0x495057),
         label_background: rgba(0xfffdf8, 245),
-        label_border: None,
-        label_padding: 3.0,
-        label_radius: 4.0,
+        label_border: Some(rgb(0xadb5bd)),
+        label_padding: 1.5,
+        label_radius: 10.0,
         line_height: 1.38,
         padding: 14.0,
         corner_radius: 3.0,
@@ -1393,9 +1414,10 @@ fn sketch_dark_theme() -> Theme {
         cluster_stroke: rgb(0x9098a8),
         cluster_text: rgb(0xd0d6e0),
         cluster_stroke_width: 1.3,
-        cluster_dash: Some(vec![6.0, 4.0]),
-        cluster_radius: 8.0,
+        cluster_dash: None,
+        cluster_radius: 10.0,
         cluster_title_halo: true,
+        cluster_header_left: true,
         edge_stroke: rgb(0xe2e6ee),
         edge_text: rgb(0xf1f3f5),
         edge_stroke_width: 1.65,
@@ -1403,9 +1425,9 @@ fn sketch_dark_theme() -> Theme {
         arrow_color: Some(chalk),
         muted_text: rgb(0xb4bcc9),
         label_background: rgba(0x1e2028, 244),
-        label_border: None,
-        label_padding: 3.0,
-        label_radius: 4.0,
+        label_border: Some(rgb(0x5c6470)),
+        label_padding: 1.5,
+        label_radius: 10.0,
         line_height: 1.38,
         padding: 14.0,
         corner_radius: 3.0,
@@ -1443,8 +1465,9 @@ fn blueprint_theme() -> Theme {
         cluster_text: rgb(0xbae6fd),
         cluster_stroke_width: 1.2,
         cluster_dash: Some(vec![8.0, 4.0, 2.0, 4.0]),
-        cluster_radius: 3.0,
+        cluster_radius: 6.0,
         cluster_title_halo: true,
+        cluster_header_left: true,
         edge_stroke: rgb(0xa5d8f3),
         edge_text: rgb(0xe0f2fe),
         edge_stroke_width: 1.45,
@@ -1452,8 +1475,8 @@ fn blueprint_theme() -> Theme {
         muted_text: rgb(0x93c5fd),
         label_background: rgba(0x0f2a43, 242),
         label_border: Some(rgb(0x2b5b84)),
-        label_padding: 2.5,
-        label_radius: 2.0,
+        label_padding: 1.5,
+        label_radius: 6.0,
         font_size: 15.0,
         line_height: 1.36,
         padding: 13.5,
@@ -1497,6 +1520,7 @@ fn terminal_theme() -> Theme {
         cluster_dash: Some(vec![2.0, 3.0]),
         cluster_radius: 0.0,
         cluster_title_halo: true,
+        cluster_header_left: true,
         cluster_dots: Some(rgb(0x2e2e2e)),
         outer_frame: Some(rgb(0x5c5c5c)),
         edge_stroke: muted,
@@ -1506,8 +1530,8 @@ fn terminal_theme() -> Theme {
         arrow_color: Some(phosphor),
         muted_text: muted,
         label_background: rgba(0x0a0a0a, 248),
-        label_border: Some(rgb(0x2b2b2b)),
-        label_padding: 3.0,
+        label_border: Some(rgb(0x3a3a3a)),
+        label_padding: 1.5,
         label_radius: 0.0,
         font_size: 15.0,
         line_height: 1.38,
@@ -1539,18 +1563,19 @@ fn cjk_editorial_theme() -> Theme {
         cluster_stroke: rgb(0xd5dbe3),
         cluster_text: rgb(0x475569),
         cluster_stroke_width: 1.15,
-        cluster_dash: Some(vec![5.0, 4.0]),
-        cluster_radius: 10.0,
+        cluster_dash: None,
+        cluster_radius: 12.0,
         cluster_title_halo: true,
+        cluster_header_left: true,
         edge_stroke: rgb(0x64748b),
         edge_text: rgb(0x374151),
         edge_stroke_width: 1.45,
         arrowhead: ArrowStyle::Open,
         muted_text: rgb(0x475569),
-        label_background: rgba(0xfdfdfb, 247),
-        label_border: Some(rgb(0xe5e7eb)),
-        label_padding: 3.0,
-        label_radius: 5.0,
+        label_background: rgba(0xffffff, 247),
+        label_border: Some(rgb(0xe2e8f0)),
+        label_padding: 1.5,
+        label_radius: 11.0,
         line_height: 1.52,
         padding: 17.0,
         corner_radius: 8.0,
@@ -1580,18 +1605,19 @@ fn cjk_ink_theme() -> Theme {
         cluster_stroke: rgb(0xa89c85),
         cluster_text: rgb(0x575044),
         cluster_stroke_width: 1.25,
-        cluster_dash: Some(vec![6.0, 4.0]),
-        cluster_radius: 6.0,
+        cluster_dash: None,
+        cluster_radius: 10.0,
         cluster_title_halo: true,
+        cluster_header_left: true,
         edge_stroke: rgb(0x3d3a33),
         edge_text: rgb(0x2b2a26),
         edge_stroke_width: 1.5,
         arrowhead: ArrowStyle::Sketch,
         muted_text: rgb(0x575044),
-        label_background: rgba(0xfaf6ee, 238),
-        label_border: None,
-        label_padding: 3.0,
-        label_radius: 4.0,
+        label_background: rgba(0xfaf6ee, 242),
+        label_border: Some(rgb(0xc9bfa9)),
+        label_padding: 1.5,
+        label_radius: 10.0,
         line_height: 1.58,
         padding: 18.0,
         corner_radius: 3.0,
