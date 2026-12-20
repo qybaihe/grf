@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 88" width="88" height="88" role="img" aria-labelledby="title desc">
+  <title id="title">grf</title>
+  <desc id="desc">A tangerine decision diamond branching along curved connectors into an ink process node and a slate terminal node.</desc>
+  <g fill="none" stroke="#7c8aa5" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M44 39v7c0 3.3-2.7 6-6 6H25v6"/>
+    <path d="M44 39v7c0 3.3 2.7 6 6 6h13v6"/>
+  </g>
+  <path d="M20.5 54 25 59l4.5-5" fill="none" stroke="#bf4520" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M58.5 54 63 59l4.5-5" fill="none" stroke="#bf4520" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path fill="#bf4520" d="M44 5 65 24 44 43 23 24Z"/>
+  <path fill="#d95d34" d="M44 5 65 24 44 24Z"/>
+  <path fill="#8f2f12" d="M44 43 23 24 44 24Z" opacity=".38"/>
+  <path d="M37.5 24h13" stroke="#fffaf5" stroke-width="3.2" stroke-linecap="round"/>
+  <rect x="8" y="60" width="34" height="23" rx="5.5" fill="#242d40"/>
+  <path d="M15 68h13M15 75h19" stroke="#dce4f5" stroke-width="2.6" stroke-linecap="round"/>
+  <rect x="47" y="60" width="33" height="23" rx="11.5" fill="#4f5d75"/>
+  <circle cx="59" cy="71.5" r="3" fill="#dce4f5"/>
+  <path d="M66 71.5h7" stroke="#dce4f5" stroke-width="2.6" stroke-linecap="round"/>
+</svg>
