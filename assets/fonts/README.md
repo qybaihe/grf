@@ -30,6 +30,22 @@ pyftsubset NotoSansSC-Regular.ttf \
   --name-IDs='0,1,2,3,4,5,6,13,14'
 ```
 
+## Embedded Storage (`.ttf.zlib`)
+
+To keep native and WASM release binaries comfortably under the `< 2,000,000` byte
+budget (including Linux x86_64 ELF), `src/font.rs` embeds lossless zlib-compressed
+copies (`LiberationSans-Regular.ttf.zlib`, `NotoSansSC-Common2500.ttf.zlib`) and
+inflates them once per process via `fdeflate::Decompressor` (cached in a
+`OnceLock`, zero extra dependencies). The canonical `.ttf` files remain unchanged
+in this directory; `embedded_zlib_fonts_match_ttf_sources_byte_for_byte` in
+`src/font.rs` verifies byte-for-byte equality. Regenerate after any subsetting change:
+
+```sh
+python3 -c 'import zlib, pathlib
+for p in pathlib.Path("assets/fonts").glob("*.ttf"):
+    p.with_suffix(".ttf.zlib").write_bytes(zlib.compress(p.read_bytes(), 9))'
+```
+
 ## Full CJK / Rare Glyph Coverage
 
 For rare ideographs, Traditional Chinese variants, or custom corporate fonts, pass
