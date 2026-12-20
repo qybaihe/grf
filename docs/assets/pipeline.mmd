@@ -1,0 +1,15 @@
+flowchart TB
+    Src([Mermaid Source · .mmd / flowchart]) --> Parse[Parser & AST<br/>subgraphs · shapes · styles]
+    Parse --> Metrics[Font & CJK Metrics<br/>ttf-parser · word-aware wrap]
+    Metrics --> Layout[Compound Sugiyama Layout<br/>rank · laminar order · perimeter ports]
+    Layout --> Scene[(Shared Scene Graph<br/>paths · markers · positioned glyphs)]
+    Scene --> SVG[[SVG Renderer<br/>standalone vector]]
+    Scene --> PNG[[PNG Rasterizer<br/>tiny-skia + fdeflate]]
+    Scene --> Sketch[[Sketch Engine<br/>SplitMix64 strokes]]
+    Scene --> Lint{Geometry + WCAG Lint<br/>15 rules}
+    SVG --> Out([SVG · PNG · JSON<br/>6.64 ms median])
+    PNG --> Out
+    Sketch --> Out
+    Lint -->|clean| Out
+    Lint -.->|issues| Fix[Verified Autofix<br/>+ Semantics Guard]
+    Fix -.->|re-layout| Layout

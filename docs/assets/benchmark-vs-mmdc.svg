@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="740" viewBox="0 0 1200 740" role="img" aria-labelledby="title desc">
+  <title id="title">grf vs mermaid-cli — 20 Real-World Open-Source Repositories</title>
+  <desc id="desc">grf renders in 6.64 ms vs 1283.12 ms (188.5x faster), installs in 1.89 MB vs 379.40 MB (200x smaller), uses 5.08 MB vs 245.72 MB RSS, scores 60 vs 54 edge crossings, and passes 15/15 verified autofix cases.</desc>
+  <style>
+    :root {
+      --bg: #f7f7f5; --panel: #ffffff; --panel-edge: #d8dce3; --track: #ebedf2;
+      --ink: #202634; --muted: #556074; --accent: #bf4520;
+      --good: #1f7a4c; --good-txt: #17623b; --bad: #c43d3d; --bad-txt: #b03030; --neutral: #5b6b84;
+      --pill-bg: rgba(31, 122, 76, 0.11); --pill-txt: #17623b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141822; --panel: #1b2130; --panel-edge: #2d364a; --track: #252d3e;
+        --ink: #eef2fa; --muted: #9aa7bf; --accent: #f08a68;
+        --good: #34d399; --good-txt: #4ade80; --bad: #f87171; --bad-txt: #fca5a5; --neutral: #7c8fb0;
+        --pill-bg: rgba(52, 211, 153, 0.13); --pill-txt: #4ade80;
+      }
+    }
+    text { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .head { fill: var(--ink); font-size: 24px; font-weight: 780; letter-spacing: -0.4px; }
+    .sub { fill: var(--muted); font-size: 13.5px; }
+    .ctitle { fill: var(--ink); font-size: 15.5px; font-weight: 750; }
+    .pill-bg { fill: var(--pill-bg); }
+    .pill-txt { fill: var(--pill-txt); font-size: 11.5px; font-weight: 750; }
+    .lbl { fill: var(--muted); font-size: 12.5px; font-weight: 600; }
+    .lbl-good { fill: var(--ink); font-size: 12.5px; font-weight: 700; }
+    .val { font-size: 13px; font-weight: 750; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .bar-bad { fill: var(--bad); } .bar-bad-txt { fill: var(--bad-txt); }
+    .bar-good { fill: var(--good); } .bar-good-txt { fill: var(--good-txt); }
+    .bar-neutral { fill: var(--neutral); } .bar-neutral-txt { fill: var(--neutral); }
+    .big { fill: var(--good-txt); font-size: 25px; font-weight: 800; letter-spacing: -0.5px; }
+    .foot { fill: var(--muted); font-size: 11.8px; }
+    </style>
+  <rect width="1200" height="740" rx="20" fill="var(--bg)"/>
+  <text x="28" y="42" class="head">Benchmark: grf vs mermaid-cli (Chromium) on 20 Real-World Repos</text>
+  <text x="28" y="68" class="sub">Apple M5 Pro · 7 interleaved cold-start runs/chart (grf) vs 5 (mmdc 12.2.0) · medians of 20 per-chart medians · See benches/RESULTS.md</text>
+  <g>
+    <rect x="28" y="96" width="368" height="286" rx="16" fill="var(--panel)" stroke="var(--panel-edge)" stroke-width="1.5"/>
+    <text x="48" y="128" class="ctitle">1 · Cold-Start SVG Latency</text>
+    <rect x="281" y="109" width="97" height="25" rx="12.5" class="pill-bg"/>
+    <text x="329.5" y="126" text-anchor="middle" class="pill-txt">188.5× faster</text>
+    <text x="48" y="172" class="lbl">mermaid-cli (Chromium 159)</text>
+    <text x="376" y="172" text-anchor="end" class="val bar-bad-txt">1,283.12 ms</text>
+    <rect x="48" y="181" width="328" height="14" rx="7" fill="var(--track)"/>
+    <rect x="48" y="181" width="328" height="14" rx="7" class="bar-bad"/>
+    <text x="48" y="238" class="lbl-good">grf (pure Rust)</text>
+    <text x="376" y="238" text-anchor="end" class="val bar-good-txt">6.64 ms</text>
+    <rect x="48" y="247" width="328" height="14" rx="7" fill="var(--track)"/>
+    <rect x="48" y="247" width="8" height="14" rx="7" class="bar-good"/>
+    <text x="48" y="304" class="big mono">188.5× faster</text>
+    <text x="48" y="364" class="foot">Median of 20 per-chart cold starts; batch: 109 ms / 20 SVGs</text>
+  </g>
+  <g>
+    <rect x="416" y="96" width="368" height="286" rx="16" fill="var(--panel)" stroke="var(--panel-edge)" stroke-width="1.5"/>
+    <text x="436" y="128" class="ctitle">2 · Install Footprint</text>
+    <rect x="670" y="109" width="96" height="25" rx="12.5" class="pill-bg"/>
+    <text x="718.0" y="126" text-anchor="middle" class="pill-txt">200× smaller</text>
+    <text x="436" y="172" class="lbl">mermaid-cli (node_modules + launcher)</text>
+    <text x="764" y="172" text-anchor="end" class="val bar-bad-txt">379.40 MB</text>
+    <rect x="436" y="181" width="328" height="14" rx="7" fill="var(--track)"/>
+    <rect x="436" y="181" width="328" height="14" rx="7" class="bar-bad"/>
+    <text x="436" y="238" class="lbl-good">grf (stripped, Latin + CJK fonts)</text>
+    <text x="764" y="238" text-anchor="end" class="val bar-good-txt">1.89 MB</text>
+    <rect x="436" y="247" width="328" height="14" rx="7" fill="var(--track)"/>
+    <rect x="436" y="247" width="8" height="14" rx="7" class="bar-good"/>
+    <text x="436" y="304" class="big mono">200× smaller</text>
+    <text x="436" y="364" class="foot">1,894,032 B stripped static binary · 0 C deps · 0 browser</text>
+  </g>
+  <g>
+    <rect x="804" y="96" width="368" height="286" rx="16" fill="var(--panel)" stroke="var(--panel-edge)" stroke-width="1.5"/>
+    <text x="824" y="128" class="ctitle">3 · Peak Memory (RSS)</text>
+    <rect x="1065" y="109" width="89" height="25" rx="12.5" class="pill-bg"/>
+    <text x="1109.5" y="126" text-anchor="middle" class="pill-txt">48.4× lower</text>
+    <text x="824" y="172" class="lbl">mermaid-cli (Node + Chrome tree)</text>
+    <text x="1152" y="172" text-anchor="end" class="val bar-bad-txt">245.72 MB</text>
+    <rect x="824" y="181" width="328" height="14" rx="7" fill="var(--track)"/>
+    <rect x="824" y="181" width="328" height="14" rx="7" class="bar-bad"/>
+    <text x="824" y="238" class="lbl-good">grf (zero-GPU CPU)</text>
+    <text x="1152" y="238" text-anchor="end" class="val bar-good-txt">5.08 MB</text>
+    <rect x="824" y="247" width="328" height="14" rx="7" fill="var(--track)"/>
+    <rect x="824" y="247" width="8" height="14" rx="7" class="bar-good"/>
+    <text x="824" y="304" class="big mono">48.4× lower</text>
+    <text x="824" y="364" class="foot">Median max resident set size (/usr/bin/time -l child tree)</text>
+  </g>
+  <g>
+    <rect x="28" y="402" width="568" height="292" rx="16" fill="var(--panel)" stroke="var(--panel-edge)" stroke-width="1.5"/>
+    <text x="48" y="434" class="ctitle">4 · Edge Crossings (20 Repos)</text>
+    <rect x="449" y="415" width="129" height="25" rx="12.5" class="pill-bg"/>
+    <text x="513.5" y="432" text-anchor="middle" class="pill-txt">−80% vs Phase 1B</text>
+    <text x="48" y="480" class="lbl">grf Phase 1B (baseline)</text>
+    <text x="576" y="480" text-anchor="end" class="val bar-bad-txt">298 crossings</text>
+    <rect x="48" y="489" width="528" height="14" rx="7" fill="var(--track)"/>
+    <rect x="48" y="489" width="528" height="14" rx="7" class="bar-bad"/>
+    <text x="48" y="542" class="lbl-good">grf Phase 2 (compound + perimeter ports)</text>
+    <text x="576" y="542" text-anchor="end" class="val bar-good-txt">60 crossings</text>
+    <rect x="48" y="551" width="528" height="14" rx="7" fill="var(--track)"/>
+    <rect x="48" y="551" width="106" height="14" rx="7" class="bar-good"/>
+    <text x="48" y="604" class="lbl">mermaid-cli (Dagre)</text>
+    <text x="576" y="604" text-anchor="end" class="val bar-neutral-txt">54 crossings</text>
+    <rect x="48" y="613" width="528" height="14" rx="7" fill="var(--track)"/>
+    <rect x="48" y="613" width="96" height="14" rx="7" class="bar-neutral"/>
+    <text x="48" y="676" class="foot">12 / 20 charts have 0 SVG crossings · 0 geometry lint errors across all 20</text>
+  </g>
+  <g>
+    <rect x="616" y="402" width="568" height="292" rx="16" fill="var(--panel)" stroke="var(--panel-edge)" stroke-width="1.5"/>
+    <text x="636" y="434" class="ctitle">5 · Verified Autofix + Semantics Guard</text>
+    <rect x="1064" y="415" width="102" height="25" rx="12.5" class="pill-bg"/>
+    <text x="1115.0" y="432" text-anchor="middle" class="pill-txt">15 / 15 (100%)</text>
+    <text x="636" y="480" class="lbl-good">grf lint --autofix (semantics guard)</text>
+    <text x="1164" y="480" text-anchor="end" class="val bar-good-txt">15 / 15 passed</text>
+    <rect x="636" y="489" width="528" height="14" rx="7" fill="var(--track)"/>
+    <rect x="636" y="489" width="528" height="14" rx="7" class="bar-good"/>
+    <text x="636" y="542" class="lbl-good">grf native or autofixed to 0 issues</text>
+    <text x="1164" y="542" text-anchor="end" class="val bar-good-txt">14 / 15 clean</text>
+    <rect x="636" y="551" width="528" height="14" rx="7" fill="var(--track)"/>
+    <rect x="636" y="551" width="493" height="14" rx="7" class="bar-good"/>
+    <text x="636" y="612" class="lbl">mermaid-cli</text>
+    <text x="1164" y="612" text-anchor="end" class="val bar-bad-txt">No lint or autofix engine</text>
+    <text x="636" y="676" class="foot">Non-planar K3,3 reduced 10 → 2 SVG crossings; exact nodes, labels &amp; edges preserved</text>
+  </g>
+<text x="28" y="722" class="foot">Corpus: OpenTelemetry, Apache Airflow, FluidFramework, RAGFlow, rustc, Apache Doris, Kubernetes, Argo Workflows, Llama, Roslyn, RISC-V, Nacos &amp; 8 more.</text>
+</svg>
