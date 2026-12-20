@@ -31,7 +31,7 @@ fn main() {
         let script = out_dir.join("discard_unwind.ld");
         fs::write(
             &script,
-            "SECTIONS {\n  /DISCARD/ : { *(.eh_frame) *(.eh_frame_hdr) *(.gcc_except_table) }\n}\nINSERT AFTER .rodata;\n",
+            "SECTIONS {\n  /DISCARD/ : { *(.eh_frame .eh_frame.* .eh_frame_hdr .eh_frame_hdr.* .gcc_except_table .gcc_except_table.*) }\n}\nINSERT AFTER .rodata;\n",
         )
         .expect("failed to write discard_unwind.ld");
         println!("cargo:rustc-link-arg-bin=grf=-Wl,--no-eh-frame-hdr");
