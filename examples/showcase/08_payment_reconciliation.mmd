@@ -1,0 +1,39 @@
+flowchart LR
+    subgraph Trade["1. 交易与状态机 · Payment Core"]
+        direction TB
+        Order([用户下单支付<br/>Create Order]) --> FSM[(支付状态机<br/>INIT -> PAYING)]
+        Close([超时自动关单<br/>CLOSED])
+        FSM -.->|超时未支付| Close
+    end
+
+    subgraph Channel["2. 渠道回调与退款 · Channel & Refund"]
+        direction TB
+        GW{{微信 / 支付宝 / 银联<br/>Payment Gateway}}
+        Notify[/异步支付结果回调<br/>Async Webhook/]
+        Verify{验签与金额<br/>核对一致?}
+        Paid([状态流转为已支付<br/>PAID])
+        Ignore[丢弃异常回调并告警]
+        Refund[[退款原路退回<br/>Original-Route Refund]]
+        GW --> Notify
+        Notify --> Verify
+        Verify -->|一致 Valid| Paid
+        Verify -.->|异常 Mismatch| Ignore
+        Paid -->|售后退款| Refund
+    end
+
+    subgraph Recon["3. T+1 清结算对账 · Reconciliation"]
+        direction TB
+        Bill[(T+1 渠道对账单<br/>Channel Statement)]
+        Match{三方流水对账<br/>是否平账?}
+        Diff[[差错处理与补单<br/>Discrepancy Fix]]
+        Settle[清分结算入账<br/>Ledger Settlement]
+        Done((资金对账闭环))
+        Bill --> Match
+        Match -.->|差异挂账 Diff| Diff
+        Diff -.-> Match
+        Match -->|平账 Matched| Settle
+        Settle --> Done
+    end
+
+    FSM -->|发起收银台| GW
+    Paid --> Match

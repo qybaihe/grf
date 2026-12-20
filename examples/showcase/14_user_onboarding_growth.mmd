@@ -1,0 +1,37 @@
+flowchart LR
+    subgraph Onboard["1. 注册与实名 · Onboarding"]
+        direction TB
+        Visit([新用户访问落地页<br/>Landing Page]) --> Phone[/手机号一键登录<br/>Phone Sign Up/]
+        Phone --> KYC{实名认证通过?<br/>KYC Verified?}
+        Guide[实名引导与权益提示<br/>KYC Guide]
+        KYC -.->|未完成 Pending| Guide
+        Guide -.->|完成认证| KYC
+    end
+
+    subgraph Experiment["2. A/B 实验分流 · Growth Experiment"]
+        direction TB
+        Assign[[实验平台分流<br/>Feature Flag AB]]
+        Ctrl[对照组 A<br/>标准新手引导]
+        ExpB[实验组 B<br/>任务化新手引导]
+        Track[行为埋点实时上报<br/>Event Tracking]
+        Task[完成新手核心任务<br/>Onboarding Tasks]
+        Assign -->|50% 对照组| Ctrl
+        Assign -->|50% 实验组| ExpB
+        Ctrl --> Track
+        ExpB --> Track
+        Track --> Task
+    end
+
+    subgraph Retain["3. 激励与留存 · Activation & Retention"]
+        direction TB
+        Reward[发放新手激励<br/>Coupon / Credits]
+        Aha{关键行为激活?<br/>Aha Moment?}
+        Retained([新客转化留存<br/>Activated User])
+        Recall[[Push / 短信触达召回<br/>Retention Campaign]]
+        Reward --> Aha
+        Aha -->|已激活 Active| Retained
+        Aha -.->|未激活 Dormant| Recall
+    end
+
+    KYC -->|已认证 Verified| Assign
+    Task --> Reward

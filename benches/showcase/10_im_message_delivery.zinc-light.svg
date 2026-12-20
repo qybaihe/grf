@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1462.46" height="821.03" viewBox="0 0 1462.46 821.03" role="img" font-family="Liberation Sans, Noto Sans SC, Helvetica Neue, Arial, sans-serif">
+  <rect width="100%" height="100%" fill="#fafafa"/>
+  <g class="clusters">
+    <rect id="Core" class="cluster" x="375.32" y="192.5" width="311.5" height="436.03" rx="10" fill="rgba(244,244,245,0.725)" stroke="#d4d4d8" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,4"/>
+    <rect id="Delivery" class="cluster" x="741.83" y="16" width="704.63" height="789.03" rx="10" fill="rgba(244,244,245,0.725)" stroke="#d4d4d8" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,4"/>
+    <rect id="Ingress" class="cluster" x="16" y="206.5" width="304.32" height="408.03" rx="10" fill="rgba(244,244,245,0.725)" stroke="#d4d4d8" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,4"/>
+  </g>
+  <g class="edges" fill="none">
+    <path id="edge-0" class="edge" d="M145.5 338.53 L145.5 391.53" stroke="#71717a" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M141.1 384.03 L145.5 393.53 M145.5 393.53 L149.9 384.03" stroke="#71717a" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-1" class="edge" d="M145.5 459.53 L145.5 512.53" stroke="#71717a" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M141.1 505.03 L145.5 514.53 M145.5 514.53 L149.9 505.03" stroke="#71717a" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-2" class="edge" d="M510.82 328.53 L510.82 381.53" stroke="#71717a" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M506.42 374.03 L510.82 383.53 M510.82 383.53 L515.22 374.03" stroke="#71717a" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-3" class="edge" d="M510.82 469.53 L510.82 522.53" stroke="#71717a" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M506.42 515.03 L510.82 524.53 M510.82 524.53 L515.22 515.03" stroke="#71717a" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-4" class="edge" d="M1037.61 265.22 L1037.61 287.53 Q1037.61 295.53 1029.61 295.53 L931.19 295.53 Q923.19 295.53 923.19 303.53 L923.19 331.03" stroke="#71717a" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M918.79 323.53 L923.19 333.03 M923.19 333.03 L927.59 323.53" stroke="#71717a" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-5" class="edge" d="M923.19 399.03 L923.19 431.03 Q923.19 439.03 931.19 439.03 L1012.56 439.03 Q1020.56 439.03 1020.56 447.03 L1020.56 465.53" stroke="#71717a" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M1016.16 458.03 L1020.56 467.53 M1020.56 467.53 L1024.96 458.03" stroke="#71717a" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-6" class="edge" d="M1031.36 620.53 L1031.36 641.03 Q1031.36 649.03 1039.36 649.03 L1090.43 649.03 Q1098.43 649.03 1098.43 657.03 L1098.43 677.03" stroke="#71717a" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M1094.03 669.53 L1098.43 679.03 M1098.43 679.03 L1102.83 669.53" stroke="#71717a" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-7" class="edge" d="M1020.56 620.53 L1020.56 641.03 Q1020.56 649.03 1012.56 649.03 L895.73 649.03 Q887.73 649.03 887.73 657.03 L887.73 677.03" stroke="#71717a" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3.5"/>
+    <path d="M883.33 669.53 L887.73 679.03 M887.73 679.03 L892.13 669.53" stroke="#71717a" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-8" class="edge" d="M840.29 357.03 L799.83 357.03 Q791.83 357.03 791.83 365.03 L791.83 699.43 Q791.83 703.03 795.43 703.03 L799.83 703.03" stroke="#71717a" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3.5"/>
+    <path d="M792.33 707.43 L801.83 703.03 M801.83 703.03 L792.33 698.63" stroke="#71717a" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-9" class="edge" d="M1048.41 265.22 L1048.41 287.53 Q1048.41 295.53 1056.41 295.53 L1246.89 295.53 Q1254.89 295.53 1254.89 303.53 L1254.89 321.12" stroke="#71717a" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3.5"/>
+    <path d="M1250.49 313.62 L1254.89 323.12 M1254.89 323.12 L1259.29 313.62" stroke="#71717a" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-10" class="edge" d="M1265.69 408.94 L1265.69 426.03 Q1265.69 434.03 1273.69 434.03 L1279.56 434.03 Q1287.56 434.03 1287.56 442.03 L1287.56 509.03" stroke="#71717a" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M1283.16 501.53 L1287.56 511.03 M1287.56 511.03 L1291.96 501.53" stroke="#71717a" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-11" class="edge" d="M1287.56 577.03 L1287.56 646.03 Q1287.56 654.03 1279.56 654.03 L1117.23 654.03 Q1109.23 654.03 1109.23 662.03 L1109.23 677.03" stroke="#71717a" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M1104.83 669.53 L1109.23 679.03 M1109.23 679.03 L1113.63 669.53" stroke="#71717a" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-12" class="edge" d="M145.5 580.53 L223.04 550.43 Q230.5 547.53 238.5 547.53 L312.32 547.53 Q320.32 547.53 320.32 555.53 L320.32 584.53 Q320.32 592.53 328.32 592.53 L339.82 592.53 Q347.82 592.53 347.82 584.53 L347.82 250.53 Q347.82 242.53 355.82 242.53 L367.32 242.53 Q375.32 242.53 375.32 250.53 L375.32 287.53 Q375.32 295.53 383.32 295.53 L423.32 295.53 Q431.32 295.53 438.71 292.46 L508.97 263.3" stroke="#71717a" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M503.73 270.24 L510.82 262.53 M510.82 262.53 L500.36 262.11" stroke="#71717a" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-13" class="edge" d="M510.82 590.53 L600.74 560.09 Q608.32 557.53 616.32 557.53 L678.83 557.53 Q686.83 557.53 686.83 565.53 L686.83 596.53 Q686.83 604.53 694.83 604.53 L706.33 604.53 Q714.33 604.53 714.33 596.53 L714.33 85.03 Q714.33 77.03 722.33 77.03 L733.83 77.03 Q741.83 77.03 741.83 85.03 L741.83 180.03 Q741.83 188.03 749.83 188.03 L881.51 188.03 Q889.51 188.03 896.6 184.33 L1041.24 108.95" stroke="#71717a" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M1036.62 116.32 L1043.01 108.03 M1043.01 108.03 L1032.55 108.52" stroke="#71717a" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g class="nodes">
+    <rect id="Sender" class="node" x="54.5" y="272.53" width="182" height="66" rx="33" fill="#f4f4f5" stroke="#83838e" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon id="GW" class="node" points="65.84,393.53 225.16,393.53 241,426.53 225.16,459.53 65.84,459.53 50,426.53" fill="#ffffff" stroke="#8a8a94" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Seq" class="node" x="60.5" y="514.53" width="170" height="66" rx="0" fill="#fafaf9" stroke="#87807a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M68.5 514.53 L68.5 580.53 M222.5 514.53 L222.5 580.53" fill="none" stroke="#87807a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="MQ" class="node" x="431.32" y="262.53" width="159" height="66" rx="0" fill="#fafaf9" stroke="#87807a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M439.32 262.53 L439.32 328.53 M582.32 262.53 L582.32 328.53" fill="none" stroke="#87807a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="Store" class="node" d="M430.32 395.57 L430.32 457.49 C430.32 464.14 466.36 469.53 510.82 469.53 C555.28 469.53 591.32 464.14 591.32 457.49 L591.32 395.57 C591.32 388.92 555.28 383.53 510.82 383.53 C466.36 383.53 430.32 388.92 430.32 395.57 Z" fill="#f8fafc" stroke="#78859a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M430.32 395.57 C430.32 402.22 466.36 407.61 510.82 407.61 C555.28 407.61 591.32 402.22 591.32 395.57" fill="none" stroke="#78859a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon id="Task" class="node" points="430.48,524.53 608.32,524.53 591.16,590.53 413.32,590.53" fill="#ffffff" stroke="#8a8a94" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon id="Router" class="node" points="1043.01,108.03 1196.51,188.03 1043.01,268.03 889.51,188.03" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Push" class="node" x="840.29" y="333.03" width="155" height="66" rx="7" fill="#ffffff" stroke="#8a8a94" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon id="Ack" class="node" points="1025.96,464.03 1149.46,544.03 1025.96,624.03 902.46,544.03" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Retry" class="node" x="801.83" y="679.03" width="161" height="66" rx="7" fill="#ffffff" stroke="#8a8a94" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="Offline" class="node" d="M1188.79 335.07 L1188.79 396.99 C1188.79 403.64 1220.8 409.03 1260.29 409.03 C1299.78 409.03 1331.79 403.64 1331.79 396.99 L1331.79 335.07 C1331.79 328.42 1299.78 323.03 1260.29 323.03 C1220.8 323.03 1188.79 328.42 1188.79 335.07 Z" fill="#f8fafc" stroke="#78859a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M1188.79 335.07 C1188.79 341.72 1220.8 347.11 1260.29 347.11 C1299.78 347.11 1331.79 341.72 1331.79 335.07" fill="none" stroke="#78859a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Pull" class="node" x="1199.46" y="511.03" width="187" height="66" rx="0" fill="#fafaf9" stroke="#87807a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M1207.46 511.03 L1207.46 577.03 M1378.46 511.03 L1378.46 577.03" fill="none" stroke="#87807a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Done" class="node" x="1012.83" y="679.03" width="182" height="66" rx="33" fill="#f4f4f5" stroke="#83838e" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g class="labels">
+    <rect x="413.82" y="197" width="234.5" height="27.03" rx="4" fill="rgba(250,250,250,0.882)"/>
+    <text id="label-Core:title" font-size="14.73" fill="#52525b"><tspan x="417.32" y="215.67">2. 可靠落库 · Persistence &amp; Queue</tspan></text>
+    <rect x="972.81" y="20.5" width="242.66" height="27.03" rx="4" fill="rgba(250,250,250,0.882)"/>
+    <text id="label-Delivery:title" font-size="14.73" fill="#52525b"><tspan x="976.31" y="39.17">3. 推送与补偿 · Push, ACK &amp; Offline</tspan></text>
+    <rect x="50.5" y="211" width="235.32" height="27.03" rx="4" fill="rgba(250,250,250,0.882)"/>
+    <text id="label-Ingress:title" font-size="14.73" fill="#52525b"><tspan x="54" y="229.67">1. 长连接接入 · Long-Conn Ingress</tspan></text>
+    <rect x="938.65" y="299.03" width="83.5" height="25.55" rx="4" fill="rgba(250,250,250,0.965)" stroke="#e4e4e7" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:4:label" font-size="13.64" fill="#3f3f46"><tspan x="945.15" y="315.58">在线 Online</tspan></text>
+    <rect x="1022.02" y="652.53" width="85.76" height="25.55" rx="4" fill="rgba(250,250,250,0.965)" stroke="#e4e4e7" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:6:label" font-size="13.64" fill="#3f3f46"><tspan x="1028.52" y="669.08">已确认 ACK</tspan></text>
+    <rect x="913.54" y="652.53" width="81.2" height="25.55" rx="4" fill="rgba(250,250,250,0.965)" stroke="#e4e4e7" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:7:label" font-size="13.64" fill="#3f3f46"><tspan x="920.04" y="669.08">超时未确认</tspan></text>
+    <rect x="1095.9" y="299.03" width="83.49" height="25.55" rx="4" fill="rgba(250,250,250,0.965)" stroke="#e4e4e7" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:9:label" font-size="13.64" fill="#3f3f46"><tspan x="1102.4" y="315.58">离线 Offline</tspan></text>
+    <text id="label-Sender" font-size="15.5" fill="#18181b"><tspan x="99" y="300.42">发送方客户端</tspan><tspan x="104.57" y="321.5">Sender App</tspan></text>
+    <text id="label-GW" font-size="15.5" fill="#18181b"><tspan x="106.75" y="421.42">长连接网关</tspan><tspan x="83.91" y="442.5">WebSocket / TCP</tspan></text>
+    <text id="label-Seq" font-size="15.5" fill="#1c1917"><tspan x="86.94" y="542.42">全局消息 ID 生成</tspan><tspan x="93.8" y="563.5">Snowflake Seq</tspan></text>
+    <text id="label-MQ" font-size="15.5" fill="#1c1917"><tspan x="457.85" y="290.42">Kafka 消息队列</tspan><tspan x="460.85" y="311.5">At-Least-Once</tspan></text>
+    <text id="label-Store" font-size="15.5" fill="#1e293b"><tspan x="456.57" y="428.04">消息持久化存储</tspan><tspan x="455.26" y="449.12">HBase / MySQL</tspan></text>
+    <text id="label-Task" font-size="15.5" fill="#18181b"><tspan x="448.82" y="552.42">生成多端投递任务</tspan><tspan x="463.88" y="573.5">Delivery Task</tspan></text>
+    <text id="label-Router" font-size="15.5" fill="#1d4ed8"><tspan x="999.95" y="182.92">接收方在线?</tspan><tspan x="986.57" y="204">Session Online?</tspan></text>
+    <text id="label-Push" font-size="15.5" fill="#18181b"><tspan x="863.54" y="360.92">长连接实时推送</tspan><tspan x="858.78" y="382">Push to Receiver</tspan></text>
+    <text id="label-Ack" font-size="15.5" fill="#1d4ed8"><tspan x="984.62" y="538.92">客户端 ACK</tspan><tspan x="990.65" y="560">确认收到?</tspan></text>
+    <text id="label-Retry" font-size="15.5" fill="#18181b"><tspan x="820.33" y="706.92">超时指数退避重推</tspan><tspan x="844" y="728">Retry Push</tspan></text>
+    <text id="label-Offline" font-size="15.5" fill="#1e293b"><tspan x="1213.79" y="367.54">离线消息信箱</tspan><tspan x="1216.78" y="388.62">Offline Inbox</tspan></text>
+    <text id="label-Pull" font-size="15.5" fill="#1c1917"><tspan x="1230.96" y="538.92">上线拉取离线消息</tspan><tspan x="1225.75" y="560">Sync on Reconnect</tspan></text>
+    <text id="label-Done" font-size="15.5" fill="#18181b"><tspan x="1057.33" y="706.92">消息可靠送达</tspan><tspan x="1071.09" y="728">Delivered</tspan></text>
+  </g>
+</svg>

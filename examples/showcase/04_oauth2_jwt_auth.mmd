@@ -1,0 +1,36 @@
+flowchart LR
+    subgraph Authorize["1. 授权码登录 · OAuth2 + PKCE"]
+        direction TB
+        User([用户发起登录<br/>Client App]) --> PKCE[/生成 PKCE 挑战码<br/>Code Challenge/]
+        PKCE --> IdP[[认证中心授权<br/>Authorization Server]]
+        IdP --> Code{授权码与 PKCE<br/>校验通过?}
+        LoginFail([拒绝登录请求<br/>401 Unauthorized])
+        Code -.->|非法 Invalid| LoginFail
+    end
+
+    subgraph Token["2. 双令牌签发 · Token Issuance"]
+        direction TB
+        Mint[签发 JWT 双令牌<br/>Access + Refresh]
+        Cookie[(客户端安全存储<br/>HttpOnly Cookie)]
+        Mint --> Cookie
+    end
+
+    subgraph Access["3. 网关鉴权与无感刷新 · API Access"]
+        direction TB
+        GW{{API 网关验签<br/>Verify JWT}}
+        Status{Access Token<br/>是否有效?}
+        Black[(Redis 吊销黑名单<br/>Revocation Check)]
+        Refresh[[Refresh Token 轮换<br/>Silent Refresh]]
+        Relogin([引导重新登录<br/>Re-authenticate])
+        Api([访问受保护资源<br/>Resource API])
+        GW --> Status
+        Status -->|有效 Valid| Black
+        Black -->|未吊销 Active| Api
+        Black -.->|已吊销 Revoked| Relogin
+        Status -.->|已过期 Expired| Refresh
+        Refresh -->|签发新令牌| Api
+        Refresh -.->|Refresh 失效| Relogin
+    end
+
+    Code -->|通过 Valid| Mint
+    Cookie -->|携带令牌请求| GW

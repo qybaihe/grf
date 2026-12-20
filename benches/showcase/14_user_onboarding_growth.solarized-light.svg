@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1463.65" height="709.32" viewBox="0 0 1463.65 709.32" role="img" font-family="Liberation Sans, Noto Sans SC, Helvetica Neue, Arial, sans-serif">
+  <rect width="100%" height="100%" fill="#fdf6e3"/>
+  <g class="clusters">
+    <rect id="Experiment" class="cluster" x="476" y="86" width="414.65" height="537.32" rx="8" fill="#f5efdd" stroke="#e9e6d6" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,4"/>
+    <rect id="Onboard" class="cluster" x="16" y="16" width="405" height="677.32" rx="8" fill="#f5efdd" stroke="#e9e6d6" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,4"/>
+    <rect id="Retain" class="cluster" x="945.65" y="102.5" width="502" height="504.32" rx="8" fill="#f5efdd" stroke="#e9e6d6" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,4"/>
+  </g>
+  <g class="edges" fill="none">
+    <path id="edge-0" class="edge" d="M218.5 174.32 L218.5 227.32" stroke="#829091" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M214.1 219.82 L218.5 229.32 M218.5 229.32 L222.9 219.82" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-1" class="edge" d="M218.5 295.32 L218.5 348.32" stroke="#829091" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M214.1 340.82 L218.5 350.32 M218.5 350.32 L222.9 340.82" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-2" class="edge" d="M214 509.76 L214 565.32" stroke="#829091" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3.5"/>
+    <path d="M209.6 557.82 L214 567.32 M214 567.32 L218.4 557.82" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-3" class="edge" d="M223 567.32 L223 511.76" stroke="#829091" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3.5"/>
+    <path d="M227.4 519.26 L223 509.76 M223 509.76 L218.6 519.26" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-4" class="edge" d="M654.22 222.32 L654.22 241.82 Q654.22 249.82 646.22 249.82 L606.05 249.82 Q598.05 249.82 598.05 257.82 L598.05 275.32" stroke="#829091" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M593.65 267.82 L598.05 277.32 M598.05 277.32 L602.45 267.82" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-5" class="edge" d="M665.02 222.32 L665.02 241.82 Q665.02 249.82 673.02 249.82 L766.75 249.82 Q774.75 249.82 774.75 257.82 L774.75 275.32" stroke="#829091" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M770.35 267.82 L774.75 277.32 M774.75 277.32 L779.15 267.82" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-6" class="edge" d="M598.05 343.32 L598.05 370.48 Q598.05 370.82 597.71 370.82 L597.64 370.82 Q597.3 370.82 597.3 371.16 L597.3 396.32" stroke="#829091" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M592.9 388.82 L597.3 398.32 M597.3 398.32 L601.7 388.82" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-7" class="edge" d="M774.75 343.32 L774.75 362.82 Q774.75 370.82 766.75 370.82 L616.1 370.82 Q608.1 370.82 608.1 378.82 L608.1 396.32" stroke="#829091" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M603.7 388.82 L608.1 398.32 M608.1 398.32 L612.5 388.82" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-8" class="edge" d="M597.3 464.32 L597.3 489.98 Q597.3 491.82 599.15 491.82 L599.55 491.82 Q601.4 491.82 601.4 493.67 L601.4 517.32" stroke="#829091" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M597 509.82 L601.4 519.32 M601.4 519.32 L605.8 509.82" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-9" class="edge" d="M1155.68 234.82 L1155.68 258.11 Q1155.68 262.32 1159.89 262.32 L1160.83 262.32 Q1165.04 262.32 1165.04 266.53 L1165.04 290.89" stroke="#829091" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M1160.64 283.39 L1165.04 292.89 M1165.04 292.89 L1169.44 283.39" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-10" class="edge" d="M1165.04 448.75 L1165.04 471.32 Q1165.04 479.32 1157.04 479.32 L1088.05 479.32 Q1080.05 479.32 1080.05 487.32 L1080.05 504.82" stroke="#829091" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M1075.65 497.32 L1080.05 506.82 M1080.05 506.82 L1084.45 497.32" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-11" class="edge" d="M1175.84 448.75 L1175.84 471.32 Q1175.84 479.32 1183.84 479.32 L1303.25 479.32 Q1311.25 479.32 1311.25 487.32 L1311.25 504.82" stroke="#829091" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3.5"/>
+    <path d="M1306.85 497.32 L1311.25 506.82 M1311.25 506.82 L1315.65 497.32" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-12" class="edge" d="M218.5 512.32 L354.05 435.27 Q361 431.32 369 431.32 L413 431.32 Q421 431.32 421 439.32 L421 531.82 Q421 539.82 429 539.82 L440.5 539.82 Q448.5 539.82 448.5 531.82 L448.5 144.32 Q448.5 136.32 456.5 136.32 L468 136.32 Q476 136.32 476 144.32 L476 181.32 Q476 189.32 484 189.32 L568.62 189.32 Q576.62 189.32 584.05 186.36 L657.76 157.06" stroke="#829091" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M652.42 163.92 L659.62 156.32 M659.62 156.32 L649.17 155.74" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-13" class="edge" d="M596 585.32 L670.58 555.31 Q678 552.32 686 552.32 L882.65 552.32 Q890.65 552.32 890.65 560.32 L890.65 591.32 Q890.65 599.32 898.65 599.32 L910.15 599.32 Q918.15 599.32 918.15 591.32 L918.15 158.82 Q918.15 150.82 926.15 150.82 L937.65 150.82 Q945.65 150.82 945.65 158.82 L945.65 193.82 Q945.65 201.82 953.65 201.82 L1065.78 201.82 Q1073.78 201.82 1081.13 198.65 L1148.44 169.61" stroke="#829091" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M1143.3 176.62 L1150.28 168.82 M1150.28 168.82 L1139.81 168.54" stroke="#268bd2" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g class="nodes">
+    <rect id="Visit" class="node" x="111.5" y="108.32" width="214" height="66" rx="33" fill="#f4edda" stroke="#7b8a8c" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon id="Phone" class="node" points="145.66,229.32 308.5,229.32 291.34,295.32 128.5,295.32" fill="#f4edda" stroke="#7b8a8c" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon id="KYC" class="node" points="218.5,350.32 361,431.32 218.5,512.32 76,431.32" fill="#f4edda" stroke="#268bd2" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Guide" class="node" x="130.5" y="567.32" width="176" height="66" rx="6" fill="#f4edda" stroke="#7b8a8c" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Assign" class="node" x="576.62" y="156.32" width="166" height="66" rx="0" fill="#f4edda" stroke="#7b8a8c" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M584.62 156.32 L584.62 222.32 M734.62 156.32 L734.62 222.32" fill="none" stroke="#7b8a8c" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Ctrl" class="node" x="527.65" y="277.32" width="130" height="66" rx="6" fill="#f4edda" stroke="#7b8a8c" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="ExpB" class="node" x="707.65" y="277.32" width="145" height="66" rx="6" fill="#f4edda" stroke="#7b8a8c" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Track" class="node" x="522.2" y="398.32" width="161" height="66" rx="6" fill="#f4edda" stroke="#7b8a8c" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Task" class="node" x="514" y="519.32" width="164" height="66" rx="6" fill="#f4edda" stroke="#7b8a8c" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Reward" class="node" x="1073.78" y="168.82" width="153" height="66" rx="6" fill="#f4edda" stroke="#7b8a8c" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon id="Aha" class="node" points="1170.44,289.82 1312.94,370.82 1170.44,451.82 1027.94,370.82" fill="#f4edda" stroke="#268bd2" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Retained" class="node" x="979.65" y="506.82" width="190" height="66" rx="33" fill="#f4edda" stroke="#7b8a8c" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Recall" class="node" x="1219.65" y="506.82" width="194" height="66" rx="0" fill="#f4edda" stroke="#7b8a8c" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M1227.65 506.82 L1227.65 572.82 M1405.65 506.82 L1405.65 572.82" fill="none" stroke="#7b8a8c" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g class="labels">
+    <rect x="558.72" y="90.5" width="249.21" height="27.32" rx="4" fill="rgba(253,246,227,0.882)"/>
+    <text id="label-Experiment:title" font-size="14.73" fill="#5a7076"><tspan x="562.22" y="109.31">2. A/B 实验分流 · Growth Experiment</tspan></text>
+    <rect x="124.98" y="20.5" width="187.04" height="27.32" rx="4" fill="rgba(253,246,227,0.882)"/>
+    <text id="label-Onboard:title" font-size="14.73" fill="#5a7076"><tspan x="128.48" y="39.31">1. 注册与实名 · Onboarding</tspan></text>
+    <rect x="1069.17" y="107" width="254.96" height="27.32" rx="4" fill="rgba(253,246,227,0.882)"/>
+    <text id="label-Retain:title" font-size="14.73" fill="#5a7076"><tspan x="1072.67" y="125.81">3. 激励与留存 · Activation &amp; Retention</tspan></text>
+    <rect x="229.5" y="525.63" width="107.77" height="25.82" rx="4" fill="rgba(233,230,214,0.957)" stroke="#e9e6d6" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:2:label" font-size="13.64" fill="#556a70"><tspan x="236" y="542.32">未完成 Pending</tspan></text>
+    <rect x="139.94" y="525.63" width="67.56" height="25.82" rx="4" fill="rgba(233,230,214,0.957)" stroke="#e9e6d6" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:3:label" font-size="13.64" fill="#556a70"><tspan x="146.44" y="542.32">完成认证</tspan></text>
+    <rect x="601.55" y="250.66" width="85.01" height="25.82" rx="4" fill="rgba(233,230,214,0.957)" stroke="#e9e6d6" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:4:label" font-size="13.64" fill="#556a70"><tspan x="608.05" y="267.35">50% 对照组</tspan></text>
+    <rect x="778.25" y="250.66" width="85.01" height="25.82" rx="4" fill="rgba(233,230,214,0.957)" stroke="#e9e6d6" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:5:label" font-size="13.64" fill="#556a70"><tspan x="784.75" y="267.35">50% 实验组</tspan></text>
+    <rect x="1075.12" y="466.41" width="94.85" height="25.82" rx="4" fill="rgba(233,230,214,0.957)" stroke="#e9e6d6" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:10:label" font-size="13.64" fill="#556a70"><tspan x="1081.62" y="483.1">已激活 Active</tspan></text>
+    <rect x="1188.54" y="466.41" width="110.01" height="25.82" rx="4" fill="rgba(233,230,214,0.957)" stroke="#e9e6d6" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:11:label" font-size="13.64" fill="#556a70"><tspan x="1195.04" y="483.1">未激活 Dormant</tspan></text>
+    <rect x="452" y="353.16" width="103.96" height="25.82" rx="4" fill="rgba(233,230,214,0.957)" stroke="#e9e6d6" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:12:label" font-size="13.64" fill="#556a70"><tspan x="458.5" y="369.85">已认证 Verified</tspan></text>
+    <text id="label-Visit" font-size="15.5" fill="#586e75"><tspan x="156.5" y="136.05">新用户访问落地页</tspan><tspan x="170.66" y="157.44">Landing Page</tspan></text>
+    <text id="label-Phone" font-size="15.5" fill="#586e75"><tspan x="164.25" y="257.05">手机号一键登录</tspan><tspan x="166.37" y="278.44">Phone Sign Up</tspan></text>
+    <text id="label-KYC" font-size="15.5" fill="#586e75"><tspan x="167.69" y="426.05">实名认证通过?</tspan><tspan x="169.82" y="447.44">KYC Verified?</tspan></text>
+    <text id="label-Guide" font-size="15.5" fill="#586e75"><tspan x="148.75" y="595.05">实名引导与权益提示</tspan><tspan x="179.73" y="616.44">KYC Guide</tspan></text>
+    <text id="label-Assign" font-size="15.5" fill="#586e75"><tspan x="613.12" y="184.05">实验平台分流</tspan><tspan x="603.19" y="205.44">Feature Flag AB</tspan></text>
+    <text id="label-Ctrl" font-size="15.5" fill="#586e75"><tspan x="562.08" y="305.05">对照组 A</tspan><tspan x="546.15" y="326.44">标准新手引导</tspan></text>
+    <text id="label-ExpB" font-size="15.5" fill="#586e75"><tspan x="749.58" y="305.05">实验组 B</tspan><tspan x="725.9" y="326.44">任务化新手引导</tspan></text>
+    <text id="label-Track" font-size="15.5" fill="#586e75"><tspan x="540.7" y="426.05">行为埋点实时上报</tspan><tspan x="551.01" y="447.44">Event Tracking</tspan></text>
+    <text id="label-Task" font-size="15.5" fill="#586e75"><tspan x="534" y="547.05">完成新手核心任务</tspan><tspan x="532.68" y="568.44">Onboarding Tasks</tspan></text>
+    <text id="label-Reward" font-size="15.5" fill="#586e75"><tspan x="1103.78" y="196.55">发放新手激励</tspan><tspan x="1092.12" y="217.94">Coupon / Credits</tspan></text>
+    <text id="label-Aha" font-size="15.5" fill="#586e75"><tspan x="1119.63" y="365.55">关键行为激活?</tspan><tspan x="1122.19" y="386.94">Aha Moment?</tspan></text>
+    <text id="label-Retained" font-size="15.5" fill="#586e75"><tspan x="1028.15" y="534.55">新客转化留存</tspan><tspan x="1024.26" y="555.94">Activated User</tspan></text>
+    <text id="label-Recall" font-size="15.5" fill="#586e75"><tspan x="1246.03" y="534.55">Push / 短信触达召回</tspan><tspan x="1246" y="555.94">Retention Campaign</tspan></text>
+  </g>
+</svg>

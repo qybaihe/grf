@@ -1,0 +1,43 @@
+flowchart LR
+    subgraph LocalTx["1. 本地事务 · Service & Outbox"]
+        direction TB
+        Cmd([业务命令<br/>Create Order]) --> Tx[[开启本地事务<br/>Begin Local TX]]
+        Biz[(写入业务表<br/>Orders Table)]
+        Outbox[(写入 Outbox 消息表<br/>PENDING Events)]
+        Commit([提交本地事务<br/>Atomic Commit])
+        Tx --> Biz
+        Tx --> Outbox
+        Biz --> Commit
+        Outbox --> Commit
+    end
+
+    subgraph Relay["2. 事件转发 · Outbox Relay"]
+        direction TB
+        CDC[[CDC 监听 / 定时轮询<br/>Debezium / Polling]]
+        Publish[投递至消息 Broker<br/>Publish Event]
+        Mark[(标记消息已发送<br/>Mark PUBLISHED)]
+        MQ[[Kafka / RocketMQ<br/>At-Least-Once Topic]]
+        CDC --> Publish
+        Publish --> Mark
+        Publish --> MQ
+    end
+
+    subgraph Consume["3. 去重与可靠消费 · Idempotent Consumer"]
+        direction TB
+        Sub[下游服务消费者<br/>Inventory / Points]
+        Dedup{去重键已消费?<br/>Idempotent Check?}
+        Handle[执行业务逻辑<br/>Business Handler]
+        Retry[指数退避重试<br/>Backoff Retry]
+        DLQ[(死信队列 DLQ<br/>告警与人工补偿)]
+        Done([记录消费位点并 ACK])
+        Sub --> Dedup
+        Dedup -->|已处理 Duplicate| Done
+        Dedup -->|未处理 New| Handle
+        Handle -->|成功 Success| Done
+        Handle -.->|临时异常| Retry
+        Retry -.-> Handle
+        Retry -.->|超过最大重试| DLQ
+    end
+
+    Commit --> CDC
+    MQ --> Sub

@@ -1,0 +1,37 @@
+flowchart LR
+    subgraph Ingress["1. 长连接接入 · Long-Conn Ingress"]
+        direction TB
+        Sender([发送方客户端<br/>Sender App]) --> GW{{长连接网关<br/>WebSocket / TCP}}
+        GW --> Seq[[全局消息 ID 生成<br/>Snowflake Seq]]
+    end
+
+    subgraph Core["2. 可靠落库 · Persistence & Queue"]
+        direction TB
+        MQ[[Kafka 消息队列<br/>At-Least-Once]]
+        Store[(消息持久化存储<br/>HBase / MySQL)]
+        Task[/生成多端投递任务<br/>Delivery Task/]
+        MQ --> Store
+        Store --> Task
+    end
+
+    subgraph Delivery["3. 推送与补偿 · Push, ACK & Offline"]
+        direction TB
+        Router{接收方在线?<br/>Session Online?}
+        Push[长连接实时推送<br/>Push to Receiver]
+        Ack{客户端 ACK<br/>确认收到?}
+        Retry[超时指数退避重推<br/>Retry Push]
+        Offline[(离线消息信箱<br/>Offline Inbox)]
+        Pull[[上线拉取离线消息<br/>Sync on Reconnect]]
+        Done([消息可靠送达<br/>Delivered])
+        Router -->|在线 Online| Push
+        Push --> Ack
+        Ack -->|已确认 ACK| Done
+        Ack -.->|超时未确认| Retry
+        Retry -.-> Push
+        Router -.->|离线 Offline| Offline
+        Offline --> Pull
+        Pull --> Done
+    end
+
+    Seq --> MQ
+    Task --> Router

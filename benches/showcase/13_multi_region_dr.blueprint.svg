@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1121.08" height="646.38" viewBox="0 0 1121.08 646.38" role="img" font-family="Liberation Sans, Noto Sans SC, Helvetica Neue, Arial, sans-serif">
+  <rect width="100%" height="100%" fill="#0f2a43"/>
+  <path class="grid" d="M20 0 L20 646.38 M40 0 L40 646.38 M60 0 L60 646.38 M80 0 L80 646.38 M120 0 L120 646.38 M140 0 L140 646.38 M160 0 L160 646.38 M180 0 L180 646.38 M220 0 L220 646.38 M240 0 L240 646.38 M260 0 L260 646.38 M280 0 L280 646.38 M320 0 L320 646.38 M340 0 L340 646.38 M360 0 L360 646.38 M380 0 L380 646.38 M420 0 L420 646.38 M440 0 L440 646.38 M460 0 L460 646.38 M480 0 L480 646.38 M520 0 L520 646.38 M540 0 L540 646.38 M560 0 L560 646.38 M580 0 L580 646.38 M620 0 L620 646.38 M640 0 L640 646.38 M660 0 L660 646.38 M680 0 L680 646.38 M720 0 L720 646.38 M740 0 L740 646.38 M760 0 L760 646.38 M780 0 L780 646.38 M820 0 L820 646.38 M840 0 L840 646.38 M860 0 L860 646.38 M880 0 L880 646.38 M920 0 L920 646.38 M940 0 L940 646.38 M960 0 L960 646.38 M980 0 L980 646.38 M1020 0 L1020 646.38 M1040 0 L1040 646.38 M1060 0 L1060 646.38 M1080 0 L1080 646.38 M1120 0 L1120 646.38 M0 20 L1121.08 20 M0 40 L1121.08 40 M0 60 L1121.08 60 M0 80 L1121.08 80 M0 120 L1121.08 120 M0 140 L1121.08 140 M0 160 L1121.08 160 M0 180 L1121.08 180 M0 220 L1121.08 220 M0 240 L1121.08 240 M0 260 L1121.08 260 M0 280 L1121.08 280 M0 320 L1121.08 320 M0 340 L1121.08 340 M0 360 L1121.08 360 M0 380 L1121.08 380 M0 420 L1121.08 420 M0 440 L1121.08 440 M0 460 L1121.08 460 M0 480 L1121.08 480 M0 520 L1121.08 520 M0 540 L1121.08 540 M0 560 L1121.08 560 M0 580 L1121.08 580 M0 620 L1121.08 620 M0 640 L1121.08 640" fill="none" stroke="rgba(125,211,252,0.071)" stroke-width="0.7"/>
+  <path class="grid" d="M100 0 L100 646.38 M200 0 L200 646.38 M300 0 L300 646.38 M400 0 L400 646.38 M500 0 L500 646.38 M600 0 L600 646.38 M700 0 L700 646.38 M800 0 L800 646.38 M900 0 L900 646.38 M1000 0 L1000 646.38 M1100 0 L1100 646.38 M0 100 L1121.08 100 M0 200 L1121.08 200 M0 300 L1121.08 300 M0 400 L1121.08 400 M0 500 L1121.08 500 M0 600 L1121.08 600" fill="none" stroke="rgba(125,211,252,0.141)" stroke-width="1"/>
+  <g class="clusters">
+    <rect id="Global" class="cluster" x="16" y="16" width="359" height="614.38" rx="3" fill="rgba(12,35,57,0.647)" stroke="#3b82a6" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8,4,2,4"/>
+    <rect id="RegionA" class="cluster" x="430" y="108.5" width="290.66" height="429.38" rx="3" fill="rgba(12,35,57,0.647)" stroke="#3b82a6" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8,4,2,4"/>
+    <rect id="RegionB" class="cluster" x="775.66" y="53" width="329.42" height="540.38" rx="3" fill="rgba(12,35,57,0.647)" stroke="#3b82a6" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8,4,2,4"/>
+  </g>
+  <g class="edges" fill="none">
+    <path id="edge-0" class="edge" d="M195.5 145.38 L195.5 198.38" stroke="#a5d8f3" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M191.1 190.88 L195.5 200.38 M195.5 200.38 L199.9 190.88" stroke="#a5d8f3" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-1" class="edge" d="M195.5 264.38 L195.5 317.38" stroke="#a5d8f3" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M191.1 309.88 L195.5 319.38 M195.5 319.38 L199.9 309.88" stroke="#a5d8f3" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-2" class="edge" d="M195.5 477.38 L195.5 530.38" stroke="#a5d8f3" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3.5"/>
+    <path d="M191.1 522.88 L195.5 532.38 M195.5 532.38 L199.9 522.88" stroke="#a5d8f3" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-3" class="edge" d="M556.5 241.88 L556.5 294.88" stroke="#a5d8f3" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M552.1 287.38 L556.5 296.88 M556.5 296.88 L560.9 287.38" stroke="#a5d8f3" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-4" class="edge" d="M556.5 360.88 L556.5 413.88" stroke="#a5d8f3" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M552.1 406.38 L556.5 415.88 M556.5 415.88 L560.9 406.38" stroke="#a5d8f3" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-5" class="edge" d="M921.66 182.38 L921.66 235.38" stroke="#a5d8f3" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M917.26 227.88 L921.66 237.38 M921.66 237.38 L926.06 227.88" stroke="#a5d8f3" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-6" class="edge" d="M921.66 321.38 L921.66 374.38" stroke="#a5d8f3" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M917.26 366.88 L921.66 376.38 M921.66 376.38 L926.06 366.88" stroke="#a5d8f3" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-7" class="edge" d="M921.66 440.38 L921.66 493.38" stroke="#a5d8f3" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M917.26 485.88 L921.66 495.38 M921.66 495.38 L926.06 485.88" stroke="#a5d8f3" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-8" class="edge" d="M195.5 477.38 L333.97 402.2 Q341 398.38 349 398.38 L367 398.38 Q375 398.38 375 406.38 L375 496.88 Q375 504.88 383 504.88 L394.5 504.88 Q402.5 504.88 402.5 496.88 L402.5 165.88 Q402.5 157.88 410.5 157.88 L422 157.88 Q430 157.88 430 165.88 L430 201.88 Q430 209.88 438 209.88 L460 209.88 Q468 209.88 475.52 207.16 L554.62 178.56" stroke="#a5d8f3" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M549.06 185.25 L556.5 177.88 M556.5 177.88 L546.07 176.97" stroke="#a5d8f3" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-9" class="edge" d="M556.5 499.88 L626.48 461.71 Q633.5 457.88 641.5 457.88 L712.66 457.88 Q720.66 457.88 720.66 465.88 L720.66 505.88 Q720.66 513.88 728.66 513.88 L740.16 513.88 Q748.16 513.88 748.16 505.88 L748.16 108.38 Q748.16 100.38 756.16 100.38 L767.66 100.38 Q775.66 100.38 775.66 108.38 L775.66 142.38 Q775.66 150.38 783.66 150.38 L817.66 150.38 Q825.66 150.38 833.25 147.85 L919.76 119.01" stroke="#a5d8f3" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M914.04 125.56 L921.66 118.38 M921.66 118.38 L911.26 117.21" stroke="#a5d8f3" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g class="nodes">
+    <rect id="User" class="node" x="106.5" y="81.38" width="178" height="64" rx="32" fill="#134349" stroke="#5eead4" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon id="GSLB" class="node" points="105.36,200.38 285.64,200.38 301,232.38 285.64,264.38 105.36,264.38 90,232.38" fill="#143c60" stroke="#7dd3fc" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon id="Probe" class="node" points="195.5,319.38 341,398.38 195.5,477.38 50,398.38" fill="#28324a" stroke="#fbbf24" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Failover" class="node" x="106.5" y="532.38" width="178" height="64" rx="0" fill="#293053" stroke="#a5b4fc" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M114.5 532.38 L114.5 596.38 M276.5 532.38 L276.5 596.38" fill="none" stroke="#a5b4fc" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="ShardA" class="node" x="468" y="177.88" width="177" height="64" rx="2" fill="#143c60" stroke="#7dd3fc" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="AppA" class="node" x="476.5" y="296.88" width="160" height="64" rx="2" fill="#143c60" stroke="#7dd3fc" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="DBA" class="node" d="M479.5 427.64 L479.5 488.12 C479.5 494.61 513.97 499.88 556.5 499.88 C599.03 499.88 633.5 494.61 633.5 488.12 L633.5 427.64 C633.5 421.15 599.03 415.88 556.5 415.88 C513.97 415.88 479.5 421.15 479.5 427.64 Z" fill="#1b365d" stroke="#93c5fd" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M479.5 427.64 C479.5 434.13 513.97 439.4 556.5 439.4 C599.03 439.4 633.5 434.13 633.5 427.64" fill="none" stroke="#93c5fd" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Sync" class="node" x="825.66" y="118.38" width="192" height="64" rx="0" fill="#293053" stroke="#a5b4fc" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M833.66 118.38 L833.66 182.38 M1009.66 118.38 L1009.66 182.38" fill="none" stroke="#a5b4fc" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="DBB" class="node" d="M829.66 249.14 L829.66 309.62 C829.66 316.11 870.85 321.38 921.66 321.38 C972.47 321.38 1013.66 316.11 1013.66 309.62 L1013.66 249.14 C1013.66 242.65 972.47 237.38 921.66 237.38 C870.85 237.38 829.66 242.65 829.66 249.14 Z" fill="#1b365d" stroke="#93c5fd" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M829.66 249.14 C829.66 255.63 870.85 260.9 921.66 260.9 C972.47 260.9 1013.66 255.63 1013.66 249.14" fill="none" stroke="#93c5fd" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="AppB" class="node" x="843.16" y="376.38" width="157" height="64" rx="2" fill="#143c60" stroke="#7dd3fc" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Takeover" class="node" x="809.66" y="495.38" width="224" height="64" rx="32" fill="#134349" stroke="#5eead4" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g class="labels">
+    <rect x="92.63" y="20.5" width="205.74" height="26.38" rx="4" fill="rgba(15,42,67,0.882)"/>
+    <text id="label-Global:title" font-size="14.25" fill="#bae6fd"><tspan x="96.13" y="38.68">1. 全球流量调度 · Global Traffic</tspan></text>
+    <rect x="468.5" y="113" width="213.66" height="26.38" rx="4" fill="rgba(15,42,67,0.882)"/>
+    <text id="label-RegionA:title" font-size="14.25" fill="#bae6fd"><tspan x="472" y="131.18">2. 华东单元 · Region A (Primary)</tspan></text>
+    <rect x="810.16" y="57.5" width="260.42" height="26.38" rx="4" fill="rgba(15,42,67,0.882)"/>
+    <text id="label-RegionB:title" font-size="14.25" fill="#bae6fd"><tspan x="813.66" y="75.68">3. 华南单元 · Region B (Active-Standby)</tspan></text>
+    <rect x="199" y="492.41" width="103.22" height="24.95" rx="2" fill="rgba(15,42,67,0.949)" stroke="#2b5b84" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:2:label" font-size="13.2" fill="#e0f2fe"><tspan x="205.5" y="508.51">心跳异常 Down</tspan></text>
+    <rect x="406" y="362.91" width="87.82" height="24.95" rx="2" fill="rgba(15,42,67,0.949)" stroke="#2b5b84" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:8:label" font-size="13.2" fill="#e0f2fe"><tspan x="412.5" y="379.01">健康 Healthy</tspan></text>
+    <rect x="751.66" y="322.65" width="92.2" height="24.95" rx="2" fill="rgba(15,42,67,0.949)" stroke="#2b5b84" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:9:label" font-size="13.2" fill="#e0f2fe"><tspan x="758.16" y="338.75">增量日志同步</tspan></text>
+    <text id="label-User" font-size="15" fill="#ecfdf5"><tspan x="150.5" y="108.43">全球用户请求</tspan><tspan x="152.15" y="128.83">Global Users</tspan></text>
+    <text id="label-GSLB" font-size="15" fill="#f0f9ff"><tspan x="136.32" y="227.43">智能 DNS / GSLB</tspan><tspan x="123.79" y="247.83">Geo &amp; Latency Route</tspan></text>
+    <text id="label-Probe" font-size="15" fill="#fef3c7"><tspan x="143" y="393.43">主单元健康探测</tspan><tspan x="146.31" y="413.83">Health Check?</tspan></text>
+    <text id="label-Failover" font-size="15" fill="#eef2ff"><tspan x="135.5" y="559.43">自动摘除故障单元</tspan><tspan x="132.98" y="579.83">Auto Traffic Switch</tspan></text>
+    <text id="label-ShardA" font-size="15" fill="#f0f9ff"><tspan x="504" y="204.93">单元化流量路由</tspan><tspan x="486.47" y="225.33">Route by User Shard</tspan></text>
+    <text id="label-AppA" font-size="15" fill="#f0f9ff"><tspan x="504" y="323.93">无状态应用集群</tspan><tspan x="494.81" y="344.33">Stateless Services</tspan></text>
+    <text id="label-DBA" font-size="15" fill="#eff6ff"><tspan x="504.41" y="459.4">分布式数据库 A</tspan><tspan x="504.82" y="479.8">Primary Shards</tspan></text>
+    <text id="label-Sync" font-size="15" fill="#eef2ff"><tspan x="852.08" y="145.43">DTS 跨地域实时同步</tspan><tspan x="861.63" y="165.83">Binlog Replication</tspan></text>
+    <text id="label-DBB" font-size="15" fill="#eff6ff"><tspan x="869.58" y="280.9">分布式数据库 B</tspan><tspan x="854.54" y="301.3">Hot Standby Shards</tspan></text>
+    <text id="label-AppB" font-size="15" fill="#f0f9ff"><tspan x="861.66" y="403.43">华南热备应用集群</tspan><tspan x="869.97" y="423.83">Ready to Serve</tspan></text>
+    <text id="label-Takeover" font-size="15" fill="#ecfdf5"><tspan x="861.66" y="522.43">切换路由接管流量</tspan><tspan x="853.72" y="542.83">DR Takeover Ready</tspan></text>
+  </g>
+</svg>

@@ -1,0 +1,38 @@
+flowchart LR
+    subgraph Source["1. 实时采集 · CDC Ingestion"]
+        direction TB
+        MySQL[(MySQL 业务库<br/>OLTP Source)] --> Binlog[[Debezium CDC<br/>Binlog 增量采集]]
+        Binlog --> Schema[[Schema Registry<br/>Avro 格式校验]]
+        Schema --> ODS[(Kafka ODS 原始层<br/>Change Data Capture)]
+    end
+
+    subgraph Compute["2. 实时计算 · Flink Streaming"]
+        direction TB
+        Clean{{Flink 清洗去重<br/>Filter & Dedup}}
+        Join[[维表关联补全<br/>Dim Lookup Join]]
+        Dim[(Redis / HBase 维表<br/>Dimension Cache)]
+        DWD[(Kafka DWD 明细层<br/>Cleaned Detail)]
+        Agg[窗口聚合指标计算<br/>Window Aggregation]
+        Ice[(Iceberg 数据湖<br/>离线归档存储)]
+        DWS[(Kafka DWS 汇总层<br/>Aggregated Metrics)]
+        Clean --> Join
+        Join --> Dim
+        Join --> DWD
+        DWD --> Agg
+        DWD --> Ice
+        Agg --> DWS
+    end
+
+    subgraph Serving["3. 数仓服务 · OLAP & BI"]
+        direction TB
+        CH[(ClickHouse 实时数仓<br/>DWS / ADS Layer)]
+        API[[统一数据服务 API<br/>Data Service API]]
+        BI([实时 BI 经营看板<br/>Realtime Dashboard])
+        Anomaly[业务指标异动告警<br/>Anomaly Alert]
+        CH --> API
+        CH --> Anomaly
+        API --> BI
+    end
+
+    ODS --> Clean
+    DWS --> CH

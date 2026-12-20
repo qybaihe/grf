@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1435" height="753.1" viewBox="0 0 1435 753.1" role="img" font-family="PingFang SC, Hiragino Sans GB, Noto Sans SC, Microsoft YaHei, Liberation Sans, sans-serif">
+  <rect width="100%" height="100%" fill="#fdfdfb"/>
+  <g class="clusters">
+    <rect id="Inference" class="cluster" x="529" y="149" width="307" height="455.1" rx="10" fill="rgba(245,246,248,0.784)" stroke="#d5dbe3" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5,4"/>
+    <rect id="InputGuard" class="cluster" x="16" y="40" width="458" height="673.1" rx="10" fill="rgba(245,246,248,0.784)" stroke="#d5dbe3" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5,4"/>
+    <rect id="OutputGuard" class="cluster" x="891" y="16" width="528" height="721.1" rx="10" fill="rgba(245,246,248,0.784)" stroke="#d5dbe3" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5,4"/>
+  </g>
+  <g class="edges" fill="none">
+    <path id="edge-0" class="edge" d="M245 163.1 L245 216.1" stroke="#64748b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M240.6 208.6 L245 218.1 M245 218.1 L249.4 208.6" stroke="#64748b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-1" class="edge" d="M245 296.1 L245 349.1" stroke="#64748b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M240.6 341.6 L245 351.1 M245 351.1 L249.4 341.6" stroke="#64748b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-2" class="edge" d="M245 546.1 L245 599.1" stroke="#64748b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3.5"/>
+    <path d="M240.6 591.6 L245 601.1 M245 601.1 L249.4 591.6" stroke="#64748b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-3" class="edge" d="M682.5 300.1 L682.5 353.1" stroke="#64748b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M678.1 345.6 L682.5 355.1 M682.5 355.1 L686.9 345.6" stroke="#64748b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-4" class="edge" d="M682.5 433.1 L682.5 486.1" stroke="#64748b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M678.1 478.6 L682.5 488.1 M682.5 488.1 L686.9 478.6" stroke="#64748b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-5" class="edge" d="M1141.1 277.39 L1141.1 299.6 Q1141.1 307.6 1133.1 307.6 L1057.9 307.6 Q1049.9 307.6 1049.9 315.6 L1049.9 333.1" stroke="#64748b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M1045.5 325.6 L1049.9 335.1 M1049.9 335.1 L1054.3 325.6" stroke="#64748b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-6" class="edge" d="M1151.9 277.39 L1151.9 299.6 Q1151.9 307.6 1159.9 307.6 L1286.1 307.6 Q1294.1 307.6 1294.1 315.6 L1294.1 333.1" stroke="#64748b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4,3.5"/>
+    <path d="M1289.7 325.6 L1294.1 335.1 M1294.1 335.1 L1298.5 325.6" stroke="#64748b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-7" class="edge" d="M1294.1 413.1 L1294.1 432.6 Q1294.1 440.6 1286.1 440.6 L1261.89 440.6 Q1253.89 440.6 1253.89 448.6 L1253.89 466.19" stroke="#64748b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M1249.49 458.69 L1253.89 468.19 M1253.89 468.19 L1258.29 458.69" stroke="#64748b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-8" class="edge" d="M1243.09 570.01 L1243.09 595.61 Q1243.09 597.6 1245.08 597.6 L1245.52 597.6 Q1247.51 597.6 1247.51 599.59 L1247.51 623.1" stroke="#64748b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M1243.11 615.6 L1247.51 625.1 M1247.51 625.1 L1251.91 615.6" stroke="#64748b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-9" class="edge" d="M245 546.1 L432.84 452.18 Q440 448.6 448 448.6 L466 448.6 Q474 448.6 474 456.6 L474 565.6 Q474 573.6 482 573.6 L493.5 573.6 Q501.5 573.6 501.5 565.6 L501.5 210.1 Q501.5 202.1 509.5 202.1 L521 202.1 Q529 202.1 529 210.1 L529 253.1 Q529 261.1 537 261.1 L571.5 261.1 Q579.5 261.1 586.98 258.27 L680.63 222.81" stroke="#64748b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M675.17 229.58 L682.5 222.1 M682.5 222.1 L672.06 221.35" stroke="#64748b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="edge-10" class="edge" d="M682.5 566.1 L790.42 529.66 Q798 527.1 806 527.1 L828 527.1 Q836 527.1 836 535.1 L836 572.1 Q836 580.1 844 580.1 L855.5 580.1 Q863.5 580.1 863.5 572.1 L863.5 75.1 Q863.5 67.1 871.5 67.1 L883 67.1 Q891 67.1 891 75.1 L891 174.6 Q891 182.6 899 182.6 L944 182.6 Q952 182.6 959.15 179.01 L1144.71 86" stroke="#64748b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M1139.98 93.29 L1146.5 85.1 M1146.5 85.1 L1136.04 85.42" stroke="#64748b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g class="nodes">
+    <rect id="Prompt" class="node" x="140.5" y="109.1" width="209" height="54" rx="27" fill="#eef4ff" stroke="#5b7fd4" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="PII" class="node" x="166" y="218.1" width="158" height="78" rx="0" fill="#f4f2fc" stroke="#7d6fbe" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M174 218.1 L174 296.1 M316 218.1 L316 296.1" fill="none" stroke="#7d6fbe" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon id="Inject" class="node" points="245,351.1 440,448.6 245,546.1 50,448.6" fill="#fef6e7" stroke="#b0751e" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Block" class="node" x="135" y="601.1" width="220" height="78" rx="39" fill="#eef4ff" stroke="#5b7fd4" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Policy" class="node" x="579.5" y="222.1" width="206" height="78" rx="8" fill="#ffffff" stroke="#7a8ba3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="LLM" class="node" x="602" y="355.1" width="161" height="78" rx="8" fill="#ffffff" stroke="#7a8ba3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon id="Draft" class="node" points="587.28,488.1 798,488.1 777.72,566.1 567,566.1" fill="#ffffff" stroke="#7a8ba3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon id="Check" class="node" points="1146.5,85.1 1341,182.6 1146.5,280.1 952,182.6" fill="#fef6e7" stroke="#b0751e" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Safe" class="node" x="925" y="335.1" width="239" height="78" rx="39" fill="#eef4ff" stroke="#5b7fd4" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Human" class="node" x="1214" y="335.1" width="171" height="78" rx="0" fill="#f4f2fc" stroke="#7d6fbe" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M1222 335.1 L1222 413.1 M1377 335.1 L1377 413.1" fill="none" stroke="#7d6fbe" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="Eval" class="node" d="M1161.49 482.38 L1161.49 555.82 C1161.49 563.71 1200.44 570.1 1248.49 570.1 C1296.54 570.1 1335.49 563.71 1335.49 555.82 L1335.49 482.38 C1335.49 474.49 1296.54 468.1 1248.49 468.1 C1200.44 468.1 1161.49 474.49 1161.49 482.38 Z" fill="#ecf7f2" stroke="#3d866b" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="node" d="M1161.49 482.38 C1161.49 490.27 1200.44 496.66 1248.49 496.66 C1296.54 496.66 1335.49 490.27 1335.49 482.38" fill="none" stroke="#3d866b" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect id="Tune" class="node" x="1114.61" y="625.1" width="255" height="78" rx="39" fill="#eef4ff" stroke="#5b7fd4" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g class="labels">
+    <rect x="570.02" y="153.5" width="224.96" height="30.1" rx="4" fill="rgba(253,253,251,0.882)"/>
+    <text id="label-Inference:title" font-size="15.2" fill="#475569"><tspan x="573.52" y="173.87">2. 受控推理 · Guarded Inference</tspan></text>
+    <rect x="141.82" y="44.5" width="206.35" height="30.1" rx="4" fill="rgba(253,253,251,0.882)"/>
+    <text id="label-InputGuard:title" font-size="15.2" fill="#475569"><tspan x="145.32" y="64.87">1. 输入护栏 · Input Guardrails</tspan></text>
+    <rect x="1049.29" y="20.5" width="211.41" height="30.1" rx="4" fill="rgba(253,253,251,0.882)"/>
+    <text id="label-OutputGuard:title" font-size="15.2" fill="#475569"><tspan x="1052.79" y="40.87">3. 输出护栏与评测 · Eval Loop</tspan></text>
+    <rect x="248" y="558.9" width="84.4" height="29.4" rx="5" fill="rgba(253,253,251,0.969)" stroke="#e5e7eb" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:2:label" font-size="14.08" fill="#374151"><tspan x="255" y="577.53">检测到攻击</tspan></text>
+    <rect x="1056.81" y="292.9" width="77.37" height="29.4" rx="5" fill="rgba(253,253,251,0.969)" stroke="#e5e7eb" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:5:label" font-size="14.08" fill="#374151"><tspan x="1063.81" y="311.53">通过 Pass</tspan></text>
+    <rect x="1174.93" y="292.9" width="96.14" height="29.4" rx="5" fill="rgba(253,253,251,0.969)" stroke="#e5e7eb" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:6:label" font-size="14.08" fill="#374151"><tspan x="1181.93" y="311.53">高风险 / 幻觉</tspan></text>
+    <rect x="504.5" y="373.15" width="75.04" height="29.4" rx="5" fill="rgba(253,253,251,0.969)" stroke="#e5e7eb" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="label-edge:9:label" font-size="14.08" fill="#374151"><tspan x="511.5" y="391.78">安全 Safe</tspan></text>
+    <text id="label-Prompt" font-size="16" fill="#1d4ed8"><tspan x="184.99" y="141.7">用户输入 Prompt</tspan></text>
+    <text id="label-PII" font-size="16" fill="#4c3d8f"><tspan x="197" y="250.54">敏感信息脱敏</tspan><tspan x="203.21" y="274.86">PII Masking</tspan></text>
+    <text id="label-Inject" font-size="16" fill="#8a5310"><tspan x="189" y="442.04">提示词注入检测</tspan><tspan x="172.07" y="466.36">Injection / Jailbreak?</tspan></text>
+    <text id="label-Block" font-size="16" fill="#1d4ed8"><tspan x="189" y="633.54">安全拒答并审计</tspan><tspan x="199.2" y="657.86">Safe Refusal</tspan></text>
+    <text id="label-Policy" font-size="16" fill="#1f2937"><tspan x="610.5" y="254.54">注入安全系统提示词</tspan><tspan x="602.92" y="278.86">Safety System Prompt</tspan></text>
+    <text id="label-LLM" font-size="16" fill="#1f2937"><tspan x="626.5" y="387.54">大模型推理生成</tspan><tspan x="625.13" y="411.86">LLM Generation</tspan></text>
+    <text id="label-Draft" font-size="16" fill="#1f2937"><tspan x="610.5" y="520.54">候选响应与检索证据</tspan><tspan x="624.26" y="544.86">Draft &amp; Citations</tspan></text>
+    <text id="label-Check" font-size="16" fill="#8a5310"><tspan x="1090.5" y="176.04">合规与幻觉检测</tspan><tspan x="1074.01" y="200.36">Safety &amp; Grounded?</tspan></text>
+    <text id="label-Safe" font-size="16" fill="#1d4ed8"><tspan x="996.5" y="367.54">输出可信回答</tspan><tspan x="979.13" y="391.86">Trusted Response</tspan></text>
+    <text id="label-Human" font-size="16" fill="#4c3d8f"><tspan x="1251.5" y="367.54">人工复核队列</tspan><tspan x="1245.26" y="391.86">Human Review</tspan></text>
+    <text id="label-Eval" font-size="16" fill="#1f6b52"><tspan x="1192.49" y="520.39">评测样本集回流</tspan><tspan x="1203.13" y="544.71">Eval Dataset</tspan></text>
+    <text id="label-Tune" font-size="16" fill="#1d4ed8"><tspan x="1178.11" y="657.54">护栏策略持续优化</tspan><tspan x="1168.74" y="681.86">Policy &amp; Model Tune</tspan></text>
+  </g>
+</svg>
