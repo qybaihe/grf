@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="title desc">
+  <title id="title">grf</title>
+  <desc id="desc">grf favicon: high-contrast tangerine g route with decision diamond and slate port on deep ink.</desc>
+  <defs>
+    <linearGradient id="grff_bg" x1="32" y1="16" x2="480" y2="496" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1c2536"/>
+      <stop offset="1" stop-color="#0b0e14"/>
+    </linearGradient>    <clipPath id="grff_dClip"><path d="M 312 48 L 354 90 L 312 132 L 270 90 Z"/></clipPath>
+    <linearGradient id="grff_trace" x1="148" y1="114" x2="332" y2="422" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffb48c"/>
+      <stop offset="0.30" stop-color="#f77f4b"/>
+      <stop offset="0.68" stop-color="#e85d2a"/>
+      <stop offset="1" stop-color="#ff9058"/>
+    </linearGradient>
+    <linearGradient id="grff_port" x1="112" y1="384" x2="156" y2="428" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#a6bfff"/>
+      <stop offset="1" stop-color="#5b6ee1"/>
+    </linearGradient>
+    <linearGradient id="grff_spec" x1="148" y1="212" x2="279.2" y2="130" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffe8da" stop-opacity="0"/>
+      <stop offset="0.35" stop-color="#ffe8da" stop-opacity="0.52"/>
+      <stop offset="0.8" stop-color="#ffe8da" stop-opacity="0.36"/>
+      <stop offset="1" stop-color="#ffe8da" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="grff_pspec" x1="112" y1="384" x2="147.2" y2="406" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#eef3ff" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#eef3ff" stop-opacity="0.65"/>
+      <stop offset="1" stop-color="#eef3ff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M 504 256 C 504 305.562 504.011 291.206 503.968 305.477 C 503.946 312.599 503.914 317.997 503.87 322.87 C 503.784 332.49 503.655 339.774 503.48 346.342 C 503.136 359.306 502.617 369.086 501.917 377.859 C 500.535 395.17 498.449 408.047 495.608 419.334 C 492.789 430.537 489.232 439.888 484.877 448.074 C 480.528 456.249 475.379 463.241 469.31 469.31 C 463.241 475.379 456.249 480.528 448.074 484.877 C 439.888 489.232 430.537 492.789 419.334 495.608 C 408.047 498.449 395.17 500.535 377.859 501.917 C 369.086 502.617 359.306 503.136 346.342 503.48 C 339.774 503.655 332.49 503.784 322.87 503.87 C 317.997 503.914 312.599 503.946 305.477 503.968 C 291.206 504.011 305.562 504 256 504 C 206.438 504 220.794 504.011 206.523 503.968 C 199.401 503.946 194.003 503.914 189.13 503.87 C 179.51 503.784 172.226 503.655 165.658 503.48 C 152.694 503.136 142.914 502.617 134.141 501.917 C 116.83 500.535 103.953 498.449 92.666 495.608 C 81.463 492.789 72.112 489.232 63.926 484.877 C 55.751 480.528 48.759 475.379 42.69 469.31 C 36.621 463.241 31.472 456.249 27.123 448.074 C 22.768 439.888 19.211 430.537 16.392 419.334 C 13.551 408.047 11.465 395.17 10.083 377.859 C 9.383 369.086 8.864 359.306 8.52 346.342 C 8.345 339.774 8.216 332.49 8.13 322.87 C 8.086 317.997 8.054 312.599 8.032 305.477 C 7.989 291.206 8 305.562 8 256 C 8 206.438 7.989 220.794 8.032 206.523 C 8.054 199.401 8.086 194.003 8.13 189.13 C 8.216 179.51 8.345 172.226 8.52 165.658 C 8.864 152.694 9.383 142.914 10.083 134.141 C 11.465 116.83 13.551 103.953 16.392 92.666 C 19.211 81.463 22.768 72.112 27.123 63.926 C 31.472 55.751 36.621 48.759 42.69 42.69 C 48.759 36.621 55.751 31.472 63.926 27.123 C 72.112 22.768 81.463 19.211 92.666 16.392 C 103.953 13.551 116.83 11.465 134.141 10.083 C 142.914 9.383 152.694 8.864 165.658 8.52 C 172.226 8.345 179.51 8.216 189.13 8.13 C 194.003 8.086 199.401 8.054 206.523 8.032 C 220.794 7.989 206.438 8 256 8 C 305.562 8 291.206 7.989 305.477 8.032 C 312.599 8.054 317.997 8.086 322.87 8.13 C 332.49 8.216 339.774 8.345 346.342 8.52 C 359.306 8.864 369.086 9.383 377.859 10.083 C 395.17 11.465 408.047 13.551 419.334 16.392 C 430.537 19.211 439.888 22.768 448.074 27.123 C 456.249 31.472 463.241 36.621 469.31 42.69 C 475.379 48.759 480.528 55.751 484.877 63.926 C 489.232 72.112 492.789 81.463 495.608 92.666 C 498.449 103.953 500.535 116.83 501.917 134.141 C 502.617 142.914 503.136 152.694 503.48 165.658 C 503.655 172.226 503.784 179.51 503.87 189.13 C 503.914 194.003 503.946 199.401 503.968 206.523 C 504.011 220.794 504 206.438 504 256 Z" fill="url(#grff_bg)"/>
+  <g transform="translate(256 256) scale(1.10) translate(-256 -256) translate(22 10)">
+    <path d="M 296 166 A 16 16 0 0 1 328 166 L 328 350 A 72 72 0 0 1 256 422 L 190 422 A 16 16 0 0 1 190 390 L 256 390 A 40 40 0 0 0 296 350 L 296 342.599 A 36 36 0 0 0 251.94 307.512 A 98 98 0 1 1 279 127.13 A 16 16 0 0 1 263 154.842 A 66 66 0 1 0 296 212 L 296 166 Z" fill="url(#grff_trace)"/>
+
+    <circle cx="134" cy="406" r="22.0" fill="url(#grff_port)"/>
+    <circle cx="134" cy="406" r="7.5" fill="#0b0f17"/>
+    <g clip-path="url(#grff_dClip)">
+      <path d="M 312 48 L 354 90 L 312 132 L 270 90 Z" fill="#c7461f"/>
+      <path d="M 311 89 L 358 89 L 358 94 L 312 136 Z" fill="#a23514"/>
+      <path d="M 266 89 L 313 89 L 313 136 L 266 94 Z" fill="#c94821"/>
+      <path d="M 312 44 L 358 44 L 358 90.5 L 311 90.5 Z" fill="#ffa573"/>
+      <path d="M 266 44 L 312.5 44 L 312.5 91 L 266 91 Z" fill="#f47a47"/>
+    </g>
+    <path d="M 270 90 L 312 48 L 354 90" fill="none" stroke="#ffe2cf" stroke-opacity="0.68" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 354 90 L 312 132 L 270 90" fill="none" stroke="#ffb08a" stroke-opacity="0.18" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g></svg>

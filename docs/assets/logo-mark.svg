@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="title desc">
+  <title id="title">grf</title>
+  <desc id="desc">grf standalone mark: a tangerine routed g monogram with a faceted decision diamond and slate-blue terminal ring, without the squircle background.</desc>
+  <defs>
+    <clipPath id="grfm_dClip"><path d="M 312 48 L 354 90 L 312 132 L 270 90 Z"/></clipPath>
+    <linearGradient id="grfm_trace" x1="148" y1="114" x2="332" y2="422" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f47c48"/>
+      <stop offset="0.30" stop-color="#e85d2a"/>
+      <stop offset="0.68" stop-color="#cf4920"/>
+      <stop offset="1" stop-color="#e86a3a"/>
+    </linearGradient>
+    <linearGradient id="grfm_port" x1="112" y1="384" x2="156" y2="428" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#a6bfff"/>
+      <stop offset="1" stop-color="#5b6ee1"/>
+    </linearGradient>
+    <linearGradient id="grfm_spec" x1="148" y1="212" x2="279.2" y2="130" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffe8da" stop-opacity="0"/>
+      <stop offset="0.35" stop-color="#ffe8da" stop-opacity="0.30"/>
+      <stop offset="0.8" stop-color="#ffe8da" stop-opacity="0.20"/>
+      <stop offset="1" stop-color="#ffe8da" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="grfm_pspec" x1="112" y1="384" x2="147.2" y2="406" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#eef3ff" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#eef3ff" stop-opacity="0.65"/>
+      <stop offset="1" stop-color="#eef3ff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(22 10)">
+    <path d="M 296 166 A 16 16 0 0 1 328 166 L 328 350 A 72 72 0 0 1 256 422 L 190 422 A 16 16 0 0 1 190 390 L 256 390 A 40 40 0 0 0 296 350 L 296 342.599 A 36 36 0 0 0 251.94 307.512 A 98 98 0 1 1 279 127.13 A 16 16 0 0 1 263 154.842 A 66 66 0 1 0 296 212 L 296 166 Z" fill="url(#grfm_trace)"/>
+    <path d="M 134.565 220.35 A 95.8 95.8 0 0 1 277.9 129.035" fill="none" stroke="url(#grfm_spec)" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M 114.501 402.562 A 19.8 19.8 0 0 1 140.772 387.394" fill="none" stroke="url(#grfm_pspec)" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M 156 406 A 22.0 22.0 0 1 0 112 406 A 22.0 22.0 0 1 0 156 406 Z M 141.5 406 A 7.5 7.5 0 1 1 126.5 406 A 7.5 7.5 0 1 1 141.5 406 Z" fill="url(#grfm_port)" fill-rule="evenodd"/>
+    <g clip-path="url(#grfm_dClip)">
+      <path d="M 312 48 L 354 90 L 312 132 L 270 90 Z" fill="#c7461f"/>
+      <path d="M 311 89 L 358 89 L 358 94 L 312 136 Z" fill="#a23514"/>
+      <path d="M 266 89 L 313 89 L 313 136 L 266 94 Z" fill="#c94821"/>
+      <path d="M 312 44 L 358 44 L 358 90.5 L 311 90.5 Z" fill="#ffa573"/>
+      <path d="M 266 44 L 312.5 44 L 312.5 91 L 266 91 Z" fill="#f47a47"/>
+    </g>
+    <path d="M 270 90 L 312 48 L 354 90" fill="none" stroke="#ffe2cf" stroke-opacity="0.68" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 354 90 L 312 132 L 270 90" fill="none" stroke="#ffb08a" stroke-opacity="0.18" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g></svg>
